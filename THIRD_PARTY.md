@@ -6,7 +6,7 @@
   - Upstream components use React and Motion. This site does not install or execute the Amicro CLI or import its runtime.
   - Upstream MIT license is preserved in `AMICRO-LICENSE.txt`.
 - Inter by Rasmus Andersson, distributed through Google Fonts under the SIL Open Font License. Font and license are in `assets/fonts/`.
-- JetBrains Mono by JetBrains, distributed under the SIL Open Font License 1.1 (`assets/fonts/JetBrainsMono-*.ttf`).
+- JetBrains Mono by JetBrains, distributed under the SIL Open Font License 1.1 (`assets/fonts/JetBrainsMono-*.woff`).
 - Lucide icons, sourced from https://github.com/lucide-icons/lucide and bundled as a same-origin SVG sprite in `assets/icons.svg`. Icons inherit `currentColor`; no icon font or runtime dependency is loaded. ISC and upstream Feather MIT notices are retained in `assets/LUCIDE-LICENSE.txt`.
 - Original doctoral chapter marks (`mark-coupling`, `mark-uncertainty`, `mark-feasibility`, `mark-reconfiguration` in `assets/icons.svg`) are original vector artwork from `doctoral-showcase/shared-brand/marks/`.
 

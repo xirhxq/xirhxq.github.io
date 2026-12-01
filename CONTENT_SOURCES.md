@@ -31,12 +31,12 @@
 
 ## 素材
 
-- `assets/swarm-experiment.png`：来自 RAL2023CBF 最终论文包的 assets/outdoor_set.png。
-- `assets/cbf-uncertainty-scene.jpg`：来自 CBF2026 的 `assets/title-img/title-img-v3-2.png`。
-- `assets/mbzirc-coastal.jpg`、`assets/fly-eagle-fleet.jpg`、`assets/fixed-wing-flight.jpg`、`assets/uav-pod-closeup.jpg`：来自作者本地 `无人机图片/` 外场硬件实拍。
-- `assets/hero-reel.mp4`、`assets/hero-poster.jpg`：剪辑自作者 MBZIRC 团队档案影片实拍空海镜头（静音循环）。
-- `assets/cbf-intro-video.mp4`、`assets/cbf-intro-poster.jpg`：转码自 `博士研究展示/video-intro/current/Four-Steps-to-a-Safe-Swarm-v3.0-en.mp4`（720p Web 版）。
-- `assets/slides/*.jpg`：截取自作者公开展示及精选工程幻灯片（`CBF-Research-Talk-English-v5.0.pdf`、`011725.pdf`、`OctDemoV21.3.5.pdf`）非涉密封面、目录与通用方法页。
+- `assets/swarm-experiment.webp`：来自 RAL2023CBF 最终论文包的 assets/outdoor_set.png（WebP 压缩版）。
+- `assets/cbf-uncertainty-scene.webp`：来自 CBF2026 的 `assets/title-img/title-img-v3-2.png`（WebP 压缩版）。
+- `assets/mbzirc-coastal.webp`、`assets/fly-eagle-fleet.webp`、`assets/fixed-wing-flight.webp`、`assets/uav-pod-closeup.webp`：来自作者本地 `无人机图片/` 外场硬件实拍（WebP 压缩版）。
+- `assets/hero-reel.mp4`、`assets/hero-reel-mobile.mp4`、`assets/hero-poster.webp`：剪辑自作者 MBZIRC 团队档案影片实拍空海镜头（静音循环，桌面与移动双码率优化）。
+- `assets/cbf-intro-video.mp4`、`assets/cbf-intro-poster.webp`：转码自 `博士研究展示/video-intro/current/Four-Steps-to-a-Safe-Swarm-v3.0-en.mp4`（720p Web 版）。
+- `assets/slides/*.webp`：截取自作者公开展示及精选工程幻灯片（`CBF-Research-Talk-English-v5.0.pdf`、`011725.pdf`、`OctDemoV21.3.5.pdf`）非涉密封面、目录与通用方法页（WebP 压缩版）。
 - Canvas 交互式遥测示意与可行域/构型重构 SVG 为本网站绘制的概念视觉，不代表实测实验结果；已通过界面标注及无障碍说明区分。
 - 未使用未公开论文全文、评审意见、内部实验数据或生成图冒充实拍。
 

@@ -12,8 +12,8 @@
   <meta property="og:description" content="Doctoral research, field robotics, publications, and curriculum vitae.">
   <meta property="og:url" content="https://xirhxq.github.io/">
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
-  <link rel="preload" href="assets/fonts/Inter-variable.ttf" as="font" type="font/ttf" crossorigin>
-  <link rel="preload" href="assets/fonts/JetBrainsMono-Regular.ttf" as="font" type="font/ttf" crossorigin>
+  <link rel="preload" href="assets/hero-poster.webp" as="image" fetchpriority="high">
+  <link rel="preload" href="assets/fonts/Inter-variable.woff" as="font" type="font/woff" crossorigin>
   <link rel="stylesheet" href="style.css">
   <script src="content.js" defer></script>
   <script src="app.js" defer></script>
@@ -40,9 +40,8 @@
   <main id="main">
     <!-- Movement 1: Full-viewport cinema opener -->
     <section class="cinema-hero" id="home" aria-labelledby="hero-title">
-      <video id="hero-video" class="cinema-video" autoplay muted loop playsinline preload="auto" poster="assets/hero-poster.jpg">
-        <source src="assets/hero-reel.mp4" type="video/mp4">
-      </video>
+      <img class="cinema-poster" src="assets/hero-poster.webp" width="1280" height="720" alt="" aria-hidden="true" fetchpriority="high" decoding="async">
+      <video id="hero-video" class="cinema-video" autoplay muted loop playsinline preload="none" data-src-desktop="assets/hero-reel.mp4" data-src-mobile="assets/hero-reel-mobile.mp4"></video>
       <div class="cinema-scrim" aria-hidden="true"></div>
       <h1 id="hero-title" class="cinema-title" data-i18n="displayName">Siyuan Yang</h1>
       <div class="cinema-bottom">
@@ -138,7 +137,7 @@
       <div class="rail-text"><h3>Reconfiguration</h3><p>How can the formation change?</p></div>
     </button></div>
 <div class="monograph-stage"><article class="exhibit-panel is-active" id="stage-panel-coupling" role="tabpanel" aria-labelledby="stage-tab-coupling">
-      <div class="exhibit-plate"><img src="assets/swarm-experiment.png" width="683" height="359" alt="Three multirotor UAVs and tripod anchors in an outdoor netted flight arena" loading="lazy"></div>
+      <div class="exhibit-plate"><img src="assets/swarm-experiment.webp" width="683" height="359" alt="Three multirotor UAVs and tripod anchors in an outdoor netted flight arena" loading="lazy"></div>
       <div class="exhibit-copy">
         <p class="exhibit-venue">IEEE TAES 2024</p>
         <h3>Coverage, localization, and energy in one loop.</h3>
@@ -148,7 +147,7 @@
       </div>
     </article>
 <article class="exhibit-panel" id="stage-panel-uncertainty" role="tabpanel" aria-labelledby="stage-tab-uncertainty">
-      <div class="exhibit-plate"><img src="assets/cbf-uncertainty-scene.jpg" width="1600" height="997" alt="Beacon and searching UAVs with position uncertainty ellipses and forward sensing sectors" loading="lazy"></div>
+      <div class="exhibit-plate"><img src="assets/cbf-uncertainty-scene.webp" width="1600" height="997" alt="Beacon and searching UAVs with position uncertainty ellipses and forward sensing sectors" loading="lazy"></div>
       <div class="exhibit-copy">
         <p class="exhibit-venue">arXiv:2610.34873</p>
         <h3>Position covariance enters every barrier.</h3>
@@ -223,7 +222,7 @@
         <div id="field-list"><!-- content:field:start -->
 
     <article class="spread-wide">
-      <div class="spread-frame-wide"><img src="assets/mbzirc-coastal.jpg" width="1600" height="1600" alt="Two autonomous multirotor UAVs and coastal communication masts staged at sunset during maritime trials" loading="lazy"></div>
+      <div class="spread-frame-wide"><img src="assets/mbzirc-coastal.webp" width="1600" height="1600" alt="Two autonomous multirotor UAVs and coastal communication masts staged at sunset during maritime trials" loading="lazy"></div>
       <div class="spread-caption-row">
         <div><h3>AUSLUN Air–Sea Maritime Search</h3><p class="spread-meta">3rd Place Globally, MBZIRC 2023</p></div>
         <p class="spread-desc">A hovering UAV with a zoom gimbal pod acts as a coastal sensing and navigation anchor for an unmanned surface vehicle without GNSS.</p>
@@ -232,11 +231,11 @@
     </article>
     <article class="spread-diptych">
       <figure class="diptych-left">
-        <div class="spread-frame"><img src="assets/fly-eagle-fleet.jpg" width="1600" height="1121" alt="Lineup of Team Fly Eagle multirotor UAVs at dusk" loading="lazy"></div>
+        <div class="spread-frame"><img src="assets/fly-eagle-fleet.webp" width="1600" height="1121" alt="Lineup of Team Fly Eagle multirotor UAVs at dusk" loading="lazy"></div>
         <figcaption><h3>Swarm Fleets</h3><p>14-UAV simulation, M300 maritime fleets, and 10-UAV sequential docking with the highest historical event score.</p></figcaption>
       </figure>
       <figure class="diptych-right">
-        <div class="spread-frame spread-frame-tall"><img src="assets/uav-pod-closeup.jpg" width="1049" height="1400" alt="Close-up of onboard compute and electro-optical gimbal pod on DJI M300" loading="lazy"></div>
+        <div class="spread-frame spread-frame-tall"><img src="assets/uav-pod-closeup.webp" width="1049" height="1400" alt="Close-up of onboard compute and electro-optical gimbal pod on DJI M300" loading="lazy"></div>
         <figcaption><h3>Avionics &amp; Payloads</h3><p>Six years integrating DJI, PX4, Jetson Orin NX, UWB, and gimbal pods across 10+ airframes.</p></figcaption>
       </figure>
     </article>
@@ -246,7 +245,7 @@
         <p>International research collaboration with TII (UAE), building a reusable PX4 and ROS 2 flight stack for GNSS-denied terminal guidance.</p>
         <div class="spread-links"><a class="editorial-link-dark" href="https://arxiv.org/abs/2602.23821" target="_blank" rel="noopener noreferrer"><span>Preprint</span><svg class="icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="assets/icons.svg#external-link"></use></svg></a></div>
       </div>
-      <div class="spread-frame"><img src="assets/fixed-wing-flight.jpg" width="1600" height="900" alt="Fixed-wing VTOL aircraft in autonomous flight against clouds" loading="lazy"></div>
+      <div class="spread-frame"><img src="assets/fixed-wing-flight.webp" width="1600" height="900" alt="Fixed-wing VTOL aircraft in autonomous flight against clouds" loading="lazy"></div>
     </article>
 <!-- content:field:end --></div>
       </div>
@@ -257,7 +256,7 @@
             <p data-i18n="filmCaption">Narrated research film, 7 min</p>
           </div>
           <div class="film-frame">
-            <video controls playsinline preload="metadata" poster="assets/cbf-intro-poster.jpg">
+            <video controls playsinline preload="none" poster="assets/cbf-intro-poster.webp">
               <source src="assets/cbf-intro-video.mp4" type="video/mp4">
             </video>
           </div>
@@ -283,7 +282,7 @@
       <h3>Keynote Design</h3>
       <p class="craft-desc">Signal Blue and Obsidian slide systems built around mathematical clarity and original chapter geometry.</p>
       
-      <div class="craft-slides"><button class="craft-slide" type="button" data-lightbox-src="assets/slides/cbf-01-cover.jpg" data-lightbox-caption="Research Talk Cover" aria-label="Research Talk Cover"><img src="assets/slides/cbf-01-cover.jpg" width="1280" height="720" alt="Doctoral research talk cover slide" loading="lazy"></button><button class="craft-slide" type="button" data-lightbox-src="assets/slides/cbf-03-map.jpg" data-lightbox-caption="Four-Chapter Map" aria-label="Four-Chapter Map"><img src="assets/slides/cbf-03-map.jpg" width="1280" height="720" alt="Four research questions with original chapter marks" loading="lazy"></button><button class="craft-slide" type="button" data-lightbox-src="assets/slides/cbf-06-coupling.jpg" data-lightbox-caption="Chapter Divider" aria-label="Chapter Divider"><img src="assets/slides/cbf-06-coupling.jpg" width="1280" height="720" alt="Coupling chapter divider" loading="lazy"></button></div>
+      <div class="craft-slides"><button class="craft-slide" type="button" data-lightbox-src="assets/slides/cbf-01-cover.webp" data-lightbox-caption="Research Talk Cover" aria-label="Research Talk Cover"><img src="assets/slides/cbf-01-cover.webp" width="1280" height="720" alt="Doctoral research talk cover slide" loading="lazy"></button><button class="craft-slide" type="button" data-lightbox-src="assets/slides/cbf-03-map.webp" data-lightbox-caption="Four-Chapter Map" aria-label="Four-Chapter Map"><img src="assets/slides/cbf-03-map.webp" width="1280" height="720" alt="Four research questions with original chapter marks" loading="lazy"></button><button class="craft-slide" type="button" data-lightbox-src="assets/slides/cbf-06-coupling.webp" data-lightbox-caption="Chapter Divider" aria-label="Chapter Divider"><img src="assets/slides/cbf-06-coupling.webp" width="1280" height="720" alt="Coupling chapter divider" loading="lazy"></button></div>
       
     </article>
 <article class="craft-col">
@@ -299,7 +298,7 @@
 
 auto gamma = solver.margin(state, u_box);
 auto u_cmd = solver.filter(u_nom, sci_r);</code></pre></div>
-      <div class="craft-slides"><button class="craft-slide" type="button" data-lightbox-src="assets/slides/s0117-01-cover.jpg" data-lightbox-caption="Frosted Editorial Cover" aria-label="Frosted Editorial Cover"><img src="assets/slides/s0117-01-cover.jpg" width="1280" height="720" alt="Frosted cyan-slate cover slide for flight software standards" loading="lazy"></button><button class="craft-slide" type="button" data-lightbox-src="assets/slides/s0117-02-outline.jpg" data-lightbox-caption="Architecture Grid" aria-label="Architecture Grid"><img src="assets/slides/s0117-02-outline.jpg" width="1280" height="720" alt="Five-column hollow numeral outline slide" loading="lazy"></button><button class="craft-slide" type="button" data-lightbox-src="assets/slides/s0117-08-params.jpg" data-lightbox-caption="Parameter Separation" aria-label="Parameter Separation"><img src="assets/slides/s0117-08-params.jpg" width="1280" height="720" alt="Parameterization slide with dark code cards" loading="lazy"></button></div>
+      <div class="craft-slides"><button class="craft-slide" type="button" data-lightbox-src="assets/slides/s0117-01-cover.webp" data-lightbox-caption="Frosted Editorial Cover" aria-label="Frosted Editorial Cover"><img src="assets/slides/s0117-01-cover.webp" width="1280" height="720" alt="Frosted cyan-slate cover slide for flight software standards" loading="lazy"></button><button class="craft-slide" type="button" data-lightbox-src="assets/slides/s0117-02-outline.webp" data-lightbox-caption="Architecture Grid" aria-label="Architecture Grid"><img src="assets/slides/s0117-02-outline.webp" width="1280" height="720" alt="Five-column hollow numeral outline slide" loading="lazy"></button><button class="craft-slide" type="button" data-lightbox-src="assets/slides/s0117-08-params.webp" data-lightbox-caption="Parameter Separation" aria-label="Parameter Separation"><img src="assets/slides/s0117-08-params.webp" width="1280" height="720" alt="Parameterization slide with dark code cards" loading="lazy"></button></div>
       <div class="craft-links"><a class="editorial-link-dark" href="https://github.com/xirhxq/cbf-ros2/tree/ugdms-cbf" target="_blank" rel="noopener noreferrer"><span>GitHub</span><svg class="icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="assets/icons.svg#code-xml"></use></svg></a></div>
     </article>
 <article class="craft-col">
@@ -307,7 +306,7 @@ auto u_cmd = solver.filter(u_nom, sci_r);</code></pre></div>
       <h3>System Integration</h3>
       <p class="craft-desc">Visual target recognition, datalink latency audits, and indoor-to-offshore closed-loop validation.</p>
       
-      <div class="craft-slides"><button class="craft-slide" type="button" data-lightbox-src="assets/slides/oct-10-title.jpg" data-lightbox-caption="Maritime Inspection" aria-label="Maritime Inspection"><img src="assets/slides/oct-10-title.jpg" width="1280" height="720" alt="Maritime UAV inspection chapter cover" loading="lazy"></button><button class="craft-slide" type="button" data-lightbox-src="assets/slides/oct-16-detection.jpg" data-lightbox-caption="Vessel Detection Pipeline" aria-label="Vessel Detection Pipeline"><img src="assets/slides/oct-16-detection.jpg" width="1280" height="720" alt="Target vessel detection and comparison pipeline" loading="lazy"></button><button class="craft-slide" type="button" data-lightbox-src="assets/slides/oct-18-indoor.jpg" data-lightbox-caption="Datalink &amp; Flight Grid" aria-label="Datalink &amp; Flight Grid"><img src="assets/slides/oct-18-indoor.jpg" width="1280" height="720" alt="Indoor flight and datalink latency test grid" loading="lazy"></button></div>
+      <div class="craft-slides"><button class="craft-slide" type="button" data-lightbox-src="assets/slides/oct-10-title.webp" data-lightbox-caption="Maritime Inspection" aria-label="Maritime Inspection"><img src="assets/slides/oct-10-title.webp" width="1280" height="720" alt="Maritime UAV inspection chapter cover" loading="lazy"></button><button class="craft-slide" type="button" data-lightbox-src="assets/slides/oct-16-detection.webp" data-lightbox-caption="Vessel Detection Pipeline" aria-label="Vessel Detection Pipeline"><img src="assets/slides/oct-16-detection.webp" width="1280" height="720" alt="Target vessel detection and comparison pipeline" loading="lazy"></button><button class="craft-slide" type="button" data-lightbox-src="assets/slides/oct-18-indoor.webp" data-lightbox-caption="Datalink &amp; Flight Grid" aria-label="Datalink &amp; Flight Grid"><img src="assets/slides/oct-18-indoor.webp" width="1280" height="720" alt="Indoor flight and datalink latency test grid" loading="lazy"></button></div>
       <div class="craft-links"><a class="editorial-link-dark" href="https://youtu.be/S-5RkJs35JI" target="_blank" rel="noopener noreferrer"><span>Field Demo</span><svg class="icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="assets/icons.svg#video"></use></svg></a></div>
     </article>
 <!-- content:craft:end --></div>
@@ -595,7 +594,7 @@ auto u_cmd = solver.filter(u_nom, sci_r);</code></pre></div>
       </div>
     </div>
     <div class="lightbox-stage">
-      <img id="lightbox-img" src="assets/slides/cbf-01-cover.jpg" alt="">
+      <img id="lightbox-img" src="assets/slides/cbf-01-cover.webp" alt="">
     </div>
   </dialog>
 </body>

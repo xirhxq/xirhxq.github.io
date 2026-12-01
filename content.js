@@ -80,7 +80,7 @@ window.siteContent = {
         { "value": "850 m", "label": { "en": "Multi-hop ranging chain", "zh": "多跳测距链路上限" } }
       ],
       "visualType": "image",
-      "image": "assets/swarm-experiment.png",
+      "image": "assets/swarm-experiment.webp",
       "imageWidth": 683,
       "imageHeight": 359,
       "imageAlt": {
@@ -118,7 +118,7 @@ window.siteContent = {
         { "value": "21 / 21", "label": { "en": "Gazebo flights, zero breaches", "zh": "扰动仿真全过且零越界" } }
       ],
       "visualType": "image",
-      "image": "assets/cbf-uncertainty-scene.jpg",
+      "image": "assets/cbf-uncertainty-scene.webp",
       "imageWidth": 1600,
       "imageHeight": 997,
       "imageAlt": {
@@ -197,7 +197,7 @@ window.siteContent = {
   ],
   "field": {
     "wide": {
-      "image": "assets/mbzirc-coastal.jpg",
+      "image": "assets/mbzirc-coastal.webp",
       "imageWidth": 1600,
       "imageHeight": 1600,
       "imageAlt": {
@@ -217,7 +217,7 @@ window.siteContent = {
     },
     "diptych": [
       {
-        "image": "assets/fly-eagle-fleet.jpg",
+        "image": "assets/fly-eagle-fleet.webp",
         "imageWidth": 1600,
         "imageHeight": 1121,
         "imageAlt": {
@@ -231,7 +231,7 @@ window.siteContent = {
         }
       },
       {
-        "image": "assets/uav-pod-closeup.jpg",
+        "image": "assets/uav-pod-closeup.webp",
         "imageWidth": 1049,
         "imageHeight": 1400,
         "imageAlt": {
@@ -246,7 +246,7 @@ window.siteContent = {
       }
     ],
     "offset": {
-      "image": "assets/fixed-wing-flight.jpg",
+      "image": "assets/fixed-wing-flight.webp",
       "imageWidth": 1600,
       "imageHeight": 900,
       "imageAlt": {
@@ -274,17 +274,17 @@ window.siteContent = {
       "mediaType": "slides",
       "slides": [
         {
-          "src": "assets/slides/cbf-01-cover.jpg",
+          "src": "assets/slides/cbf-01-cover.webp",
           "alt": { "en": "Doctoral research talk cover slide", "zh": "博士研究英文报告封面页" },
           "caption": { "en": "Research Talk Cover", "zh": "研究报告封面" }
         },
         {
-          "src": "assets/slides/cbf-03-map.jpg",
+          "src": "assets/slides/cbf-03-map.webp",
           "alt": { "en": "Four research questions with original chapter marks", "zh": "四个研究问题与几何徽标总览" },
           "caption": { "en": "Four-Chapter Map", "zh": "四阶段问题映射" }
         },
         {
-          "src": "assets/slides/cbf-06-coupling.jpg",
+          "src": "assets/slides/cbf-06-coupling.webp",
           "alt": { "en": "Coupling chapter divider", "zh": "耦合章节玄黑分隔页" },
           "caption": { "en": "Chapter Divider", "zh": "玄黑章节分隔页" }
         }
@@ -302,17 +302,17 @@ window.siteContent = {
       "codeSnippet": "{\n  \"control_dt_s\": 0.10,\n  \"safe_sep_m\": 10.0,\n  \"ranging_m\": 850.0,\n  \"stack\": \"PX4 + ROS 2\"\n}\n\nauto gamma = solver.margin(state, u_box);\nauto u_cmd = solver.filter(u_nom, sci_r);",
       "slides": [
         {
-          "src": "assets/slides/s0117-01-cover.jpg",
+          "src": "assets/slides/s0117-01-cover.webp",
           "alt": { "en": "Frosted cyan-slate cover slide for flight software standards", "zh": "青灰颗粒磨砂工程报告封面" },
           "caption": { "en": "Frosted Editorial Cover", "zh": "青灰磨砂封面" }
         },
         {
-          "src": "assets/slides/s0117-02-outline.jpg",
+          "src": "assets/slides/s0117-02-outline.webp",
           "alt": { "en": "Five-column hollow numeral outline slide", "zh": "镂空数字五栏目录页" },
           "caption": { "en": "Architecture Grid", "zh": "细线分栏目录" }
         },
         {
-          "src": "assets/slides/s0117-08-params.jpg",
+          "src": "assets/slides/s0117-08-params.webp",
           "alt": { "en": "Parameterization slide with dark code cards", "zh": "参数解耦深色代码卡片页" },
           "caption": { "en": "Parameter Separation", "zh": "参数解耦示意" }
         }
@@ -331,17 +331,17 @@ window.siteContent = {
       "mediaType": "slides",
       "slides": [
         {
-          "src": "assets/slides/oct-10-title.jpg",
+          "src": "assets/slides/oct-10-title.webp",
           "alt": { "en": "Maritime UAV inspection chapter cover", "zh": "海上无人机巡检章节页" },
           "caption": { "en": "Maritime Inspection", "zh": "海上巡检章节" }
         },
         {
-          "src": "assets/slides/oct-16-detection.jpg",
+          "src": "assets/slides/oct-16-detection.webp",
           "alt": { "en": "Target vessel detection and comparison pipeline", "zh": "目标船只检测与特征比对流水线" },
           "caption": { "en": "Vessel Detection Pipeline", "zh": "目标检测架构" }
         },
         {
-          "src": "assets/slides/oct-18-indoor.jpg",
+          "src": "assets/slides/oct-18-indoor.webp",
           "alt": { "en": "Indoor flight and datalink latency test grid", "zh": "图传延迟与室内联调四宫格" },
           "caption": { "en": "Datalink & Flight Grid", "zh": "联调测试拼版" }
         }

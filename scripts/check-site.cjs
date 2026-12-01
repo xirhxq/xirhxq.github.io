@@ -27,7 +27,7 @@ function checkRef(ref, source) {
 
 for (const file of ['index.html', '404.html']) {
   const page = read(file);
-  for (const ref of page.matchAll(/(?:href|src|poster)="([^"]+)"/g)) checkRef(ref[1], file);
+  for (const ref of page.matchAll(/(?:href|src|poster|data-src-desktop|data-src-mobile)="([^"]+)"/g)) checkRef(ref[1], file);
 }
 for (const match of read('style.css').matchAll(/url\(\s*(?:"([^"]*)"|'([^']*)'|([^'"\)\s][^\)]*))\s*\)/g)) {
   checkRef(match[1] ?? match[2] ?? match[3], 'style.css');
