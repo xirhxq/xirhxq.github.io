@@ -2,31 +2,48 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
-const {execFileSync} = require('node:child_process');
-const root = path.resolve(process.argv[2] || path.join(__dirname,'..'));
+const { execFileSync } = require('node:child_process');
+const root = path.resolve(process.argv[2] || path.join(__dirname, '..'));
 const errors = [];
-const read = file => fs.readFileSync(path.join(root,file),'utf8');
+const read = file => fs.readFileSync(path.join(root, file), 'utf8');
 const html = read('index.html');
+const contentSource = read('content.js');
 const svg = read('assets/icons.svg');
-const ids = new Set([...html.matchAll(/\bid="([^"]+)"/g)].map(m=>m[1]));
-const symbols = new Set([...svg.matchAll(/<symbol\s+id="([^"]+)"/g)].map(m=>m[1]));
+const ids = new Set([...html.matchAll(/\bid="([^"]+)"/g)].map(m => m[1]));
+const symbols = new Set([...svg.matchAll(/<symbol\s+id="([^"]+)"/g)].map(m => m[1]));
+
 function checkRef(ref, source) {
   if (/^(?:https?:|mailto:|data:)/.test(ref)) return;
-  if (ref.startsWith('#')) { if (source === 'index.html' && !ids.has(ref.slice(1))) errors.push(`Missing anchor ${ref}`); return; }
-  const [file,fragment] = ref.split('#');
+  if (ref.startsWith('#')) {
+    if (source === 'index.html' && !ids.has(ref.slice(1))) errors.push(`Missing anchor ${ref}`);
+    return;
+  }
+  const [file, fragment] = ref.split('#');
   const relative = file === '/' ? 'index.html' : file.replace(/^\/+/, '');
-  const target = path.resolve(root,relative);
+  const target = path.resolve(root, relative);
   if (!target.startsWith(root + path.sep) || !fs.existsSync(target)) errors.push(`${source}: missing ${ref}`);
   if (file.endsWith('icons.svg') && fragment && !symbols.has(fragment)) errors.push(`Missing icon ${fragment}`);
 }
-for (const file of ['index.html','404.html']) {
+
+for (const file of ['index.html', '404.html']) {
   const page = read(file);
-  for (const ref of page.matchAll(/(?:href|src)="([^"]+)"/g)) checkRef(ref[1],file);
+  for (const ref of page.matchAll(/(?:href|src|poster)="([^"]+)"/g)) checkRef(ref[1], file);
 }
-for (const match of read('style.css').matchAll(/url\(\s*(?:"([^"]*)"|'([^']*)'|([^'"\)\s][^\)]*))\s*\)/g)) checkRef(match[1] ?? match[2] ?? match[3],'style.css');
-for (const file of ['app.js','content.js']) execFileSync(process.execPath,['--check',path.join(root,file)]);
-const context = {window:{}};
-vm.runInNewContext(read('content.js'),context);
+for (const match of read('style.css').matchAll(/url\(\s*(?:"([^"]*)"|'([^']*)'|([^'"\)\s][^\)]*))\s*\)/g)) {
+  checkRef(match[1] ?? match[2] ?? match[3], 'style.css');
+}
+for (const file of ['app.js', 'content.js']) execFileSync(process.execPath, ['--check', path.join(root, file)]);
+
+// Editorial discipline checks: zero middle dots and zero internal codenames/versions.
+for (const [name, source] of [['index.html', html], ['content.js', contentSource]]) {
+  if (source.includes('·')) errors.push(`${name}: forbidden middle dot (·) found`);
+  for (const term of ['v5.0', '011725', 'OctDemo', 'Stage A', 'Stage B', 'Stage C', 'Stage D', '720p', 'SRATC']) {
+    if (source.includes(term)) errors.push(`${name}: forbidden internal term "${term}" found`);
+  }
+}
+
+const context = { window: {} };
+vm.runInNewContext(contentSource, context);
 const data = context.window.siteContent;
 const seen = new Set();
 for (const paper of data.publications) {
@@ -43,16 +60,19 @@ for (const paper of data.publications) {
     if (id !== paper.url.split('/').pop()) errors.push(`arXiv mismatch: ${paper.title}`);
   }
 }
-for (const key of [...html.matchAll(/data-i18n="([^"]+)"/g)].map(m=>m[1])) {
+for (const key of [...html.matchAll(/data-i18n="([^"]+)"/g)].map(m => m[1])) {
   if (!data.zh[key]) errors.push(`Missing Chinese text: ${key}`);
 }
-for (const section of ['education','publications','experience','honors','practice']) {
+for (const section of ['stages', 'field', 'craft', 'publications', 'education', 'experience', 'honors', 'practice']) {
   const start = `<!-- content:${section}:start -->`;
   const end = `<!-- content:${section}:end -->`;
   const a = html.indexOf(start), b = html.indexOf(end);
-  if (a < 0 || b < a || !html.slice(a,b).includes('<article')) errors.push(`Incomplete static content: ${section}`);
+  if (a < 0 || b < a || !html.slice(a, b).includes('<')) errors.push(`Incomplete static content: ${section}`);
 }
 if (html.includes('http-equiv="refresh"')) errors.push('Old redirect still present');
-if (!fs.existsSync(path.join(root,'.nojekyll'))) errors.push('Missing .nojekyll');
-if (errors.length) { console.error(errors.join('\n')); process.exit(1); }
-console.log(`Publishing checks passed: ${data.publications.length} papers, ${symbols.size} icons, all local links and translations valid.`);
+if (!fs.existsSync(path.join(root, '.nojekyll'))) errors.push('Missing .nojekyll');
+if (errors.length) {
+  console.error(errors.join('\n'));
+  process.exit(1);
+}
+console.log(`Publishing checks passed: ${data.publications.length} papers, ${data.craft.length} craft columns, ${symbols.size} icons/marks, zero middle dots, zero internal terms.`);

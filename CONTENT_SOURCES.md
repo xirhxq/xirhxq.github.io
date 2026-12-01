@@ -6,7 +6,8 @@
 
 - Aerial Swarm Search for GNSS-Denied Maritime Surveillance，IEEE TAES 60(3), 3442–3453, 2024。作者、卷期页码与 DOI 由合作单位机构库核验：https://khazna.ku.ac.ae/en/publications/aerial-swarm-search-for-gnss-denied-maritime-surveillance/ 。DOI：https://doi.org/10.1109/TAES.2024.3362764 。
 - AUSLUN，题名、作者、摘要、源码和视频入口由 arXiv 核验：https://arxiv.org/abs/2606.29875 。首页按预印本呈现。
-- Joint-Feasibility Margin Feedback，题名、作者、摘要由 arXiv 核验：https://arxiv.org/abs/2610.16978 。首页按预印本呈现。
+- Joint-Feasibility Margin Feedback，题名、作者、摘要由 arXiv 核验：https://arxiv.org/abs/2610.16978 ；IEEE ROBIO 2026 录用状态与公开代码分支由作者研究档案核验：https://github.com/xirhxq/cbf/tree/robio2026-preventive-regulation 。
+- Localization-Uncertainty-Aware UAV Swarm Search for GNSS-Denied Maritime Surveillance，题名、五位作者与公开预印本由 arXiv 核验：https://arxiv.org/abs/2610.34873 ；公开代码分支：https://github.com/xirhxq/cbf/tree/ugdms-cbf 与 https://github.com/xirhxq/cbf-ros2/tree/ugdms-cbf 。
 - Acceleration-Based Control of Fixed-Wing UAVs for Guidance Applications：题名与八位作者按公开 arXiv 版本核验：https://arxiv.org/abs/2602.23821 。
 - Drift-Free 4DoF Pose Estimation：IEEE 出版页确认题名、2026 年、26(11)、17618–17633 页与 DOI：https://xplorestaging.ieee.org/document/11498563 。四位作者由 Crossref 来源的作者 ORCID 作品记录交叉核对：https://orcid.org/0000-0001-5018-466X 。正式链接：https://doi.org/10.1109/JSEN.2026.3686369 。
 - AMO-HEAD：作者与题名核自 https://arxiv.org/abs/2510.10979 ，正式发表信息按作者简历及上述 ORCID 的 Crossref 来源条目核对，DOI 解析到 IEEE：https://doi.org/10.1109/TIM.2025.3643051 。仅列已核实的期刊、年份、DOI，不猜卷页。
@@ -31,8 +32,12 @@
 ## 素材
 
 - `assets/swarm-experiment.png`：来自 RAL2023CBF 最终论文包的 assets/outdoor_set.png。
-- `assets/maritime-field.jpg`：来自 PodSearch2026 的 assets/field-results/yas-video-frames/yas-frame-01-search-1000.jpg。
-- Canvas 多机编队与可行域 SVG 为本网站绘制的概念视觉，不代表实验结果；已通过图像的无障碍说明区分。
+- `assets/cbf-uncertainty-scene.jpg`：来自 CBF2026 的 `assets/title-img/title-img-v3-2.png`。
+- `assets/mbzirc-coastal.jpg`、`assets/fly-eagle-fleet.jpg`、`assets/fixed-wing-flight.jpg`、`assets/uav-pod-closeup.jpg`：来自作者本地 `无人机图片/` 外场硬件实拍。
+- `assets/hero-reel.mp4`、`assets/hero-poster.jpg`：剪辑自作者 MBZIRC 团队档案影片实拍空海镜头（静音循环）。
+- `assets/cbf-intro-video.mp4`、`assets/cbf-intro-poster.jpg`：转码自 `博士研究展示/video-intro/current/Four-Steps-to-a-Safe-Swarm-v3.0-en.mp4`（720p Web 版）。
+- `assets/slides/*.jpg`：截取自作者公开展示及精选工程幻灯片（`CBF-Research-Talk-English-v5.0.pdf`、`011725.pdf`、`OctDemoV21.3.5.pdf`）非涉密封面、目录与通用方法页。
+- Canvas 交互式遥测示意与可行域/构型重构 SVG 为本网站绘制的概念视觉，不代表实测实验结果；已通过界面标注及无障碍说明区分。
 - 未使用未公开论文全文、评审意见、内部实验数据或生成图冒充实拍。
 
 ## 既有网站

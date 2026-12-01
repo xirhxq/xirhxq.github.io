@@ -3,111 +3,600 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#eeeee7">
-  <meta name="description" content="Siyuan Yang — research in safe autonomy, multi-robot systems, and GNSS-denied maritime search at Beijing Institute of Technology.">
-  <title>Siyuan Yang — Safe autonomy, out in the world.</title>
+  <meta name="theme-color" content="#080B0E">
+  <meta name="description" content="Siyuan Yang — PhD candidate at Beijing Institute of Technology researching safe swarm autonomy, control barrier functions, and GNSS-denied maritime robotics.">
+  <title>Siyuan Yang — Safe Swarm Autonomy</title>
   <link rel="canonical" href="https://xirhxq.github.io/">
   <meta property="og:type" content="website">
-  <meta property="og:title" content="Siyuan Yang — Safe autonomy, out in the world.">
-  <meta property="og:description" content="Research, education, publications and projects in safe autonomy and GNSS-denied robotics.">
+  <meta property="og:title" content="Siyuan Yang">
+  <meta property="og:description" content="Doctoral research, field robotics, publications, and curriculum vitae.">
   <meta property="og:url" content="https://xirhxq.github.io/">
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
   <link rel="preload" href="assets/fonts/Inter-variable.ttf" as="font" type="font/ttf" crossorigin>
+  <link rel="preload" href="assets/fonts/JetBrainsMono-Regular.ttf" as="font" type="font/ttf" crossorigin>
   <link rel="stylesheet" href="style.css">
   <script src="content.js" defer></script>
   <script src="app.js" defer></script>
 </head>
 <body>
+  <div class="scroll-progress" aria-hidden="true"></div>
   <a class="skip-link" href="#main" data-i18n="skip">Skip to content</a>
 
-  <header class="site-header">
-    <a class="wordmark" href="#home" aria-label="Siyuan Yang, home"><span data-i18n="displayName">Siyuan Yang</span></a>
-    <nav aria-label="Main navigation"><a href="#research" data-i18n="navResearch">Research</a><a href="#publications" data-i18n="navPublications">Publications</a><a href="#about" data-i18n="navAbout">About</a></nav>
-    <div class="header-actions"><button class="language-button" type="button" aria-label="Switch to Chinese">中文</button></div>
+  <header class="site-header is-over-hero">
+    <a class="wordmark" href="#home" aria-label="Siyuan Yang, home">
+      <span data-i18n="displayName">Siyuan Yang</span>
+    </a>
+    <nav aria-label="Main navigation">
+      <a href="#research" data-i18n="navResearch">Research</a>
+      <a href="#field" data-i18n="navField">Field</a>
+      <a href="#papers" data-i18n="navPapers">Papers</a>
+      <a href="#cv" data-i18n="navCV">CV</a>
+    </nav>
+    <div class="header-actions">
+      <button class="language-button" type="button" aria-label="Switch to Chinese">中文</button>
+    </div>
   </header>
+
   <main id="main">
-    <section class="hero" id="home" aria-labelledby="hero-title">
-      <div class="hero-atmosphere" aria-hidden="true"><div class="aura aura-one"></div><div class="aura aura-two"></div><div class="aura aura-three"></div></div>
-
-      <h1 id="hero-title"><span data-i18n="heroLine1">Safe autonomy,</span><br><span class="hero-second" data-i18n="heroLine2">out in the world.</span></h1>
-      <div class="hero-bottom"><p class="hero-description" data-i18n="heroDescription">I’m Siyuan Yang, a PhD candidate at Beijing Institute of Technology, exploring safe autonomy for robots beyond GNSS.</p><a class="round-link" href="#research"><span data-i18n="explore">Explore my research</span><span class="circle-arrow" aria-hidden="true"><svg class="icon " aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="assets/icons.svg#arrow-down"></use></svg></span></a></div>
-
-    </section>
-    <section class="intro section-shell" id="about" aria-labelledby="intro-title">
-      <div><h2 id="intro-title" class="statement reveal" data-i18n="introStatement">I’m Siyuan Yang.</h2>
-      <p class="intro-copy reveal" data-i18n="introDescription">I’m a PhD candidate in Aerospace Science and Technology at Beijing Institute of Technology, supervised by <a href="https://shaomingbit.github.io" target="_blank" rel="noopener noreferrer">Prof. Shaoming He</a>. My research focuses on UAV swarm search and safe autonomy in GNSS-denied environments.</p>
-      <p class="intro-copy reveal" data-i18n="profileDescription">I connect control theory with real robotic systems, working across multi-robot coordination, aerial–surface cooperation, and autonomous flight software. From algorithms to integration and field experiments, I’m interested in making autonomy work under real constraints.</p>
-      <div class="profile-links"><a href="https://scholar.google.com/citations?user=r4kf_D8AAAAJ" target="_blank" rel="noopener noreferrer"><svg class="icon " aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="assets/icons.svg#graduation-cap"></use></svg><span data-i18n="profileScholar">Google Scholar</span></a><a href="https://github.com/xirhxq" target="_blank" rel="noopener noreferrer"><svg class="icon " aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="assets/icons.svg#code-xml"></use></svg><span data-i18n="profileCode">GitHub</span></a><a href="mailto:siyuan.yang@bit.edu.cn"><svg class="icon " aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="assets/icons.svg#mail"></use></svg><span data-i18n="profileEmail">Get in touch</span></a></div></div>
-    </section>
-    <section class="education section-shell" id="education" aria-labelledby="education-title">
-      <div class="section-heading"><svg class="icon heading-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="assets/icons.svg#graduation-cap"></use></svg><h2 id="education-title" data-i18n="educationTitle">Education</h2></div>
-      <div id="education-list"><!-- content:education:start -->
-<article class="background-row"><p class="record-date">Sep 2023 — Present</p><div><h3>Beijing Institute of Technology</h3><p class="record-subtitle">PhD candidate · Aerospace Science and Technology</p><p class="record-description">Advised by Prof. Shaoming He. Expected graduation: July 2027.</p></div></article>
-<article class="background-row"><p class="record-date">Sep 2021 — Jul 2023</p><div><h3>Beijing Institute of Technology</h3><p class="record-subtitle">Master’s studies · Aerospace Science and Technology</p><p class="record-description">Transferred to the doctoral program in July 2023.</p></div></article>
-<article class="background-row"><p class="record-date">Sep 2017 — Jul 2021</p><div><h3>Beijing Institute of Technology</h3><p class="record-subtitle">Bachelor’s degree · Flight Vehicle Design and Engineering</p><p class="record-description">Outstanding Graduate of Beijing Municipality and Beijing Institute of Technology.</p></div></article>
-<article class="background-row"><p class="record-date">Sep 2014 — Jul 2017</p><div><h3>The Experimental High School Attached to Beijing Normal University</h3><p class="record-subtitle">High school</p><p class="record-description">First Prize, National High School Mathematics League, Beijing division.</p></div></article>
-<!-- content:education:end --></div>
-    </section>
-    <section class="research section-shell" id="research" aria-labelledby="research-title">
-      <div class="section-heading"><svg class="icon heading-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="assets/icons.svg#network"></use></svg><div><h2 id="research-title" data-i18n="researchTitle">Research</h2></div></div>
-      <article class="featured-project reveal"><div class="field-art" aria-label="Illustrative animation of a coordinated robot formation, not experimental data" role="img"><canvas id="swarm-canvas" aria-hidden="true"></canvas></div><div class="project-description"><h3 data-i18n="swarmTitle">Searching together.<br>Staying safe.</h3><p data-i18n="swarmDescription">Without satellite navigation, aerial robots still need to search together. I study how swarms can cover maritime areas while maintaining localization, safe separation, and the ability to keep operating.</p><a class="text-link" href="https://doi.org/10.1109/TAES.2024.3362764" target="_blank" rel="noopener noreferrer"><span data-i18n="readResearch">Read the research</span><span class="link-arrow" aria-hidden="true"><svg class="icon " aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="assets/icons.svg#arrow-up-right"></use></svg></span></a></div></article>
-      <div class="project-pair">
-        <article class="project-card reveal"><a class="project-image experiment-image" href="https://arxiv.org/abs/2606.29875" target="_blank" rel="noopener noreferrer" aria-label="Read AUSLUN on arXiv"><img src="assets/maritime-field.jpg" alt="Camera view of the maritime field experiment for the AUSLUN aerial–surface system" width="1920" height="1080" loading="lazy"></a><h3 data-i18n="airSeaTitle">An eye in the sky.<br>A path on the water.</h3><p data-i18n="airSeaDescription">How can a surface robot find and reach a distant vessel without GNSS? AUSLUN turns a fixed-hover UAV into an aerial sensing and navigation anchor, connecting maritime search with action on the water.</p><a class="text-link" href="https://youtu.be/S-5RkJs35JI" target="_blank" rel="noopener noreferrer"><span data-i18n="watchDemo">Watch the field demonstration</span><span class="link-arrow" aria-hidden="true"><svg class="icon " aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="assets/icons.svg#arrow-up-right"></use></svg></span></a></article>
-        <article class="project-card reveal"><a class="project-image margin-art" href="https://arxiv.org/abs/2610.16978" target="_blank" rel="noopener noreferrer" aria-label="Conceptual feasible-region illustration; read joint-feasibility margin research on arXiv"><svg viewBox="0 0 600 360" aria-hidden="true"><defs><linearGradient id="feasible-gradient" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#a7d7c2"/><stop offset="1" stop-color="#c8eabb"/></linearGradient></defs><g stroke="#283a2f" stroke-opacity=".12" stroke-width="1"><path d="M60 60H540M60 120H540M60 180H540M60 240H540M60 300H540M120 30V330M180 30V330M240 30V330M300 30V330M360 30V330M420 30V330M480 30V330"/></g><rect x="163" y="54" width="270" height="254" rx="2" fill="none" stroke="#385847" stroke-width="1.5"/><path d="M163 225L303 72L433 162V251L324 308H252Z" fill="url(#feasible-gradient)" fill-opacity=".85" stroke="#496c55" stroke-width="1.4"/><path d="M90 305L332 40M80 76L520 282M214 340L512 188" fill="none" stroke="#527260" stroke-width="1.2" stroke-dasharray="5 5"/><circle cx="310" cy="186" r="55" fill="none" stroke="#294932" stroke-width="1.5"/><path d="M310 186L347 145" stroke="#294932" stroke-width="1.5"/><circle cx="310" cy="186" r="5" fill="#203b29"/><text x="349" y="181" fill="#294932" font-size="23" font-family="Inter, sans-serif">γ*</text><text x="402" y="329" fill="#527260" font-size="12" font-family="monospace">u ∈ U</text></svg></a><h3 data-i18n="marginTitle">A little room<br>to stay feasible.</h3><p data-i18n="marginDescription">Safety requirements can each be achievable, yet leave no feasible action when combined. This work asks how to recognize shrinking shared control authority early enough to preserve room for safe motion.</p><a class="text-link" href="https://arxiv.org/abs/2610.16978" target="_blank" rel="noopener noreferrer"><span data-i18n="readPreprint">Read the preprint</span><span class="link-arrow" aria-hidden="true"><svg class="icon " aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="assets/icons.svg#arrow-up-right"></use></svg></span></a></article>
+    <!-- Movement 1: Full-viewport cinema opener -->
+    <section class="cinema-hero" id="home" aria-labelledby="hero-title">
+      <video id="hero-video" class="cinema-video" autoplay muted loop playsinline preload="auto" poster="assets/hero-poster.jpg">
+        <source src="assets/hero-reel.mp4" type="video/mp4">
+      </video>
+      <div class="cinema-scrim" aria-hidden="true"></div>
+      <h1 id="hero-title" class="cinema-title" data-i18n="displayName">Siyuan Yang</h1>
+      <div class="cinema-bottom">
+        <a class="cinema-scroll" href="#manifesto">
+          <span class="scroll-rule" aria-hidden="true"></span>
+          <span data-i18n="scrollCue">Scroll</span>
+        </a>
+        <button id="hero-video-toggle" class="cinema-video-toggle" type="button" aria-pressed="false" aria-label="Pause background video">
+          <span class="video-toggle-icon" aria-hidden="true"><svg class="icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="assets/icons.svg#pause"></use></svg></span>
+          <span data-i18n="videoTogglePause">Pause</span>
+        </button>
       </div>
     </section>
-    <section class="publications section-shell" id="publications" aria-labelledby="publications-title"><div class="section-heading"><svg class="icon heading-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="assets/icons.svg#book-open"></use></svg><div><h2 id="publications-title" data-i18n="pubTitle">Publications & preprints</h2></div></div><div id="publication-list"><!-- content:publications:start -->
-<article class="publication-row"><span class="publication-year">2026</span><div><h3><a href="https://arxiv.org/abs/2610.16978" target="_blank" rel="noopener noreferrer">Joint-Feasibility Margin Feedback for Bounded-Input Second-Order Control Barrier Functions</a></h3><p class="publication-authors"><strong>Siyuan Yang</strong>, Shaoming He</p><p class="publication-venue">arXiv:2610.16978 · Preprint</p></div><div class="publication-links"><a href="https://arxiv.org/abs/2610.16978" target="_blank" rel="noopener noreferrer" aria-label="Paper: Joint-Feasibility Margin Feedback for Bounded-Input Second-Order Control Barrier Functions"><span>Paper</span><svg class="icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="assets/icons.svg#external-link"></use></svg></a><button class="citation-button" type="button" data-citation="0" aria-label="Cite: Joint-Feasibility Margin Feedback for Bounded-Input Second-Order Control Barrier Functions"><svg class="icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="assets/icons.svg#quote"></use></svg><span>Cite</span></button></div></article>
-<article class="publication-row"><span class="publication-year">2026</span><div><h3><a href="https://doi.org/10.1016/j.joes.2026.02.002" target="_blank" rel="noopener noreferrer">Drone carrier: An integrated unmanned surface vehicle for autonomous inspection and intervention in GNSS-denied maritime environment</a></h3><p class="publication-authors">Yihao Dong, Muhayy Ud Din, Francesco Lagala, Hailiang Kuang, Jianjun Sun, <strong>Siyuan Yang</strong>, Irfan Hussain, Shaoming He</p><p class="publication-venue">Journal of Ocean Engineering and Science · 11(4), 1271–1286</p></div><div class="publication-links"><a href="https://doi.org/10.1016/j.joes.2026.02.002" target="_blank" rel="noopener noreferrer" aria-label="Paper: Drone carrier: An integrated unmanned surface vehicle for autonomous inspection and intervention in GNSS-denied maritime environment"><span>Paper</span><svg class="icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="assets/icons.svg#external-link"></use></svg></a><button class="citation-button" type="button" data-citation="1" aria-label="Cite: Drone carrier: An integrated unmanned surface vehicle for autonomous inspection and intervention in GNSS-denied maritime environment"><svg class="icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="assets/icons.svg#quote"></use></svg><span>Cite</span></button></div></article>
-<article class="publication-row"><span class="publication-year">2026</span><div><h3><a href="https://arxiv.org/abs/2606.29875" target="_blank" rel="noopener noreferrer">AUSLUN: A Fixed-Hover UAV–USV System for GNSS-Denied Maritime Search and Navigation</a></h3><p class="publication-authors"><strong>Siyuan Yang</strong>, Zikai Jia, Hailiang Kuang, Xiaoyu He, Qizhi Guo, Yihao Dong, Shaoming He</p><p class="publication-venue">arXiv:2606.29875 · Preprint</p></div><div class="publication-links"><a href="https://arxiv.org/abs/2606.29875" target="_blank" rel="noopener noreferrer" aria-label="Paper: AUSLUN: A Fixed-Hover UAV–USV System for GNSS-Denied Maritime Search and Navigation"><span>Paper</span><svg class="icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="assets/icons.svg#external-link"></use></svg></a><button class="citation-button" type="button" data-citation="2" aria-label="Cite: AUSLUN: A Fixed-Hover UAV–USV System for GNSS-Denied Maritime Search and Navigation"><svg class="icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="assets/icons.svg#quote"></use></svg><span>Cite</span></button></div></article>
-<article class="publication-row"><span class="publication-year">2026</span><div><h3><a href="https://doi.org/10.1109/JSEN.2026.3686369" target="_blank" rel="noopener noreferrer">Drift-Free 4DoF Pose Estimation for UAVs: Minimizing UWB Devices With IMU Integration</a></h3><p class="publication-authors">Junning Lyu, <strong>Siyuan Yang</strong>, Tao Song, Shaoming He</p><p class="publication-venue">IEEE Sensors Journal · 26(11), 17618–17633</p></div><div class="publication-links"><a href="https://doi.org/10.1109/JSEN.2026.3686369" target="_blank" rel="noopener noreferrer" aria-label="Paper: Drift-Free 4DoF Pose Estimation for UAVs: Minimizing UWB Devices With IMU Integration"><span>Paper</span><svg class="icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="assets/icons.svg#external-link"></use></svg></a><button class="citation-button" type="button" data-citation="3" aria-label="Cite: Drift-Free 4DoF Pose Estimation for UAVs: Minimizing UWB Devices With IMU Integration"><svg class="icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="assets/icons.svg#quote"></use></svg><span>Cite</span></button></div></article>
-<article class="publication-row"><span class="publication-year">2026</span><div><h3><a href="https://doi.org/10.1002/rob.70048" target="_blank" rel="noopener noreferrer">Prioritized Real-Time UAV-Based Vessel Detection for Efficient Maritime Search</a></h3><p class="publication-authors">Lyes Saad Saoud, Zikai Jia, <strong>Siyuan Yang</strong>, Muhayy Ud Din, Lakmal Seneviratne, Shaoming He, Irfan Hussain</p><p class="publication-venue">Journal of Field Robotics · 43(2), 561–577</p></div><div class="publication-links"><a href="https://doi.org/10.1002/rob.70048" target="_blank" rel="noopener noreferrer" aria-label="Paper: Prioritized Real-Time UAV-Based Vessel Detection for Efficient Maritime Search"><span>Paper</span><svg class="icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="assets/icons.svg#external-link"></use></svg></a><button class="citation-button" type="button" data-citation="4" aria-label="Cite: Prioritized Real-Time UAV-Based Vessel Detection for Efficient Maritime Search"><svg class="icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="assets/icons.svg#quote"></use></svg><span>Cite</span></button></div></article>
-<article class="publication-row"><span class="publication-year">2026</span><div><h3><a href="https://arxiv.org/abs/2602.23821" target="_blank" rel="noopener noreferrer">Acceleration-Based Control of Fixed-Wing UAVs for Guidance Applications</a></h3><p class="publication-authors">Jixiang Wang, <strong>Siyuan Yang</strong>, Ziyi Wu, Siqi Wei, Ashay Wakode, Agata Barcis, Hung Nguyen, Shaoming He</p><p class="publication-venue">arXiv:2602.23821 · Preprint</p></div><div class="publication-links"><a href="https://arxiv.org/abs/2602.23821" target="_blank" rel="noopener noreferrer" aria-label="Paper: Acceleration-Based Control of Fixed-Wing UAVs for Guidance Applications"><span>Paper</span><svg class="icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="assets/icons.svg#external-link"></use></svg></a><button class="citation-button" type="button" data-citation="5" aria-label="Cite: Acceleration-Based Control of Fixed-Wing UAVs for Guidance Applications"><svg class="icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="assets/icons.svg#quote"></use></svg><span>Cite</span></button></div></article>
-<article class="publication-row"><span class="publication-year">2025</span><div><h3><a href="https://doi.org/10.1109/TIM.2025.3643051" target="_blank" rel="noopener noreferrer">AMO-HEAD: Adaptive MARG-Only Heading Estimation for UAVs Under Magnetic Disturbances</a></h3><p class="publication-authors">Qizhi Guo, <strong>Siyuan Yang</strong>, Junning Lyu, Jianjun Sun, Defu Lin, Shaoming He</p><p class="publication-venue">IEEE Transactions on Instrumentation and Measurement</p></div><div class="publication-links"><a href="https://doi.org/10.1109/TIM.2025.3643051" target="_blank" rel="noopener noreferrer" aria-label="Paper: AMO-HEAD: Adaptive MARG-Only Heading Estimation for UAVs Under Magnetic Disturbances"><span>Paper</span><svg class="icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="assets/icons.svg#external-link"></use></svg></a><button class="citation-button" type="button" data-citation="6" aria-label="Cite: AMO-HEAD: Adaptive MARG-Only Heading Estimation for UAVs Under Magnetic Disturbances"><svg class="icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="assets/icons.svg#quote"></use></svg><span>Cite</span></button></div></article>
-<article class="publication-row"><span class="publication-year">2024</span><div><h3><a href="https://arxiv.org/abs/2408.11429" target="_blank" rel="noopener noreferrer">Long-Range Vision-Based UAV-assisted Localization for Unmanned Surface Vehicles</a></h3><p class="publication-authors">Waseem Akram, <strong>Siyuan Yang</strong>, Hailiang Kuang, Xiaoyu He, Muhayy Ud Din, Yihao Dong, Defu Lin, Lakmal Seneviratne, Shaoming He, Irfan Hussain</p><p class="publication-venue">arXiv:2408.11429 · Preprint</p></div><div class="publication-links"><a href="https://arxiv.org/abs/2408.11429" target="_blank" rel="noopener noreferrer" aria-label="Paper: Long-Range Vision-Based UAV-assisted Localization for Unmanned Surface Vehicles"><span>Paper</span><svg class="icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="assets/icons.svg#external-link"></use></svg></a><button class="citation-button" type="button" data-citation="7" aria-label="Cite: Long-Range Vision-Based UAV-assisted Localization for Unmanned Surface Vehicles"><svg class="icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="assets/icons.svg#quote"></use></svg><span>Cite</span></button></div></article>
-<article class="publication-row"><span class="publication-year">2024</span><div><h3><a href="https://doi.org/10.1109/TAES.2024.3362764" target="_blank" rel="noopener noreferrer">Aerial Swarm Search for GNSS-Denied Maritime Surveillance</a></h3><p class="publication-authors"><strong>Siyuan Yang</strong>, Defu Lin, Shaoming He, Irfan Hussain, Lakmal Seneviratne</p><p class="publication-venue">IEEE Transactions on Aerospace and Electronic Systems · 60(3), 3442–3453</p></div><div class="publication-links"><a href="https://doi.org/10.1109/TAES.2024.3362764" target="_blank" rel="noopener noreferrer" aria-label="Paper: Aerial Swarm Search for GNSS-Denied Maritime Surveillance"><span>Paper</span><svg class="icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="assets/icons.svg#external-link"></use></svg></a><button class="citation-button" type="button" data-citation="8" aria-label="Cite: Aerial Swarm Search for GNSS-Denied Maritime Surveillance"><svg class="icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="assets/icons.svg#quote"></use></svg><span>Cite</span></button></div></article>
-<article class="publication-row"><span class="publication-year">2023</span><div><h3><a href="https://doi.org/10.1007/978-981-19-6613-2_439" target="_blank" rel="noopener noreferrer">Improved Consensus-Based Bundle Algorithm for Multi-to-Multi UAV Interception</a></h3><p class="publication-authors"><strong>Siyuan Yang</strong>, Shaoming He, Tao Song, Jiang Wang</p><p class="publication-venue">Advances in Guidance, Navigation and Control · ICGNC 2022 · pp. 4522–4533</p></div><div class="publication-links"><a href="https://doi.org/10.1007/978-981-19-6613-2_439" target="_blank" rel="noopener noreferrer" aria-label="Paper: Improved Consensus-Based Bundle Algorithm for Multi-to-Multi UAV Interception"><span>Paper</span><svg class="icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="assets/icons.svg#external-link"></use></svg></a><button class="citation-button" type="button" data-citation="9" aria-label="Cite: Improved Consensus-Based Bundle Algorithm for Multi-to-Multi UAV Interception"><svg class="icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="assets/icons.svg#quote"></use></svg><span>Cite</span></button></div></article>
-<!-- content:publications:end --></div></section>
-    <section class="experience section-shell" id="experience" aria-labelledby="experience-title">
-      <div class="section-heading"><svg class="icon heading-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="assets/icons.svg#briefcase-business"></use></svg><h2 id="experience-title" data-i18n="experienceTitle">Experience</h2></div>
-      <div class="experience-overview"><p data-i18n="experienceIntro">From swarm simulation to maritime missions, and from autonomy software to field validation.</p><img src="assets/swarm-experiment.png" width="683" height="359" alt="Multi-UAV flight experiment in a netted outdoor test area" loading="lazy"></div>
-      <div id="experience-list"><!-- content:experience:start -->
-<article class="background-row"><p class="record-date">Mar 2024 — Jul 2026</p><div><h3>UAV guidance research</h3><p class="record-subtitle">Collaboration with Technology Innovation Institute, UAE · Student lead</p><p class="record-description">Connected guidance research with fixed-wing flight experiments. Led the PX4–ROS 2 software and delivery framework, coordinated testing, and supported international collaboration.</p></div></article>
-<article class="background-row"><p class="record-date">Jan 2023 — Feb 2024</p><div><h3>MBZIRC maritime challenge · Final demonstration</h3><p class="record-subtitle">Team Fly Eagle · Search subsystem technical lead</p><p class="record-description">Led UAV-based vessel search, localization, and USV guidance in a GNSS-denied maritime mission. Team Fly Eagle placed third overall in MBZIRC 2023.</p></div></article>
-<article class="background-row"><p class="record-date">Sep 2022 — Nov 2022</p><div><h3>MBZIRC · Semi-final demonstration</h3><p class="record-subtitle">Team Fly Eagle · Search subsystem technical lead</p><p class="record-description">Built and tested a two-UAV search and target-localization system, bringing the simulated mission into a physical demonstration.</p></div></article>
-<article class="background-row"><p class="record-date">Mar 2022 — Sep 2022</p><div><h3>MBZIRC · Swarm simulation</h3><p class="record-subtitle">Team Fly Eagle · Search subsystem technical lead</p><p class="record-description">Developed ROS 2 autonomy software for a simulated 14-UAV search swarm, coordinating search coverage with localization-supporting formations.</p></div></article>
-<article class="background-row"><p class="record-date">Mar 2021 — Apr 2022</p><div><h3>Vehicle-mounted UAV recovery</h3><p class="record-subtitle">System development and field experiments</p><p class="record-description">Designed mission workflows and autonomy software for UAV takeoff and landing on a moving vehicle, with field validation.</p></div></article>
-<article class="background-row"><p class="record-date">Sep 2020 — Mar 2022</p><div><h3>Eagle-inspired UAV countermeasure system</h3><p class="record-subtitle">Mission software development</p><p class="record-description">Developed the mission state machine for a net-based UAV capture system, connecting task logic with autonomous flight.</p></div></article>
-<article class="background-row"><p class="record-date">May 2021 — Jul 2021</p><div><h3>Aerial Handshake · UAV swarm challenge</h3><p class="record-subtitle">Team Fly Eagle · Technical lead</p><p class="record-description">Designed mission workflows and ROS autonomy software for ten UAVs performing formation flight and sequential docking.</p></div></article>
+
+    <!-- Movement 2: Signal Blue Swiss Poster Manifesto -->
+    <section class="manifesto" id="manifesto" aria-labelledby="manifesto-title">
+      <div class="grain-overlay" aria-hidden="true"></div>
+      <div class="section-shell manifesto-inner">
+        <div class="manifesto-spread">
+          <h2 id="manifesto-title" class="manifesto-title">
+            <span data-i18n="manifestoLine1">SAFE</span><br>
+            <span data-i18n="manifestoLine2">SWARM</span><br>
+            <span class="title-obsidian" data-i18n="manifestoLine3">FLIGHT.</span>
+          </h2>
+          <div class="manifesto-right">
+            <p class="manifesto-bio" data-i18n="manifestoBio">PhD candidate at Beijing Institute of Technology, advised by Prof. Shaoming He. Safe aerial and surface autonomy beyond GNSS.</p>
+            <div class="manifesto-foot">
+              <a class="editorial-link-white" href="#research">
+                <span data-i18n="manifestoLink">Explore research</span>
+                <svg class="icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="assets/icons.svg#arrow-down"></use></svg>
+              </a>
+              <span class="sig-mono">@xirhxq</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="poster-chapters" role="navigation" aria-label="Research chapters">
+          <button class="poster-chapter" type="button" data-jump-stage="0">
+            <svg class="poster-mark" aria-hidden="true" focusable="false" viewBox="0 0 100 100"><use href="assets/icons.svg#mark-coupling"></use></svg>
+            <span class="poster-ch-title">Coupling</span>
+            <span class="poster-ch-q">Which constraints act together?</span>
+          </button>
+          <button class="poster-chapter" type="button" data-jump-stage="1">
+            <svg class="poster-mark" aria-hidden="true" focusable="false" viewBox="0 0 100 100"><use href="assets/icons.svg#mark-uncertainty"></use></svg>
+            <span class="poster-ch-title">Uncertainty</span>
+            <span class="poster-ch-q">How much margin does error need?</span>
+          </button>
+          <button class="poster-chapter" type="button" data-jump-stage="2">
+            <svg class="poster-mark" aria-hidden="true" focusable="false" viewBox="0 0 100 100"><use href="assets/icons.svg#mark-feasibility"></use></svg>
+            <span class="poster-ch-title">Feasibility</span>
+            <span class="poster-ch-q">Is there a common input?</span>
+          </button>
+          <button class="poster-chapter" type="button" data-jump-stage="3">
+            <svg class="poster-mark" aria-hidden="true" focusable="false" viewBox="0 0 100 100"><use href="assets/icons.svg#mark-reconfiguration"></use></svg>
+            <span class="poster-ch-title">Reconfiguration</span>
+            <span class="poster-ch-q">How can the formation change?</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Movement 3: Obsidian Research Monograph -->
+    <section class="research" id="research" aria-labelledby="research-title">
+      <div class="section-shell">
+        <div class="research-header">
+          <h2 id="research-title" data-i18n="researchTitle">Four questions.</h2>
+          <div class="plate-switcher" role="group" aria-label="Exhibition visual mode">
+            <button class="plate-btn is-active" type="button" data-plate-mode="plate" data-i18n="plateModePlate">Plate</button>
+            <button class="plate-btn" type="button" data-plate-mode="sim" data-i18n="plateModeSim">Live Sim</button>
+          </div>
+        </div>
+        <div id="sim-overlay" class="sim-stage" hidden>
+          <div class="sim-canvas-wrap">
+            <canvas id="swarm-canvas" role="img" aria-label="Interactive conceptual simulation of the active research chapter"></canvas>
+          </div>
+          <p class="sim-caption" id="hud-readout">Coupling — Multi-hop localization chain</p>
+        </div>
+        <div id="stages-list"><!-- content:stages:start -->
+<div class="monograph-grid"><div class="monograph-rail" role="tablist" aria-label="Four research questions"><button class="rail-item is-active" type="button" role="tab" id="stage-tab-coupling" aria-selected="true" aria-controls="stage-panel-coupling" data-stage-index="0">
+      <div class="rail-meta"><span class="rail-num">01</span><svg class="chapter-mark" aria-hidden="true" focusable="false" viewBox="0 0 100 100"><use href="assets/icons.svg#mark-coupling"></use></svg></div>
+      <div class="rail-text"><h3>Coupling</h3><p>Which constraints act together?</p></div>
+    </button>
+<button class="rail-item" type="button" role="tab" id="stage-tab-uncertainty" aria-selected="false" aria-controls="stage-panel-uncertainty" data-stage-index="1">
+      <div class="rail-meta"><span class="rail-num">02</span><svg class="chapter-mark" aria-hidden="true" focusable="false" viewBox="0 0 100 100"><use href="assets/icons.svg#mark-uncertainty"></use></svg></div>
+      <div class="rail-text"><h3>Uncertainty</h3><p>How much margin does error need?</p></div>
+    </button>
+<button class="rail-item" type="button" role="tab" id="stage-tab-feasibility" aria-selected="false" aria-controls="stage-panel-feasibility" data-stage-index="2">
+      <div class="rail-meta"><span class="rail-num">03</span><svg class="chapter-mark" aria-hidden="true" focusable="false" viewBox="0 0 100 100"><use href="assets/icons.svg#mark-feasibility"></use></svg></div>
+      <div class="rail-text"><h3>Feasibility</h3><p>Is there a common input?</p></div>
+    </button>
+<button class="rail-item" type="button" role="tab" id="stage-tab-reconfiguration" aria-selected="false" aria-controls="stage-panel-reconfiguration" data-stage-index="3">
+      <div class="rail-meta"><span class="rail-num">04</span><svg class="chapter-mark" aria-hidden="true" focusable="false" viewBox="0 0 100 100"><use href="assets/icons.svg#mark-reconfiguration"></use></svg></div>
+      <div class="rail-text"><h3>Reconfiguration</h3><p>How can the formation change?</p></div>
+    </button></div>
+<div class="monograph-stage"><article class="exhibit-panel is-active" id="stage-panel-coupling" role="tabpanel" aria-labelledby="stage-tab-coupling">
+      <div class="exhibit-plate"><img src="assets/swarm-experiment.png" width="683" height="359" alt="Three multirotor UAVs and tripod anchors in an outdoor netted flight arena" loading="lazy"></div>
+      <div class="exhibit-copy">
+        <p class="exhibit-venue">IEEE TAES 2024</p>
+        <h3>Coverage, localization, and energy in one loop.</h3>
+        <p class="exhibit-summary">Searching without satellite navigation forces dispersion against communication range and battery life. One distributed quadratic program keeps safety separation, multi-hop ranging links, and return-to-charge behavior coherent.</p>
+        <div class="exhibit-stats"><div class="exhibit-stat"><span class="stat-num">14 + 3</span><span class="stat-desc">Offshore swarm search</span></div><div class="exhibit-stat"><span class="stat-num">&lt; 30 s</span><span class="stat-desc">Outdoor 3 + 3 flight test</span></div><div class="exhibit-stat"><span class="stat-num">850 m</span><span class="stat-desc">Multi-hop ranging chain</span></div></div>
+        <div class="exhibit-links"><a class="editorial-link" href="https://doi.org/10.1109/TAES.2024.3362764" target="_blank" rel="noopener noreferrer"><span>Paper</span><svg class="icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="assets/icons.svg#external-link"></use></svg></a></div>
+      </div>
+    </article>
+<article class="exhibit-panel" id="stage-panel-uncertainty" role="tabpanel" aria-labelledby="stage-tab-uncertainty">
+      <div class="exhibit-plate"><img src="assets/cbf-uncertainty-scene.jpg" width="1600" height="997" alt="Beacon and searching UAVs with position uncertainty ellipses and forward sensing sectors" loading="lazy"></div>
+      <div class="exhibit-copy">
+        <p class="exhibit-venue">arXiv:2610.34873</p>
+        <h3>Position covariance enters every barrier.</h3>
+        <p class="exhibit-summary">Mobile relays accumulate correlated positioning error offshore. Distance-based covariance intersection tracks uncertainty online and tightens collision, ranging, and forward-sensing limits.</p>
+        <div class="exhibit-stats"><div class="exhibit-stat"><span class="stat-num">0.45 m</span><span class="stat-desc">14-UAV localization RMSE</span></div><div class="exhibit-stat"><span class="stat-num">&lt; 4.2 ms</span><span class="stat-desc">Onboard Orin NX cycle</span></div><div class="exhibit-stat"><span class="stat-num">21 / 21</span><span class="stat-desc">Gazebo flights, zero breaches</span></div></div>
+        <div class="exhibit-links"><a class="editorial-link" href="https://arxiv.org/abs/2610.34873" target="_blank" rel="noopener noreferrer"><span>Preprint</span><svg class="icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="assets/icons.svg#external-link"></use></svg></a><a class="editorial-link" href="https://github.com/xirhxq/cbf/tree/ugdms-cbf" target="_blank" rel="noopener noreferrer"><span>C++ Code</span><svg class="icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="assets/icons.svg#code-xml"></use></svg></a><a class="editorial-link" href="https://github.com/xirhxq/cbf-ros2/tree/ugdms-cbf" target="_blank" rel="noopener noreferrer"><span>ROS 2 Stack</span><svg class="icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="assets/icons.svg#terminal"></use></svg></a></div>
+      </div>
+    </article>
+<article class="exhibit-panel" id="stage-panel-feasibility" role="tabpanel" aria-labelledby="stage-tab-feasibility">
+      <div class="exhibit-plate"><svg viewBox="0 0 640 400" role="img" aria-label="Signed margin feedback before solver lockup.">
+        <rect width="640" height="400" fill="#0B1117"/>
+        <g stroke="#FFFFFF" stroke-opacity="0.07" stroke-width="1">
+          <path d="M80 60H560M80 130H560M80 200H560M80 270H560M80 340H560"/>
+          <path d="M120 40V360M220 40V360M320 40V360M420 40V360M520 40V360"/>
+        </g>
+        <rect x="175" y="64" width="290" height="272" fill="#169CF0" fill-opacity="0.06" stroke="#D4EDFF" stroke-opacity="0.45" stroke-width="1.5"/>
+        <polygon points="175,248 308,64 465,168 465,274 348,336 244,336" fill="#FBE26A" fill-opacity="0.16" stroke="#FBE26A" stroke-width="2"/>
+        <line x1="92" y1="364" x2="368" y2="34" stroke="#169CF0" stroke-width="1.6" stroke-dasharray="6 5"/>
+        <line x1="88" y1="92" x2="554" y2="312" stroke="#D4EDFF" stroke-opacity="0.65" stroke-width="1.4" stroke-dasharray="6 5"/>
+        <line x1="210" y1="368" x2="548" y2="218" stroke="#169CF0" stroke-width="1.4" stroke-dasharray="6 5"/>
+        <circle cx="332" cy="204" r="64" fill="#FBE26A" fill-opacity="0.12" stroke="#FBE26A" stroke-width="2.2"/>
+        <line x1="332" y1="204" x2="379" y2="161" stroke="#FBE26A" stroke-width="2"/>
+        <circle cx="332" cy="204" r="5" fill="#FBE26A"/>
+        <text x="386" y="196" fill="#FBE26A" font-size="22" font-family="JetBrains Mono, monospace" font-weight="600">γ* &gt; 0</text>
+        <text x="190" y="88" fill="#D4EDFF" font-size="13" font-family="JetBrains Mono, monospace">u ∈ U</text>
+        <text x="415" y="358" fill="#9FB0BE" font-size="12" font-family="JetBrains Mono, monospace">Joint Feasible Set</text>
+      </svg></div>
+      <div class="exhibit-copy">
+        <p class="exhibit-venue">IEEE ROBIO 2026 (Accepted)</p>
+        <h3>Signed margin feedback before solver lockup.</h3>
+        <p class="exhibit-summary">Under bounded acceleration, individually valid second-order barriers can collide into an empty set. A signed max-min feasibility margin steers task commands early while keeping every safety constraint intact.</p>
+        <div class="exhibit-stats"><div class="exhibit-stat"><span class="stat-num">20 / 20</span><span class="stat-desc">Critical starts solved</span></div><div class="exhibit-stat"><span class="stat-num">+1.462</span><span class="stat-desc">Preserved next-step margin</span></div><div class="exhibit-stat"><span class="stat-num">31.0 s</span><span class="stat-desc">Intervention before 32 s lock</span></div></div>
+        <div class="exhibit-links"><a class="editorial-link" href="https://arxiv.org/abs/2610.16978" target="_blank" rel="noopener noreferrer"><span>Paper</span><svg class="icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="assets/icons.svg#external-link"></use></svg></a><a class="editorial-link" href="https://github.com/xirhxq/cbf/tree/robio2026-preventive-regulation" target="_blank" rel="noopener noreferrer"><span>Code</span><svg class="icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="assets/icons.svg#code-xml"></use></svg></a></div>
+      </div>
+    </article>
+<article class="exhibit-panel" id="stage-panel-reconfiguration" role="tabpanel" aria-labelledby="stage-tab-reconfiguration">
+      <div class="exhibit-plate"><svg viewBox="0 0 640 400" role="img" aria-label="Pipelined formation changes under localization limits.">
+      <rect width="640" height="400" fill="#0B1117"/>
+      <g stroke="#FFFFFF" stroke-opacity="0.07" stroke-width="1">
+        <path d="M60 80H580M60 160H580M60 240H580M60 320H580"/>
+        <path d="M120 40V360M240 40V360M360 40V360M480 40V360"/>
+      </g>
+      <line x1="60" y1="320" x2="580" y2="320" stroke="#D4EDFF" stroke-opacity="0.4" stroke-width="2"/>
+      <path d="M140 320 L260 220 L380 320 Z" fill="#169CF0" fill-opacity="0.14" stroke="#169CF0" stroke-width="1.8"/>
+      <path d="M260 220 L380 320 L500 220 Z" fill="#169CF0" fill-opacity="0.1" stroke="#169CF0" stroke-width="1.8"/>
+      <path d="M260 220 L320 112 L440 112 L500 220" fill="none" stroke="#D4EDFF" stroke-width="1.6" stroke-dasharray="5 5"/>
+      <path d="M200 132 C265 102, 315 104, 368 122" fill="none" stroke="#FBE26A" stroke-width="2.4" stroke-dasharray="7 4"/>
+      <polygon points="374,124 362,115 365,127" fill="#FBE26A"/>
+      <circle cx="140" cy="320" r="7" fill="#FFFFFF"/><circle cx="380" cy="320" r="7" fill="#FFFFFF"/><circle cx="540" cy="320" r="7" fill="#FFFFFF"/>
+      <circle cx="260" cy="220" r="7" fill="#169CF0"/><circle cx="500" cy="220" r="7" fill="#169CF0"/>
+      <circle cx="200" cy="132" r="7" fill="#9FB0BE" stroke="#FFFFFF" stroke-width="1.5"/>
+      <circle cx="380" cy="126" r="8" fill="#FBE26A"/>
+      <text x="234" y="206" fill="#D4EDFF" font-size="12" font-family="JetBrains Mono, monospace">Stationary Parent</text>
+      <text x="394" y="130" fill="#FBE26A" font-size="13" font-family="JetBrains Mono, monospace" font-weight="600">Handover</text>
+    </svg></div>
+      <div class="exhibit-copy">
+        <p class="exhibit-venue">Doctoral Thesis Research</p>
+        <h3>Pipelined formation changes under localization limits.</h3>
+        <p class="exhibit-summary">Coastal domains shift from deep offshore reaches to wide shallow belts. Acute triangulation spines, three-reference handovers, and stationary-parent pipelining let swarms split or merge smoothly in linear time.</p>
+        <div class="exhibit-stats"><div class="exhibit-stat"><span class="stat-num">Θ(N)</span><span class="stat-desc">Linear-time pipelining</span></div><div class="exhibit-stat"><span class="stat-num">100%</span><span class="stat-desc">Stationary parents in handover</span></div><div class="exhibit-stat"><span class="stat-num">5.3–6.2×</span><span class="stat-desc">Lower link bandwidth</span></div></div>
+        <div class="exhibit-links"><a class="editorial-link" href="https://github.com/xirhxq/cbf/tree/formation-reconfiguration" target="_blank" rel="noopener noreferrer"><span>Code</span><svg class="icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="assets/icons.svg#code-xml"></use></svg></a></div>
+      </div>
+    </article></div></div>
+<!-- content:stages:end --></div>
+      </div>
+    </section>
+
+    <!-- Movement 4: Asymmetric Editorial Field Spreads & Film -->
+    <section class="field" id="field" aria-labelledby="field-title">
+      <div class="section-shell">
+        <h2 id="field-title" class="section-display-light" data-i18n="fieldTitle">Out in the field.</h2>
+        <div id="field-list"><!-- content:field:start -->
+
+    <article class="spread-wide">
+      <div class="spread-frame-wide"><img src="assets/mbzirc-coastal.jpg" width="1600" height="1600" alt="Two autonomous multirotor UAVs and coastal communication masts staged at sunset during maritime trials" loading="lazy"></div>
+      <div class="spread-caption-row">
+        <div><h3>AUSLUN Air–Sea Maritime Search</h3><p class="spread-meta">3rd Place Globally, MBZIRC 2023</p></div>
+        <p class="spread-desc">A hovering UAV with a zoom gimbal pod acts as a coastal sensing and navigation anchor for an unmanned surface vehicle without GNSS.</p>
+        <div class="spread-links"><a class="editorial-link-dark" href="https://arxiv.org/abs/2606.29875" target="_blank" rel="noopener noreferrer"><span>Preprint</span><svg class="icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="assets/icons.svg#external-link"></use></svg></a><a class="editorial-link-dark" href="https://youtu.be/S-5RkJs35JI" target="_blank" rel="noopener noreferrer"><span>Sea Trial Video</span><svg class="icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="assets/icons.svg#video"></use></svg></a></div>
+      </div>
+    </article>
+    <article class="spread-diptych">
+      <figure class="diptych-left">
+        <div class="spread-frame"><img src="assets/fly-eagle-fleet.jpg" width="1600" height="1121" alt="Lineup of Team Fly Eagle multirotor UAVs at dusk" loading="lazy"></div>
+        <figcaption><h3>Swarm Fleets</h3><p>14-UAV simulation, M300 maritime fleets, and 10-UAV sequential docking with the highest historical event score.</p></figcaption>
+      </figure>
+      <figure class="diptych-right">
+        <div class="spread-frame spread-frame-tall"><img src="assets/uav-pod-closeup.jpg" width="1049" height="1400" alt="Close-up of onboard compute and electro-optical gimbal pod on DJI M300" loading="lazy"></div>
+        <figcaption><h3>Avionics &amp; Payloads</h3><p>Six years integrating DJI, PX4, Jetson Orin NX, UWB, and gimbal pods across 10+ airframes.</p></figcaption>
+      </figure>
+    </article>
+    <article class="spread-offset">
+      <div class="offset-copy">
+        <h3>Fixed-Wing Guidance</h3>
+        <p>International research collaboration with TII (UAE), building a reusable PX4 and ROS 2 flight stack for GNSS-denied terminal guidance.</p>
+        <div class="spread-links"><a class="editorial-link-dark" href="https://arxiv.org/abs/2602.23821" target="_blank" rel="noopener noreferrer"><span>Preprint</span><svg class="icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="assets/icons.svg#external-link"></use></svg></a></div>
+      </div>
+      <div class="spread-frame"><img src="assets/fixed-wing-flight.jpg" width="1600" height="900" alt="Fixed-wing VTOL aircraft in autonomous flight against clouds" loading="lazy"></div>
+    </article>
+<!-- content:field:end --></div>
+      </div>
+      <div class="film-band">
+        <div class="section-shell film-inner">
+          <div class="film-head">
+            <h3 data-i18n="filmTitle">Four Steps to a Safe Swarm</h3>
+            <p data-i18n="filmCaption">Narrated research film, 7 min</p>
+          </div>
+          <div class="film-frame">
+            <video controls playsinline preload="metadata" poster="assets/cbf-intro-poster.jpg">
+              <source src="assets/cbf-intro-video.mp4" type="video/mp4">
+            </video>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Movement 5: Frosted Swiss Editorial Grid -->
+    <section class="craft" id="craft" aria-labelledby="craft-title">
+      <div class="grain-overlay grain-subtle" aria-hidden="true"></div>
+      <div class="craft-rule-top" aria-hidden="true"></div>
+      <div class="section-shell craft-inner">
+        <header class="craft-header">
+          <h2 id="craft-title">
+            <span class="hollow-headline" data-i18n="craftHollow">Visual &amp;</span><br>
+            <span class="solid-headline" data-i18n="craftSolid">Software Craft</span>
+          </h2>
+          <p class="craft-intro" data-i18n="craftIntro">From scientific diagrams and keynote narratives to reproducible flight software.</p>
+        </header>
+        <div id="craft-list" class="craft-grid"><!-- content:craft:start -->
+<article class="craft-col">
+      <span class="hollow-num" aria-hidden="true">01</span>
+      <h3>Keynote Design</h3>
+      <p class="craft-desc">Signal Blue and Obsidian slide systems built around mathematical clarity and original chapter geometry.</p>
+      
+      <div class="craft-slides"><button class="craft-slide" type="button" data-lightbox-src="assets/slides/cbf-01-cover.jpg" data-lightbox-caption="Research Talk Cover" aria-label="Research Talk Cover"><img src="assets/slides/cbf-01-cover.jpg" width="1280" height="720" alt="Doctoral research talk cover slide" loading="lazy"></button><button class="craft-slide" type="button" data-lightbox-src="assets/slides/cbf-03-map.jpg" data-lightbox-caption="Four-Chapter Map" aria-label="Four-Chapter Map"><img src="assets/slides/cbf-03-map.jpg" width="1280" height="720" alt="Four research questions with original chapter marks" loading="lazy"></button><button class="craft-slide" type="button" data-lightbox-src="assets/slides/cbf-06-coupling.jpg" data-lightbox-caption="Chapter Divider" aria-label="Chapter Divider"><img src="assets/slides/cbf-06-coupling.jpg" width="1280" height="720" alt="Coupling chapter divider" loading="lazy"></button></div>
+      
+    </article>
+<article class="craft-col">
+      <span class="hollow-num" aria-hidden="true">02</span>
+      <h3>Flight Software</h3>
+      <p class="craft-desc">Decoupled parameters, C++ safety filters, Git workflows, and Docker packaging for field handoff.</p>
+      <div class="carbon-window"><div class="carbon-bar"><span class="dot-red"></span><span class="dot-yellow"></span><span class="dot-green"></span><span class="carbon-title">autonomy_filter.hpp</span></div><pre><code>{
+  &quot;control_dt_s&quot;: 0.10,
+  &quot;safe_sep_m&quot;: 10.0,
+  &quot;ranging_m&quot;: 850.0,
+  &quot;stack&quot;: &quot;PX4 + ROS 2&quot;
+}
+
+auto gamma = solver.margin(state, u_box);
+auto u_cmd = solver.filter(u_nom, sci_r);</code></pre></div>
+      <div class="craft-slides"><button class="craft-slide" type="button" data-lightbox-src="assets/slides/s0117-01-cover.jpg" data-lightbox-caption="Frosted Editorial Cover" aria-label="Frosted Editorial Cover"><img src="assets/slides/s0117-01-cover.jpg" width="1280" height="720" alt="Frosted cyan-slate cover slide for flight software standards" loading="lazy"></button><button class="craft-slide" type="button" data-lightbox-src="assets/slides/s0117-02-outline.jpg" data-lightbox-caption="Architecture Grid" aria-label="Architecture Grid"><img src="assets/slides/s0117-02-outline.jpg" width="1280" height="720" alt="Five-column hollow numeral outline slide" loading="lazy"></button><button class="craft-slide" type="button" data-lightbox-src="assets/slides/s0117-08-params.jpg" data-lightbox-caption="Parameter Separation" aria-label="Parameter Separation"><img src="assets/slides/s0117-08-params.jpg" width="1280" height="720" alt="Parameterization slide with dark code cards" loading="lazy"></button></div>
+      <div class="craft-links"><a class="editorial-link-dark" href="https://github.com/xirhxq/cbf-ros2/tree/ugdms-cbf" target="_blank" rel="noopener noreferrer"><span>GitHub</span><svg class="icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="assets/icons.svg#code-xml"></use></svg></a></div>
+    </article>
+<article class="craft-col">
+      <span class="hollow-num" aria-hidden="true">03</span>
+      <h3>System Integration</h3>
+      <p class="craft-desc">Visual target recognition, datalink latency audits, and indoor-to-offshore closed-loop validation.</p>
+      
+      <div class="craft-slides"><button class="craft-slide" type="button" data-lightbox-src="assets/slides/oct-10-title.jpg" data-lightbox-caption="Maritime Inspection" aria-label="Maritime Inspection"><img src="assets/slides/oct-10-title.jpg" width="1280" height="720" alt="Maritime UAV inspection chapter cover" loading="lazy"></button><button class="craft-slide" type="button" data-lightbox-src="assets/slides/oct-16-detection.jpg" data-lightbox-caption="Vessel Detection Pipeline" aria-label="Vessel Detection Pipeline"><img src="assets/slides/oct-16-detection.jpg" width="1280" height="720" alt="Target vessel detection and comparison pipeline" loading="lazy"></button><button class="craft-slide" type="button" data-lightbox-src="assets/slides/oct-18-indoor.jpg" data-lightbox-caption="Datalink &amp; Flight Grid" aria-label="Datalink &amp; Flight Grid"><img src="assets/slides/oct-18-indoor.jpg" width="1280" height="720" alt="Indoor flight and datalink latency test grid" loading="lazy"></button></div>
+      <div class="craft-links"><a class="editorial-link-dark" href="https://youtu.be/S-5RkJs35JI" target="_blank" rel="noopener noreferrer"><span>Field Demo</span><svg class="icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="assets/icons.svg#video"></use></svg></a></div>
+    </article>
+<!-- content:craft:end --></div>
+      </div>
+      <div class="craft-rule-bottom" aria-hidden="true"></div>
+    </section>
+
+    <!-- Movement 6A: Swiss Typographic Publications Ledger -->
+    <section class="papers" id="papers" aria-labelledby="papers-title">
+      <div class="section-shell">
+        <header class="papers-header">
+          <h2 id="papers-title" data-i18n="papersTitle">Publications</h2>
+          <div class="pub-filters" role="group" aria-label="Filter publications">
+            <button class="filter-tab is-active" type="button" data-filter="all"><span data-i18n="pubFilterAll">All</span> <span class="filter-count" data-count="all">11</span></button>
+            <button class="filter-tab" type="button" data-filter="first"><span data-i18n="pubFilterFirst">First Author</span> <span class="filter-count" data-count="first">5</span></button>
+            <button class="filter-tab" type="button" data-filter="journal"><span data-i18n="pubFilterJournal">Journal</span> <span class="filter-count" data-count="journal">5</span></button>
+            <button class="filter-tab" type="button" data-filter="conference"><span data-i18n="pubFilterConference">Conference</span> <span class="filter-count" data-count="conference">2</span></button>
+            <button class="filter-tab" type="button" data-filter="preprint"><span data-i18n="pubFilterPreprint">Preprint</span> <span class="filter-count" data-count="preprint">4</span></button>
+          </div>
+        </header>
+        <div id="publication-list"><!-- content:publications:start -->
+<article class="publication-row" data-role="first" data-type="preprint">
+      <span class="publication-year">2026</span>
+      <div class="pub-main-col">
+        <h3><a href="https://arxiv.org/abs/2610.34873" target="_blank" rel="noopener noreferrer">Localization-Uncertainty-Aware UAV Swarm Search for GNSS-Denied Maritime Surveillance</a></h3>
+        <p class="publication-authors"><strong>Siyuan Yang</strong>, Junning Lyu, Xiaoyu He, Lakmal Seneviratne, Shaoming He</p>
+        <p class="publication-venue">arXiv:2610.34873</p>
+      </div>
+      <div class="publication-links">
+        <a href="https://arxiv.org/abs/2610.34873" target="_blank" rel="noopener noreferrer"><span>Paper</span><svg class="icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="assets/icons.svg#external-link"></use></svg></a>
+        <a href="https://github.com/xirhxq/cbf/tree/ugdms-cbf" target="_blank" rel="noopener noreferrer"><span>Code</span><svg class="icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="assets/icons.svg#code-xml"></use></svg></a>
+        <button class="citation-button" type="button" data-citation="0">Cite</button>
+      </div>
+    </article>
+<article class="publication-row" data-role="first" data-type="conference">
+      <span class="publication-year">2026</span>
+      <div class="pub-main-col">
+        <h3><a href="https://arxiv.org/abs/2610.16978" target="_blank" rel="noopener noreferrer">Joint-Feasibility Margin Feedback for Bounded-Input Second-Order Control Barrier Functions</a></h3>
+        <p class="publication-authors"><strong>Siyuan Yang</strong>, Shaoming He</p>
+        <p class="publication-venue">IEEE ROBIO 2026 (Accepted), arXiv:2610.16978</p>
+      </div>
+      <div class="publication-links">
+        <a href="https://arxiv.org/abs/2610.16978" target="_blank" rel="noopener noreferrer"><span>Paper</span><svg class="icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="assets/icons.svg#external-link"></use></svg></a>
+        <a href="https://github.com/xirhxq/cbf/tree/robio2026-preventive-regulation" target="_blank" rel="noopener noreferrer"><span>Code</span><svg class="icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="assets/icons.svg#code-xml"></use></svg></a>
+        <button class="citation-button" type="button" data-citation="1">Cite</button>
+      </div>
+    </article>
+<article class="publication-row" data-role="coauthor" data-type="journal">
+      <span class="publication-year">2026</span>
+      <div class="pub-main-col">
+        <h3><a href="https://doi.org/10.1016/j.joes.2026.02.002" target="_blank" rel="noopener noreferrer">Drone carrier: An integrated unmanned surface vehicle for autonomous inspection and intervention in GNSS-denied maritime environment</a></h3>
+        <p class="publication-authors">Yihao Dong, Muhayy Ud Din, Francesco Lagala, Hailiang Kuang, Jianjun Sun, <strong>Siyuan Yang</strong>, Irfan Hussain, Shaoming He</p>
+        <p class="publication-venue">Journal of Ocean Engineering and Science, 11(4), 1271–1286</p>
+      </div>
+      <div class="publication-links">
+        <a href="https://doi.org/10.1016/j.joes.2026.02.002" target="_blank" rel="noopener noreferrer"><span>Paper</span><svg class="icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="assets/icons.svg#external-link"></use></svg></a>
+        
+        <button class="citation-button" type="button" data-citation="2">Cite</button>
+      </div>
+    </article>
+<article class="publication-row" data-role="first" data-type="preprint">
+      <span class="publication-year">2026</span>
+      <div class="pub-main-col">
+        <h3><a href="https://arxiv.org/abs/2606.29875" target="_blank" rel="noopener noreferrer">AUSLUN: A Fixed-Hover UAV–USV System for GNSS-Denied Maritime Search and Navigation</a></h3>
+        <p class="publication-authors"><strong>Siyuan Yang</strong>, Zikai Jia, Hailiang Kuang, Xiaoyu He, Qizhi Guo, Yihao Dong, Shaoming He</p>
+        <p class="publication-venue">arXiv:2606.29875</p>
+      </div>
+      <div class="publication-links">
+        <a href="https://arxiv.org/abs/2606.29875" target="_blank" rel="noopener noreferrer"><span>Paper</span><svg class="icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="assets/icons.svg#external-link"></use></svg></a>
+        <a href="https://youtu.be/S-5RkJs35JI" target="_blank" rel="noopener noreferrer"><span>Video</span><svg class="icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="assets/icons.svg#video"></use></svg></a>
+        <button class="citation-button" type="button" data-citation="3">Cite</button>
+      </div>
+    </article>
+<article class="publication-row" data-role="second" data-type="journal">
+      <span class="publication-year">2026</span>
+      <div class="pub-main-col">
+        <h3><a href="https://doi.org/10.1109/JSEN.2026.3686369" target="_blank" rel="noopener noreferrer">Drift-Free 4DoF Pose Estimation for UAVs: Minimizing UWB Devices With IMU Integration</a></h3>
+        <p class="publication-authors">Junning Lyu, <strong>Siyuan Yang</strong>, Tao Song, Shaoming He</p>
+        <p class="publication-venue">IEEE Sensors Journal, 26(11), 17618–17633</p>
+      </div>
+      <div class="publication-links">
+        <a href="https://doi.org/10.1109/JSEN.2026.3686369" target="_blank" rel="noopener noreferrer"><span>Paper</span><svg class="icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="assets/icons.svg#external-link"></use></svg></a>
+        
+        <button class="citation-button" type="button" data-citation="4">Cite</button>
+      </div>
+    </article>
+<article class="publication-row" data-role="coauthor" data-type="journal">
+      <span class="publication-year">2026</span>
+      <div class="pub-main-col">
+        <h3><a href="https://doi.org/10.1002/rob.70048" target="_blank" rel="noopener noreferrer">Prioritized Real-Time UAV-Based Vessel Detection for Efficient Maritime Search</a></h3>
+        <p class="publication-authors">Lyes Saad Saoud, Zikai Jia, <strong>Siyuan Yang</strong>, Muhayy Ud Din, Lakmal Seneviratne, Shaoming He, Irfan Hussain</p>
+        <p class="publication-venue">Journal of Field Robotics, 43(2), 561–577</p>
+      </div>
+      <div class="publication-links">
+        <a href="https://doi.org/10.1002/rob.70048" target="_blank" rel="noopener noreferrer"><span>Paper</span><svg class="icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="assets/icons.svg#external-link"></use></svg></a>
+        
+        <button class="citation-button" type="button" data-citation="5">Cite</button>
+      </div>
+    </article>
+<article class="publication-row" data-role="second" data-type="preprint">
+      <span class="publication-year">2026</span>
+      <div class="pub-main-col">
+        <h3><a href="https://arxiv.org/abs/2602.23821" target="_blank" rel="noopener noreferrer">Acceleration-Based Control of Fixed-Wing UAVs for Guidance Applications</a></h3>
+        <p class="publication-authors">Jixiang Wang, <strong>Siyuan Yang</strong>, Ziyi Wu, Siqi Wei, Ashay Wakode, Agata Barcis, Hung Nguyen, Shaoming He</p>
+        <p class="publication-venue">arXiv:2602.23821</p>
+      </div>
+      <div class="publication-links">
+        <a href="https://arxiv.org/abs/2602.23821" target="_blank" rel="noopener noreferrer"><span>Paper</span><svg class="icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="assets/icons.svg#external-link"></use></svg></a>
+        
+        <button class="citation-button" type="button" data-citation="6">Cite</button>
+      </div>
+    </article>
+<article class="publication-row" data-role="second" data-type="journal">
+      <span class="publication-year">2025</span>
+      <div class="pub-main-col">
+        <h3><a href="https://doi.org/10.1109/TIM.2025.3643051" target="_blank" rel="noopener noreferrer">AMO-HEAD: Adaptive MARG-Only Heading Estimation for UAVs Under Magnetic Disturbances</a></h3>
+        <p class="publication-authors">Qizhi Guo, <strong>Siyuan Yang</strong>, Junning Lyu, Jianjun Sun, Defu Lin, Shaoming He</p>
+        <p class="publication-venue">IEEE Transactions on Instrumentation and Measurement</p>
+      </div>
+      <div class="publication-links">
+        <a href="https://doi.org/10.1109/TIM.2025.3643051" target="_blank" rel="noopener noreferrer"><span>Paper</span><svg class="icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="assets/icons.svg#external-link"></use></svg></a>
+        
+        <button class="citation-button" type="button" data-citation="7">Cite</button>
+      </div>
+    </article>
+<article class="publication-row" data-role="second" data-type="preprint">
+      <span class="publication-year">2024</span>
+      <div class="pub-main-col">
+        <h3><a href="https://arxiv.org/abs/2408.11429" target="_blank" rel="noopener noreferrer">Long-Range Vision-Based UAV-assisted Localization for Unmanned Surface Vehicles</a></h3>
+        <p class="publication-authors">Waseem Akram, <strong>Siyuan Yang</strong>, Hailiang Kuang, Xiaoyu He, Muhayy Ud Din, Yihao Dong, Defu Lin, Lakmal Seneviratne, Shaoming He, Irfan Hussain</p>
+        <p class="publication-venue">arXiv:2408.11429</p>
+      </div>
+      <div class="publication-links">
+        <a href="https://arxiv.org/abs/2408.11429" target="_blank" rel="noopener noreferrer"><span>Paper</span><svg class="icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="assets/icons.svg#external-link"></use></svg></a>
+        
+        <button class="citation-button" type="button" data-citation="8">Cite</button>
+      </div>
+    </article>
+<article class="publication-row" data-role="first" data-type="journal">
+      <span class="publication-year">2024</span>
+      <div class="pub-main-col">
+        <h3><a href="https://doi.org/10.1109/TAES.2024.3362764" target="_blank" rel="noopener noreferrer">Aerial Swarm Search for GNSS-Denied Maritime Surveillance</a></h3>
+        <p class="publication-authors"><strong>Siyuan Yang</strong>, Defu Lin, Shaoming He, Irfan Hussain, Lakmal Seneviratne</p>
+        <p class="publication-venue">IEEE Transactions on Aerospace and Electronic Systems, 60(3), 3442–3453</p>
+      </div>
+      <div class="publication-links">
+        <a href="https://doi.org/10.1109/TAES.2024.3362764" target="_blank" rel="noopener noreferrer"><span>Paper</span><svg class="icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="assets/icons.svg#external-link"></use></svg></a>
+        
+        <button class="citation-button" type="button" data-citation="9">Cite</button>
+      </div>
+    </article>
+<article class="publication-row" data-role="first" data-type="conference">
+      <span class="publication-year">2023</span>
+      <div class="pub-main-col">
+        <h3><a href="https://doi.org/10.1007/978-981-19-6613-2_439" target="_blank" rel="noopener noreferrer">Improved Consensus-Based Bundle Algorithm for Multi-to-Multi UAV Interception</a></h3>
+        <p class="publication-authors"><strong>Siyuan Yang</strong>, Shaoming He, Tao Song, Jiang Wang</p>
+        <p class="publication-venue">Advances in Guidance, Navigation and Control (ICGNC 2022), pp. 4522–4533</p>
+      </div>
+      <div class="publication-links">
+        <a href="https://doi.org/10.1007/978-981-19-6613-2_439" target="_blank" rel="noopener noreferrer"><span>Paper</span><svg class="icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="assets/icons.svg#external-link"></use></svg></a>
+        
+        <button class="citation-button" type="button" data-citation="10">Cite</button>
+      </div>
+    </article>
+<!-- content:publications:end --></div>
+      </div>
+    </section>
+
+    <!-- Movement 6B: Split Swiss Online CV -->
+    <section class="cv-band" id="cv" aria-labelledby="about-title">
+      <div class="section-shell">
+        <div class="cv-block" id="about">
+          <h2 id="about-title" class="cv-label" data-i18n="aboutTitle">About</h2>
+          <div class="cv-content">
+            <p class="about-lead" data-i18n="aboutLead">Control theory meets real flight.</p>
+            <p class="about-body" data-i18n="aboutBody">I am a PhD candidate in Aerospace Science and Technology at Beijing Institute of Technology, advised by <a href="https://shaomingbit.github.io" target="_blank" rel="noopener noreferrer">Prof. Shaoming He</a> within Prof. Defu Lin’s Team Fly Eagle. Over six years, I have brought control barrier functions and distributed optimization onto 10+ multirotor, fixed-wing, and maritime unmanned platforms.</p>
+            <div class="profile-links">
+              <a href="https://scholar.google.com/citations?user=r4kf_D8AAAAJ" target="_blank" rel="noopener noreferrer"><span data-i18n="profileScholar">Google Scholar</span><svg class="icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="assets/icons.svg#arrow-up-right"></use></svg></a>
+              <a href="https://github.com/xirhxq" target="_blank" rel="noopener noreferrer"><span data-i18n="profileCode">GitHub</span><svg class="icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="assets/icons.svg#arrow-up-right"></use></svg></a>
+              <a href="mailto:siyuan.yang@bit.edu.cn"><span data-i18n="profileEmail">siyuan.yang@bit.edu.cn</span><svg class="icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="assets/icons.svg#arrow-up-right"></use></svg></a>
+            </div>
+          </div>
+        </div>
+
+        <div class="cv-block" id="education">
+          <h2 class="cv-label" data-i18n="educationTitle">Education</h2>
+          <div class="cv-content" id="education-list"><!-- content:education:start -->
+<article class="ledger-row"><span class="ledger-date">2023.09 — Present</span><div><h3>Beijing Institute of Technology</h3><p class="ledger-sub">PhD Candidate, Aerospace Science and Technology</p><p class="ledger-desc">Advised by Prof. Shaoming He. Expected July 2027.</p></div></article>
+<article class="ledger-row"><span class="ledger-date">2021.09 — 2023.07</span><div><h3>Beijing Institute of Technology</h3><p class="ledger-sub">Master’s Studies, Aerospace Science and Technology</p><p class="ledger-desc">Transferred to the doctoral program in July 2023.</p></div></article>
+<article class="ledger-row"><span class="ledger-date">2017.09 — 2021.07</span><div><h3>Beijing Institute of Technology</h3><p class="ledger-sub">B.Eng., Flight Vehicle Design and Engineering</p><p class="ledger-desc">Ranked 5/33. Outstanding Graduate of Beijing and BIT.</p></div></article>
+<article class="ledger-row"><span class="ledger-date">2014.09 — 2017.07</span><div><h3>Experimental High School Attached to BNU</h3><p class="ledger-sub">High School</p><p class="ledger-desc">First Prize, National High School Mathematics League (Beijing).</p></div></article>
+<!-- content:education:end --></div>
+        </div>
+
+        <div class="cv-block" id="experience">
+          <h2 class="cv-label" data-i18n="experienceTitle">Experience</h2>
+          <div class="cv-content" id="experience-list"><!-- content:experience:start -->
+<article class="ledger-row"><span class="ledger-date">2024.03 — 2026.07</span><div><h3>Fixed-Wing Strapdown Guidance</h3><p class="ledger-sub">Technology Innovation Institute (UAE), Student Lead</p><p class="ledger-desc">Architected the PX4 and ROS 2 software framework packaged with Docker and Git, led English technical meetings, and coordinated flight experiments.</p></div></article>
+<article class="ledger-row"><span class="ledger-date">2023.01 — 2024.02</span><div><h3>MBZIRC Maritime Challenge, Final Demonstration</h3><p class="ledger-sub">Team Fly Eagle, Search Lead</p><p class="ledger-desc">Placed 3rd globally. Built ROS autonomy for DJI M300 and EO pod to search vessels and guide the USV without GNSS.</p></div></article>
+<article class="ledger-row"><span class="ledger-date">2022.09 — 2022.11</span><div><h3>MBZIRC Semi-Final Physical Demonstration</h3><p class="ledger-sub">Team Fly Eagle, Search Lead</p><p class="ledger-desc">Validated cooperative two-UAV search and target localization using DJI M210 aircraft and Zenmuse X5S gimbals.</p></div></article>
+<article class="ledger-row"><span class="ledger-date">2022.03 — 2022.09</span><div><h3>MBZIRC 14-UAV Swarm Simulation</h3><p class="ledger-sub">Team Fly Eagle, Search Lead</p><p class="ledger-desc">Developed ROS 2 swarm software coordinating area coverage with localization-supporting formations across 14 simulated UAVs.</p></div></article>
+<article class="ledger-row"><span class="ledger-date">2021.03 — 2022.04</span><div><h3>Vehicle-Mounted UAV Autonomous Recovery</h3><p class="ledger-sub">Core Member</p><p class="ledger-desc">Designed autonomy software and field tests for moving-vehicle UAV takeoff and landing; won Geneva Gold Medal.</p></div></article>
+<article class="ledger-row"><span class="ledger-date">2020.09 — 2022.03</span><div><h3>Eagle-Inspired Counter-UAS System</h3><p class="ledger-sub">Core Member</p><p class="ledger-desc">Built the autonomous mission state machine for net-based capture; won Challenge Cup National Special Award.</p></div></article>
+<article class="ledger-row"><span class="ledger-date">2021.05 — 2021.07</span><div><h3>Aerial Handshake, 10-UAV Swarm Challenge</h3><p class="ledger-sub">Team Fly Eagle, Technical Lead</p><p class="ledger-desc">Led 10-UAV formation flight and sequential docking ROS software, winning Top Scorer with the highest event score.</p></div></article>
 <!-- content:experience:end --></div>
-    </section>
-    <section class="honors section-shell" id="honors" aria-labelledby="honors-title">
-      <div class="section-heading"><svg class="icon heading-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="assets/icons.svg#award"></use></svg><h2 id="honors-title" data-i18n="honorsTitle">Honors & awards</h2></div>
-      <div id="honors-list"><!-- content:honors:start -->
-<article class="honor-row"><p class="record-date">2026</p><div><h3>Silver Medal · Geneva International Exhibition of Inventions</h3><p class="record-description">Blue Guardian · Aerial–surface maritime search and rescue system</p></div></article>
-<article class="honor-row"><p class="record-date">2024</p><div><h3>Third Place · Mohamed Bin Zayed International Robotics Challenge</h3><p class="record-description">Team Fly Eagle · MBZIRC 2023</p></div></article>
-<article class="honor-row"><p class="record-date">2024</p><div><h3>First-Class Doctoral Scholarship</h3><p class="record-description">Beijing Institute of Technology</p></div></article>
-<article class="honor-row"><p class="record-date">2022</p><div><h3>Gold Medal · Geneva International Exhibition of Inventions</h3><p class="record-description">Vehicle-mounted UAV autonomous recovery</p></div></article>
-<article class="honor-row"><p class="record-date">2022</p><div><h3>National Special Award · 17th Challenge Cup</h3><p class="record-description">Eagle-inspired UAV countermeasure system</p></div></article>
-<article class="honor-row"><p class="record-date">2021</p><div><h3>Excellence Award &amp; Top Scorer · UAV Swarm Challenge</h3><p class="record-description">Aerial Handshake event · Team Fly Eagle</p></div></article>
-<article class="honor-row"><p class="record-date">2021</p><div><h3>Outstanding Graduate of Beijing Municipality</h3><p class="record-description">Undergraduate graduation</p></div></article>
-<article class="honor-row"><p class="record-date">2021</p><div><h3>Outstanding Graduate of Beijing Institute of Technology</h3><p class="record-description">Undergraduate graduation</p></div></article>
-<article class="honor-row"><p class="record-date">2019–2021</p><div><h3>Seven Silver Medals &amp; One Bronze Medal · ICPC / CCPC</h3><p class="record-description">International and China Collegiate Programming Contests</p></div></article>
-<article class="honor-row"><p class="record-date">2019–2020</p><div><h3>Two National Second Prizes · Blue Bridge Cup</h3><p class="record-description">C/C++ programming competitions</p></div></article>
+        </div>
+
+        <div class="cv-block" id="honors">
+          <h2 class="cv-label" data-i18n="honorsTitle">Honors</h2>
+          <div class="cv-content" id="honors-list"><!-- content:honors:start -->
+<article class="honor-row"><span class="ledger-date">2026</span><div><h3>Silver Medal, Geneva International Exhibition of Inventions</h3><p class="ledger-desc">Blue Guardian maritime search and rescue</p></div><span class="honor-scope">Global</span></article>
+<article class="honor-row"><span class="ledger-date">2024</span><div><h3>3rd Place, MBZIRC Maritime Grand Challenge</h3><p class="ledger-desc">Team Fly Eagle</p></div><span class="honor-scope">Global</span></article>
+<article class="honor-row"><span class="ledger-date">2024</span><div><h3>First-Class Doctoral Scholarship</h3><p class="ledger-desc">Beijing Institute of Technology</p></div><span class="honor-scope">University</span></article>
+<article class="honor-row"><span class="ledger-date">2022</span><div><h3>Gold Medal, Geneva International Exhibition of Inventions</h3><p class="ledger-desc">Vehicle-mounted UAV autonomous recovery</p></div><span class="honor-scope">Global</span></article>
+<article class="honor-row"><span class="ledger-date">2022</span><div><h3>National Special Award, 17th Challenge Cup</h3><p class="ledger-desc">Eagle-inspired counter-UAS</p></div><span class="honor-scope">National</span></article>
+<article class="honor-row"><span class="ledger-date">2021</span><div><h3>Excellence Award &amp; Top Scorer, UAV Swarm Challenge</h3><p class="ledger-desc">Team Fly Eagle, highest historical score</p></div><span class="honor-scope">National</span></article>
+<article class="honor-row"><span class="ledger-date">2021</span><div><h3>Outstanding Graduate of Beijing Municipality</h3><p class="ledger-desc">Undergraduate</p></div><span class="honor-scope">Municipal</span></article>
+<article class="honor-row"><span class="ledger-date">2021</span><div><h3>Outstanding Graduate of BIT</h3><p class="ledger-desc">Undergraduate</p></div><span class="honor-scope">University</span></article>
+<article class="honor-row"><span class="ledger-date">2019–2021</span><div><h3>Seven Silver &amp; One Bronze Medals, ICPC / CCPC</h3><p class="ledger-desc">Collegiate programming contests</p></div><span class="honor-scope">National</span></article>
+<article class="honor-row"><span class="ledger-date">2019–2020</span><div><h3>Two National Second Prizes, Blue Bridge Cup</h3><p class="ledger-desc">C/C++ programming</p></div><span class="honor-scope">National</span></article>
 <!-- content:honors:end --></div>
-    </section>
-    <section class="practice section-shell" id="practice" aria-labelledby="practice-title">
-      <div class="section-heading"><svg class="icon heading-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="assets/icons.svg#compass"></use></svg><h2 id="practice-title" data-i18n="practiceTitle">How I work.</h2></div>
-      <div id="practice-list"><!-- content:practice:start -->
-<article class="practice-item"><h3>Algorithms into flight</h3><p>Experience across multi-rotor, fixed-wing, and multi-UAV platforms, including experimental design, integration, testing, and field operation.</p></article>
-<article class="practice-item"><h3>Software that connects systems</h3><p>C++ and Python development with ROS and ROS 2; PX4 integration, Git-based collaboration, and Docker-based delivery.</p></article>
-<article class="practice-item"><h3>Working across teams</h3><p>English-language technical meetings, international project coordination, and communication between research and engineering teams.</p></article>
-<article class="practice-item"><h3>Making ideas visible</h3><p>Research figures, presentations, demonstration videos, and visual explanations of complex systems.</p></article>
+        </div>
+
+        <div class="cv-block" id="practice">
+          <h2 class="cv-label" data-i18n="practiceTitle">Capabilities</h2>
+          <div class="cv-content practice-grid" id="practice-list"><!-- content:practice:start -->
+<article class="practice-item"><h3>Control &amp; Flight</h3><p>Six years of GNC and swarm flight testing across 10+ multirotor and fixed-wing aircraft.</p></article>
+<article class="practice-item"><h3>Autonomy Stack</h3><p>C++ and Python in ROS / ROS 2, PX4 integration, QP solvers, Git, and Docker.</p></article>
+<article class="practice-item"><h3>Cross-Team Lead</h3><p>Fluent English coordination across international collaborations and field campaigns.</p></article>
+<article class="practice-item"><h3>Visual Craft</h3><p>Scientific diagrams, editorial slide decks, and demonstration films.</p></article>
 <!-- content:practice:end --></div>
+        </div>
+      </div>
     </section>
-    <footer class="contact section-shell" id="contact"><div class="contact-aura" aria-hidden="true"></div><h2 data-i18n="contactTitle">What could we<br>explore together?</h2><a class="email-link" href="mailto:siyuan.yang@bit.edu.cn"><span data-i18n="navContact">Let’s talk</span><span class="link-arrow" aria-hidden="true"><svg class="icon " aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="assets/icons.svg#arrow-up-right"></use></svg></span></a><div class="footer-bottom"><span>© <span id="year">2026</span> Siyuan Yang</span><div><a href="https://github.com/xirhxq" target="_blank" rel="noopener noreferrer"><svg class="icon " aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="assets/icons.svg#code-xml"></use></svg><span>GitHub</span></a><a href="#home"><span data-i18n="backTop">Back to top</span><svg class="icon " aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="assets/icons.svg#arrow-up"></use></svg></a></div><button class="motion-toggle" type="button" aria-pressed="false"><span class="motion-icon" aria-hidden="true"><svg class="icon " aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="assets/icons.svg#pause"></use></svg></span><span data-i18n="pauseMotion">Pause motion</span></button></div></footer>
+
+    <!-- Signal Blue Closing Footer -->
+    <footer class="contact" id="contact">
+      <div class="grain-overlay" aria-hidden="true"></div>
+      <div class="section-shell contact-inner">
+        <h2 data-i18n="contactTitle">Let’s talk.</h2>
+        <a class="email-link" href="mailto:siyuan.yang@bit.edu.cn">
+          <span>siyuan.yang@bit.edu.cn</span>
+          <svg class="icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="assets/icons.svg#arrow-up-right"></use></svg>
+        </a>
+        <div class="footer-bottom">
+          <span>© <span id="year">2026</span> Siyuan Yang</span>
+          <span class="footer-sig">@xirhxq</span>
+          <div class="footer-links">
+            <a href="https://scholar.google.com/citations?user=r4kf_D8AAAAJ" target="_blank" rel="noopener noreferrer">Scholar</a>
+            <a href="https://github.com/xirhxq" target="_blank" rel="noopener noreferrer">GitHub</a>
+            <a href="#home"><span data-i18n="backTop">Top</span></a>
+          </div>
+          <button class="motion-toggle" type="button" aria-pressed="false">
+            <span class="motion-icon" aria-hidden="true"><svg class="icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="assets/icons.svg#pause"></use></svg></span>
+            <span data-i18n="pauseMotion">Pause motion</span>
+          </button>
+        </div>
+      </div>
+    </footer>
   </main>
-  <dialog id="citation-dialog" aria-labelledby="citation-title"><div class="dialog-heading"><h2 id="citation-title" data-i18n="citationTitle">Cite this work</h2><button class="close-dialog" type="button" aria-label="Close"><svg class="icon " aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="assets/icons.svg#x"></use></svg></button></div><pre><code id="citation-text"></code></pre><button class="copy-citation" type="button"><span class="copy-symbols" aria-hidden="true"><svg class="icon copy-mark" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="assets/icons.svg#copy"></use></svg><svg class="icon check-mark" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="assets/icons.svg#check"></use></svg></span><span data-i18n="copyBibtex">Copy BibTeX</span></button><p class="copy-status" role="status" aria-live="polite"></p></dialog>
+
+  <dialog id="citation-dialog" aria-labelledby="citation-title">
+    <div class="dialog-heading">
+      <h2 id="citation-title" data-i18n="citationTitle">Cite</h2>
+      <button class="close-dialog" type="button" aria-label="Close"><svg class="icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="assets/icons.svg#x"></use></svg></button>
+    </div>
+    <pre><code id="citation-text"></code></pre>
+    <button class="copy-citation" type="button">
+      <span class="copy-symbols" aria-hidden="true">
+        <svg class="icon copy-mark" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="assets/icons.svg#copy"></use></svg>
+        <svg class="icon check-mark" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="assets/icons.svg#check"></use></svg>
+      </span>
+      <span data-i18n="copyBibtex">Copy BibTeX</span>
+    </button>
+    <p class="copy-status" role="status" aria-live="polite"></p>
+  </dialog>
+
+  <dialog id="slide-lightbox" class="slide-lightbox" aria-labelledby="lightbox-caption">
+    <div class="lightbox-bar">
+      <p id="lightbox-caption" class="lightbox-caption"></p>
+      <div class="lightbox-controls">
+        <button id="lightbox-prev" class="lightbox-btn" type="button" data-i18n="lightboxPrev">Prev</button>
+        <button id="lightbox-next" class="lightbox-btn" type="button" data-i18n="lightboxNext">Next</button>
+        <button id="lightbox-close" class="lightbox-btn" type="button" aria-label="Close" data-i18n="lightboxClose">Close</button>
+      </div>
+    </div>
+    <div class="lightbox-stage">
+      <img id="lightbox-img" src="assets/slides/cbf-01-cover.jpg" alt="">
+    </div>
+  </dialog>
 </body>
 </html>
-

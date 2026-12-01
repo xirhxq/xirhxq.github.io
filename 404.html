@@ -2,17 +2,63 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="robots" content="noindex">
-  <meta name="theme-color" content="#f4f4ed">
-  <title>Page not found — Siyuan Yang</title>
-  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#080B0E">
+  <title>404 — Siyuan Yang</title>
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
   <style>
-    @font-face{font-family:Inter;src:url('/assets/fonts/Inter-variable.ttf') format('truetype');font-weight:100 900;font-display:swap}
-    *{box-sizing:border-box}body{margin:0;min-height:100svh;display:grid;place-content:center;padding:9vw;background:#f4f4ed;color:#20251f;font-family:Inter,Arial,sans-serif}h1{font-weight:600;font-size:clamp(40px,7vw,100px);letter-spacing:-.055em;margin:0 0 25px;line-height:1.05}p{max-width:430px;line-height:1.8;color:#63695f;font-size:16px}a{display:inline-flex;gap:20px;align-items:center;color:inherit;text-decoration:none;border-bottom:1px solid #adb4a1;padding:10px 0;margin-top:20px;width:fit-content}a:focus-visible{outline:2px solid #51744b;outline-offset:6px}svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round}
+    .not-found {
+      min-height: 100svh;
+      background: var(--obsidian);
+      color: var(--white);
+      display: grid;
+      place-items: center;
+      padding: 40px 24px;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+    .nf-code {
+      font-family: var(--font-mono);
+      font-size: clamp(72px, 16vw, 180px);
+      font-weight: 800;
+      line-height: 0.95;
+      color: transparent;
+      -webkit-text-stroke: 2px var(--blue);
+      letter-spacing: -0.05em;
+    }
+    .nf-title {
+      margin-top: 16px;
+      font-size: clamp(24px, 3vw, 36px);
+      font-weight: 700;
+    }
+    .nf-sub {
+      margin-top: 12px;
+      font-size: 15px;
+      color: var(--slate);
+    }
+    .nf-btn {
+      margin-top: 28px;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 24px;
+      border-radius: 999px;
+      background: var(--blue);
+      color: var(--white);
+      font-weight: 600;
+    }
   </style>
 </head>
 <body>
-  <main><h1>A little off course.</h1><p>This page couldn’t be found. Let’s get you back to the research.</p><a href="/">Back to home<svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="/assets/icons.svg#arrow-up-right"></use></svg></a></main>
+  <main class="not-found">
+    <div>
+      <p class="nf-code">404</p>
+      <h1 class="nf-title">Page not found</h1>
+      <p class="nf-sub">This waypoint lies outside the mapped search domain.</p>
+      <a class="nf-btn" href="/">Back to Siyuan Yang</a>
+    </div>
+  </main>
 </body>
 </html>

@@ -1,135 +1,528 @@
 (() => {
   'use strict';
+
   const $ = (selector) => document.querySelector(selector);
   const $$ = (selector) => [...document.querySelectorAll(selector)];
   const data = window.siteContent;
-  const icon = name => `<svg class="icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="assets/icons.svg#${name}"></use></svg>`;
-  let contentObserver = null;
-  const english = Object.fromEntries($$('[data-i18n]').map(el => [el.dataset.i18n, el.innerHTML]));
-  Object.assign(english, {resumeMotion:'Resume motion',paper:'Paper ↗',cite:'Cite',copied:'Citation copied.',copyFailed:'Please select and copy the citation above.'});
-  let language = 'en';
-  try { language = localStorage.getItem('sy-language') === 'zh' ? 'zh' : 'en'; } catch { /* Storage is optional. */ }
-  const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
-  let paused = reducedMotion.matches;
-  let explicitlyPaused = false;
-  let updateSwarm = () => {};
-  const t = key => (language === 'zh' ? data.zh : english)[key] || english[key] || key;
+  const icon = (name) => `<svg class="icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="assets/icons.svg#${name}"></use></svg>`;
 
-  function renderContent() {
-    const sections = window.renderSiteSections(data, language);
-    for (const [name, html] of Object.entries(sections)) {
-      const id = name === 'publications' ? 'publication-list' : name + '-list';
-      document.getElementById(id).innerHTML = html;
-    }
-    observeContentReveals();
-  }
-  $('#publication-list').addEventListener('click', event => {
-    const button = event.target.closest('[data-citation]');
-    if (button) openCitation(Number(button.dataset.citation));
+  const english = Object.fromEntries($$('[data-i18n]').map((el) => [el.dataset.i18n, el.innerHTML]));
+  Object.assign(english, {
+    resumeMotion: 'Resume motion',
+    videoTogglePlay: 'Play',
+    copied: 'Copied.',
+    copyFailed: 'Please select and copy the citation above.'
   });
 
-  // Amicro scroll-reveal + use-stagger, adapted to one-shot native observers.
-  function observeContentReveals() {
-    if (!contentObserver) return;
-    contentObserver.disconnect();
-    for (const selector of ['#education-list', '#experience-list', '#practice-list']) {
-      document.querySelectorAll(selector + ' article').forEach((el, index) => {
-        el.classList.add('content-reveal');
-        el.style.setProperty('--entry-delay', Math.min(index, 2) * 55 + 'ms');
-        const box = el.getBoundingClientRect();
-        if (paused || reducedMotion.matches || (box.top < innerHeight && box.bottom > 0)) el.classList.add('visible');
-        else contentObserver.observe(el);
+  let language = 'en';
+  try {
+    language = localStorage.getItem('sy-language') === 'zh' ? 'zh' : 'en';
+  } catch {
+    /* Storage is optional. */
+  }
+
+  const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+  const finePointer = matchMedia('(hover: hover) and (pointer: fine)');
+  let paused = reducedMotion.matches;
+  let explicitlyPaused = false;
+  let activeStage = 0;
+  let activeFilter = 'all';
+  let plateMode = 'plate';
+  let heroVideoPausedManually = false;
+
+  const t = (key) => (language === 'zh' ? data.zh : english)[key] || english[key] || key;
+
+  function renderContent() {
+    const sections = window.renderSiteSections(data, language, { activeStage, activeFilter, interactive: true });
+    const mapping = {
+      stages: 'stages-list',
+      field: 'field-list',
+      craft: 'craft-list',
+      publications: 'publication-list',
+      education: 'education-list',
+      experience: 'experience-list',
+      honors: 'honors-list',
+      practice: 'practice-list'
+    };
+    for (const [key, id] of Object.entries(mapping)) {
+      const target = document.getElementById(id);
+      if (target && sections[key]) target.innerHTML = sections[key];
+    }
+    bindStageRail();
+    updatePosterChapters();
+    updateFilterCounts();
+  }
+
+  function updatePosterChapters() {
+    const chapters = $$('.poster-chapter');
+    chapters.forEach((btn, i) => {
+      const stage = data.stages[i];
+      if (!stage) return;
+      const titleEl = btn.querySelector('.poster-ch-title');
+      const qEl = btn.querySelector('.poster-ch-q');
+      if (titleEl) titleEl.textContent = stage.name[language] || stage.name.en;
+      if (qEl) qEl.textContent = stage.question[language] || stage.question.en;
+    });
+  }
+
+  $$('.poster-chapter').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const idx = Number(btn.dataset.jumpStage);
+      setActiveStage(idx);
+      $('#research')?.scrollIntoView({ behavior: paused ? 'auto' : 'smooth' });
+    });
+  });
+
+  function setActiveStage(index) {
+    activeStage = Math.max(0, Math.min(data.stages.length - 1, index));
+    const tabs = $$('.rail-item');
+    const panels = $$('.exhibit-panel');
+    tabs.forEach((tab, i) => {
+      const isSelected = i === activeStage;
+      tab.classList.toggle('is-active', isSelected);
+      tab.setAttribute('aria-selected', String(isSelected));
+    });
+    panels.forEach((panel, i) => {
+      const isSelected = i === activeStage;
+      panel.classList.toggle('is-active', isSelected);
+      panel.hidden = !isSelected;
+    });
+    updateSimCaption();
+    draw();
+  }
+
+  function bindStageRail() {
+    const tabs = $$('.rail-item');
+    tabs.forEach((tab) => {
+      tab.addEventListener('click', () => setActiveStage(Number(tab.dataset.stageIndex)));
+      tab.addEventListener('keydown', (event) => {
+        if (event.key === 'ArrowDown' || event.key === 'ArrowRight') {
+          event.preventDefault();
+          const next = (Number(tab.dataset.stageIndex) + 1) % tabs.length;
+          setActiveStage(next);
+          tabs[next]?.focus();
+        } else if (event.key === 'ArrowUp' || event.key === 'ArrowLeft') {
+          event.preventDefault();
+          const prev = (Number(tab.dataset.stageIndex) - 1 + tabs.length) % tabs.length;
+          setActiveStage(prev);
+          tabs[prev]?.focus();
+        }
       });
+    });
+  }
+
+  // Exhibition Plate / Live Sim toggle
+  function setPlateMode(mode) {
+    plateMode = mode === 'sim' ? 'sim' : 'plate';
+    $$('.plate-btn').forEach((btn) => btn.classList.toggle('is-active', btn.dataset.plateMode === plateMode));
+    const simStage = $('#sim-overlay');
+    const plateWraps = $$('.exhibit-plate');
+    if (simStage) simStage.hidden = plateMode !== 'sim';
+    plateWraps.forEach((el) => { el.hidden = plateMode === 'sim'; });
+    if (plateMode === 'sim') {
+      resize();
+      updateSwarm();
     }
   }
 
-  function wrapRevealLines() {
-    const statement = $('#intro-title');
-    const lines = statement.innerHTML.split(/<br\s*\/?\s*>/i);
-    statement.innerHTML = lines.map((line, i) => `<span class="reveal-line"><span style="--line-index:${i}">${line}</span></span>`).join('');
+  $$('.plate-btn').forEach((btn) => {
+    btn.addEventListener('click', () => setPlateMode(btn.dataset.plateMode));
+  });
+
+  function updateSimCaption() {
+    const stage = data.stages[activeStage];
+    const el = $('#hud-readout');
+    if (stage && el) {
+      const name = stage.name[language] || stage.name.en;
+      const head = stage.headline[language] || stage.headline.en;
+      el.textContent = `${stage.num} ${name} — ${head}`;
+    }
   }
+
+  // Publication filters
+  function matchesFilter(paper, filter) {
+    if (filter === 'all') return true;
+    if (filter === 'first') return paper.role === 'first';
+    return paper.type === filter;
+  }
+
+  function updateFilterCounts() {
+    ['all', 'first', 'journal', 'conference', 'preprint'].forEach((f) => {
+      const el = document.querySelector(`[data-count="${f}"]`);
+      if (el) el.textContent = String(data.publications.filter((p) => matchesFilter(p, f)).length);
+    });
+    $$('.filter-tab').forEach((btn) => btn.classList.toggle('is-active', btn.dataset.filter === activeFilter));
+    $$('#publication-list .publication-row').forEach((row) => {
+      const show = activeFilter === 'all' || (activeFilter === 'first' && row.dataset.role === 'first') || row.dataset.type === activeFilter;
+      row.hidden = !show;
+    });
+  }
+
+  $$('.filter-tab').forEach((tab) => {
+    tab.addEventListener('click', () => {
+      activeFilter = tab.dataset.filter || 'all';
+      updateFilterCounts();
+    });
+  });
+
+  // Citation modal
+  const citationDialog = $('#citation-dialog');
+  $('#publication-list').addEventListener('click', (event) => {
+    const btn = event.target.closest('[data-citation]');
+    if (!btn || !citationDialog) return;
+    const paper = data.publications[Number(btn.dataset.citation)];
+    if (!paper) return;
+    $('#citation-text').textContent = paper.bibtex;
+    $('.copy-status').textContent = '';
+    $('.copy-citation').classList.remove('copied');
+    citationDialog.showModal();
+  });
+
+  $('.close-dialog')?.addEventListener('click', () => citationDialog?.close());
+  citationDialog?.addEventListener('click', (e) => { if (e.target === citationDialog) citationDialog.close(); });
+
+  $('.copy-citation')?.addEventListener('click', async () => {
+    try {
+      await navigator.clipboard.writeText($('#citation-text').textContent);
+      $('.copy-status').textContent = t('copied');
+      $('.copy-citation').classList.add('copied');
+    } catch {
+      $('.copy-status').textContent = t('copyFailed');
+      const sel = window.getSelection();
+      const range = document.createRange();
+      range.selectNodeContents($('#citation-text'));
+      sel.removeAllRanges();
+      sel.addRange(range);
+    }
+  });
+
+  // Slide lightbox
+  const lightbox = $('#slide-lightbox');
+  let lightboxItems = [];
+  let lightboxIndex = 0;
+
+  function showLightboxAt(idx) {
+    if (!lightboxItems.length || !lightbox) return;
+    lightboxIndex = (idx + lightboxItems.length) % lightboxItems.length;
+    const item = lightboxItems[lightboxIndex];
+    const img = $('#lightbox-img');
+    img.src = item.src;
+    img.alt = item.caption;
+    $('#lightbox-caption').textContent = item.caption;
+  }
+
+  document.addEventListener('click', (event) => {
+    const thumb = event.target.closest('[data-lightbox-src]');
+    if (!thumb || !lightbox) return;
+    lightboxItems = $$('[data-lightbox-src]').map((el) => ({ src: el.dataset.lightboxSrc, caption: el.dataset.lightboxCaption || '' }));
+    const idx = lightboxItems.findIndex((it) => it.src === thumb.dataset.lightboxSrc);
+    showLightboxAt(idx >= 0 ? idx : 0);
+    lightbox.showModal();
+  });
+
+  $('#lightbox-prev')?.addEventListener('click', () => showLightboxAt(lightboxIndex - 1));
+  $('#lightbox-next')?.addEventListener('click', () => showLightboxAt(lightboxIndex + 1));
+  $('#lightbox-close')?.addEventListener('click', () => lightbox?.close());
+  lightbox?.addEventListener('click', (e) => { if (e.target === lightbox) lightbox.close(); });
+  lightbox?.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowRight') showLightboxAt(lightboxIndex + 1);
+    else if (e.key === 'ArrowLeft') showLightboxAt(lightboxIndex - 1);
+  });
+
+  // Language switcher
   function setLanguage(next) {
     language = next;
     document.documentElement.lang = next === 'zh' ? 'zh-CN' : 'en';
-    $$('[data-i18n]').forEach(el => { el.innerHTML = t(el.dataset.i18n); });
-    $('.language-button').textContent = next === 'zh' ? 'EN' : '中文';
-    $('.language-button').setAttribute('aria-label', next === 'zh' ? 'Switch to English' : '切换到中文');
-    document.title = next === 'zh' ? '杨思远 — 让自主系统，安全走进世界。' : 'Siyuan Yang — Safe autonomy, out in the world.';
-    $('.close-dialog').setAttribute('aria-label', next === 'zh' ? '关闭' : 'Close');
-    $('.copy-status').textContent = '';
-    $('.copy-citation').classList.remove('copied');
-    renderContent(); wrapRevealLines(); updateMotionLabel();
-    try { localStorage.setItem('sy-language', next); } catch { /* Storage is optional. */ }
+    $$('[data-i18n]').forEach((el) => { el.innerHTML = t(el.dataset.i18n); });
+    const langBtn = $('.language-button');
+    if (langBtn) {
+      langBtn.textContent = next === 'zh' ? 'EN' : '中文';
+      langBtn.setAttribute('aria-label', next === 'zh' ? 'Switch to English' : '切换到中文');
+    }
+    document.title = next === 'zh' ? '杨思远 — 安全无人集群自主控制' : 'Siyuan Yang — Safe Swarm Autonomy';
+    $('.close-dialog')?.setAttribute('aria-label', next === 'zh' ? '关闭' : 'Close');
+    renderContent();
+    setPlateMode(plateMode);
+    updateSimCaption();
+    updateMotionLabel();
+    updateHeroVideoControls();
+    try { localStorage.setItem('sy-language', next); } catch { /* Optional */ }
   }
-  $('.language-button').addEventListener('click', () => setLanguage(language === 'en' ? 'zh' : 'en'));
+
+  $('.language-button')?.addEventListener('click', () => setLanguage(language === 'en' ? 'zh' : 'en'));
+
+  // Cinema video controller
+  const heroVideo = $('#hero-video');
+  const heroVideoToggle = $('#hero-video-toggle');
+  let heroVisible = true;
+
+  function syncHeroVideoPlayback() {
+    if (!heroVideo) return;
+    const shouldPause = paused || reducedMotion.matches || heroVideoPausedManually || !heroVisible || document.hidden;
+    if (shouldPause) heroVideo.pause();
+    else heroVideo.play().catch(() => {});
+    updateHeroVideoControls();
+  }
+
+  function updateHeroVideoControls() {
+    if (!heroVideoToggle || !heroVideo) return;
+    const isPaused = heroVideoPausedManually || paused || reducedMotion.matches;
+    heroVideoToggle.setAttribute('aria-pressed', String(isPaused));
+    const labelEl = heroVideoToggle.querySelector('[data-i18n]');
+    if (labelEl) labelEl.textContent = t(isPaused ? 'videoTogglePlay' : 'videoTogglePause');
+    const iconWrap = heroVideoToggle.querySelector('.video-toggle-icon');
+    if (iconWrap) iconWrap.innerHTML = icon(isPaused ? 'play' : 'pause');
+  }
+
+  heroVideoToggle?.addEventListener('click', () => {
+    heroVideoPausedManually = !heroVideoPausedManually;
+    syncHeroVideoPlayback();
+  });
+
   function updateMotionLabel() {
     document.documentElement.classList.toggle('motion-paused', paused);
-    $('.motion-toggle').setAttribute('aria-pressed', String(paused));
-    $('.motion-toggle [data-i18n]').textContent = t(paused ? 'resumeMotion' : 'pauseMotion');
-    $('.motion-icon').innerHTML = icon(paused ? 'play' : 'pause');
+    const toggle = $('.motion-toggle');
+    if (toggle) {
+      toggle.setAttribute('aria-pressed', String(paused));
+      const lbl = toggle.querySelector('[data-i18n]');
+      if (lbl) lbl.textContent = t(paused ? 'resumeMotion' : 'pauseMotion');
+      const iconWrap = toggle.querySelector('.motion-icon');
+      if (iconWrap) iconWrap.innerHTML = icon(paused ? 'play' : 'pause');
+    }
   }
-  $('.motion-toggle').addEventListener('click', () => { paused = !paused; explicitlyPaused = true; updateMotionLabel(); updateSwarm(); if (paused) resetMagnets(); });
-  reducedMotion.addEventListener('change', () => { if (!explicitlyPaused) { paused = reducedMotion.matches; updateMotionLabel(); updateSwarm(); } });
-  setLanguage(language);
 
-  const dialog = $('#citation-dialog');
-  function openCitation(index) { $('#citation-text').textContent = data.publications[index].bibtex; $('.copy-status').textContent = ''; $('.copy-citation').classList.remove('copied'); dialog.showModal(); }
-  $('.close-dialog').addEventListener('click', () => dialog.close());
-  dialog.addEventListener('click', e => { if (e.target === dialog) { const r = dialog.getBoundingClientRect(); if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) dialog.close(); } });
-  $('.copy-citation').addEventListener('click', async () => {
-    try { await navigator.clipboard.writeText($('#citation-text').textContent); $('.copy-status').textContent = t('copied'); $('.copy-citation').classList.add('copied'); }
-    catch { $('.copy-status').textContent = t('copyFailed'); const selection = window.getSelection(); const range = document.createRange(); range.selectNodeContents($('#citation-text')); selection.removeAllRanges(); selection.addRange(range); }
+  $('.motion-toggle')?.addEventListener('click', () => {
+    paused = !paused;
+    explicitlyPaused = true;
+    updateMotionLabel();
+    syncHeroVideoPlayback();
+    updateSwarm();
   });
-  $('#year').textContent = new Date().getFullYear();
+
+  reducedMotion.addEventListener('change', () => {
+    if (!explicitlyPaused) {
+      paused = reducedMotion.matches;
+      updateMotionLabel();
+      syncHeroVideoPlayback();
+      updateSwarm();
+    }
+  });
+
+  // Scroll progress & adaptive header & scroll-spy
+  const progressEl = $('.scroll-progress');
+  function updateScrollProgress() {
+    if (!progressEl) return;
+    const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+    const pct = docHeight > 0 ? Math.min(100, Math.max(0, (window.scrollY / docHeight) * 100)) : 0;
+    progressEl.style.width = `${pct.toFixed(2)}%`;
+  }
+  window.addEventListener('scroll', updateScrollProgress, { passive: true });
+  updateScrollProgress();
 
   if ('IntersectionObserver' in window) {
-    const reveals = new IntersectionObserver(entries => entries.forEach(entry => { if (entry.isIntersecting) { entry.target.classList.add('visible'); reveals.unobserve(entry.target); } }), {threshold:.1, rootMargin:'0px 0px -25px 0px'});
-    $$('.reveal').forEach(el => reveals.observe(el));
-    document.documentElement.classList.add('js-ready');
-    contentObserver = new IntersectionObserver(entries => entries.forEach(entry => {
-      if (entry.isIntersecting) { entry.target.classList.add('visible'); contentObserver.unobserve(entry.target); }
-    }), {threshold:0.08, rootMargin:'0px 0px -18px 0px'});
-    observeContentReveals();
-    const navObserver = new IntersectionObserver(entries => { entries.forEach(entry => { if (entry.isIntersecting) $$('nav a').forEach(link => link.classList.toggle('active', link.hash === '#' + entry.target.id)); }); }, {rootMargin:'-15% 0px -55% 0px'});
-    $$('#research, #publications, #about').forEach(el => navObserver.observe(el));
-  }
-  // Vanilla adaptation of Amicro's magnetic-button interaction. See THIRD_PARTY.md.
-  // Keep the hit area stable; only the visible arrow follows the pointer.
-  const magnets = $$('.round-link, .contact-button, .email-link').map(el => ({el,child:el.lastElementChild,x:0,y:0,vx:0,vy:0,tx:0,ty:0}));
-  let magnetFrame = 0;
-  const finePointer = matchMedia('(hover:hover) and (pointer:fine)');
-  function resetMagnets() { cancelAnimationFrame(magnetFrame); magnetFrame = 0; magnets.forEach(m => { m.x=m.y=m.vx=m.vy=m.tx=m.ty=0; m.child.style.transform=''; }); }
-  function animateMagnets() {
-    let moving = false;
-    magnets.forEach(m => { m.vx=(m.vx+(m.tx-m.x)*.14)*.72; m.vy=(m.vy+(m.ty-m.y)*.14)*.72; m.x+=m.vx; m.y+=m.vy; m.child.style.transform=`translate(${m.x.toFixed(2)}px,${m.y.toFixed(2)}px)`; if(Math.abs(m.vx)+Math.abs(m.vy)+Math.abs(m.tx-m.x)+Math.abs(m.ty-m.y)>.04) moving=true; });
-    magnetFrame = moving ? requestAnimationFrame(animateMagnets) : 0;
-  }
-  magnets.forEach(m => { m.el.addEventListener('pointermove', e => { if (paused || !finePointer.matches || reducedMotion.matches) return; const r=m.el.getBoundingClientRect(); m.tx=(e.clientX-r.left-r.width/2)*.1; m.ty=(e.clientY-r.top-r.height/2)*.2; if(!magnetFrame) magnetFrame=requestAnimationFrame(animateMagnets); }); m.el.addEventListener('pointerleave', () => { m.tx=m.ty=0; if(!magnetFrame && !paused) magnetFrame=requestAnimationFrame(animateMagnets); }); });
+    const header = $('.site-header');
+    const homeEl = $('#home');
+    if (header && homeEl) {
+      new IntersectionObserver(
+        (entries) => {
+          heroVisible = entries[0].isIntersecting;
+          header.classList.toggle('is-over-hero', entries[0].intersectionRatio > 0.15);
+          syncHeroVideoPlayback();
+        },
+        { threshold: [0, 0.15, 0.5] }
+      ).observe(homeEl);
+    }
 
-  // Decorative, deterministic formation illustration; no experimental results.
+    const navObs = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            $$('.site-header nav a').forEach((link) => {
+              link.classList.toggle('active', link.hash === `#${entry.target.id}`);
+            });
+          }
+        });
+      },
+      { rootMargin: '-20% 0px -55% 0px' }
+    );
+    $$('#research, #field, #papers, #cv').forEach((el) => navObs.observe(el));
+  }
+
+  // Interactive Live Sim Canvas (#swarm-canvas)
   const canvas = $('#swarm-canvas');
-  const ctx = canvas.getContext('2d');
-  if (!ctx) return;
-  let width=0,height=0,frame=0,visible=false,last=0,time=0,px=0,py=0;
+  const ctx = canvas ? canvas.getContext('2d') : null;
+  let width = 0, height = 0, frame = 0, canvasVisible = false, last = 0, time = 0, px = 0, py = 0;
+
   function resize() {
-    const r=canvas.getBoundingClientRect(); width=r.width; height=r.height;
-    const dpr=Math.min(devicePixelRatio||1,2); canvas.width=Math.round(width*dpr);canvas.height=Math.round(height*dpr);ctx.setTransform(dpr,0,0,dpr,0,0); draw();
+    if (!canvas || !ctx) return;
+    const r = canvas.getBoundingClientRect();
+    if (!r.width || !r.height) return;
+    width = r.width;
+    height = r.height;
+    const dpr = Math.min(devicePixelRatio || 1, 2);
+    canvas.width = Math.round(width * dpr);
+    canvas.height = Math.round(height * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    draw();
   }
-  function project(x,y,z) { const a=-.37+px*.12; const xx=x*Math.cos(a)-y*Math.sin(a);const yy=x*Math.sin(a)+y*Math.cos(a);return [width*.5+xx*width*.35,height*.47+yy*height*.26-z*height*.18+py*9]; }
-  function point(i,j) { const x=(i-10)/8;const y=(j-10)/8;const z=Math.sin(x*2+time*.3)*.28+Math.cos(y*2-time*.22)*.3;return project(x,y,z); }
+
+  function drawGrid() {
+    ctx.strokeStyle = 'rgba(212, 237, 255, 0.08)';
+    ctx.lineWidth = 1;
+    const step = 42;
+    for (let x = step; x < width; x += step) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, height); ctx.stroke(); }
+    for (let y = step; y < height; y += step) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(width, y); ctx.stroke(); }
+  }
+
+  function drawCoupling() {
+    const beacons = [[width * 0.24, height * 0.84], [width * 0.5, height * 0.84], [width * 0.76, height * 0.84]];
+    const sway = Math.sin(time * 0.8) * 20 + px * 24;
+    const lift = Math.cos(time * 0.6) * 9 + py * 14;
+    const uavs = [
+      [width * 0.34 + sway * 0.4, height * 0.6 + lift * 0.4],
+      [width * 0.66 + sway * 0.4, height * 0.6 - lift * 0.4],
+      [width * 0.28 + sway * 0.75, height * 0.38 + lift * 0.6],
+      [width * 0.5 + sway * 0.7, height * 0.35 - lift * 0.5],
+      [width * 0.72 + sway * 0.75, height * 0.38 + lift * 0.6],
+      [width * 0.42 + sway, height * 0.18 + lift],
+      [width * 0.6 + sway, height * 0.18 - lift]
+    ];
+    const links = [
+      [beacons[0], uavs[0]], [beacons[1], uavs[0]], [beacons[1], uavs[1]], [beacons[2], uavs[1]],
+      [uavs[0], uavs[2]], [uavs[0], uavs[3]], [uavs[1], uavs[3]], [uavs[1], uavs[4]],
+      [uavs[2], uavs[5]], [uavs[3], uavs[5]], [uavs[3], uavs[6]], [uavs[4], uavs[6]]
+    ];
+    ctx.strokeStyle = 'rgba(22, 156, 240, 0.55)';
+    ctx.lineWidth = 1.4;
+    links.forEach(([a, b]) => { ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke(); });
+    beacons.forEach(([x, y]) => { ctx.fillStyle = '#FFFFFF'; ctx.beginPath(); ctx.arc(x, y, 5, 0, Math.PI * 2); ctx.fill(); });
+    uavs.forEach(([x, y]) => {
+      ctx.beginPath(); ctx.arc(x, y, 18, 0, Math.PI * 2); ctx.strokeStyle = 'rgba(251, 226, 106, 0.28)'; ctx.stroke();
+      ctx.fillStyle = '#169CF0'; ctx.beginPath(); ctx.arc(x, y, 5, 0, Math.PI * 2); ctx.fill();
+    });
+  }
+
+  function drawUncertainty() {
+    const sway = Math.sin(time * 0.7) * 16 + px * 20;
+    const rows = [
+      { y: height * 0.84, r: 0, pts: [0.3, 0.5, 0.7], beacon: true },
+      { y: height * 0.60, r: 18, pts: [0.32, 0.5, 0.68] },
+      { y: height * 0.38, r: 30, pts: [0.28, 0.5, 0.72] },
+      { y: height * 0.18, r: 44, pts: [0.36, 0.64] }
+    ];
+    rows.forEach((row, idx) => {
+      row.pts.forEach((pxRatio, j) => {
+        const x = width * pxRatio + sway * idx * 0.35;
+        const y = row.y;
+        if (!row.beacon) {
+          const pulse = row.r + Math.sin(time * 1.4 + idx + j) * 3;
+          ctx.beginPath(); ctx.ellipse(x, y, pulse * 1.25, pulse * 0.75, -0.35, 0, Math.PI * 2);
+          ctx.fillStyle = 'rgba(22, 156, 240, 0.12)'; ctx.fill();
+          ctx.strokeStyle = idx === 3 ? '#FBE26A' : 'rgba(212, 237, 255, 0.6)'; ctx.lineWidth = 1.4; ctx.stroke();
+          ctx.fillStyle = '#FBE26A'; ctx.beginPath(); ctx.arc(x, y, 4.5, 0, Math.PI * 2); ctx.fill();
+        } else {
+          ctx.fillStyle = '#FFFFFF'; ctx.beginPath(); ctx.arc(x, y, 5, 0, Math.PI * 2); ctx.fill();
+        }
+      });
+    });
+  }
+
+  function drawFeasibility() {
+    const cx = width * 0.5, cy = height * 0.5, box = Math.min(width, height) * 0.58;
+    ctx.strokeStyle = 'rgba(212, 237, 255, 0.5)'; ctx.lineWidth = 1.5;
+    ctx.strokeRect(cx - box / 2, cy - box / 2, box, box);
+    const rot = Math.sin(time * 0.65) * 0.22 + px * 0.25;
+    const r = Math.max(20, box * (0.28 + Math.sin(time * 0.9) * 0.05));
+    ctx.strokeStyle = 'rgba(22, 156, 240, 0.85)'; ctx.setLineDash([6, 5]);
+    [rot, rot + 2.1, rot + 4.2].forEach((ang) => {
+      const nx = Math.cos(ang), ny = Math.sin(ang);
+      const px0 = cx + nx * (r + 14), py0 = cy + ny * (r + 14);
+      ctx.beginPath(); ctx.moveTo(px0 - ny * 220, py0 + nx * 220); ctx.lineTo(px0 + ny * 220, py0 - nx * 220); ctx.stroke();
+    });
+    ctx.setLineDash([]);
+    ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2);
+    ctx.fillStyle = 'rgba(251, 226, 106, 0.16)'; ctx.fill();
+    ctx.strokeStyle = '#FBE26A'; ctx.lineWidth = 2.2; ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx + r * 0.72, cy - r * 0.68); ctx.stroke();
+    ctx.fillStyle = '#FBE26A'; ctx.beginPath(); ctx.arc(cx, cy, 4.5, 0, Math.PI * 2); ctx.fill();
+    ctx.font = '600 14px "JetBrains Mono", monospace';
+    ctx.fillText('γ* > 0', cx + r + 12, cy + 5);
+  }
+
+  function drawReconfiguration() {
+    const b1 = [width * 0.2, height * 0.84], b2 = [width * 0.5, height * 0.84], b3 = [width * 0.8, height * 0.84];
+    const p1 = [width * 0.35, height * 0.56], p2 = [width * 0.65, height * 0.56];
+    const phase = (Math.sin(time * 0.9) + 1) * 0.5;
+    const mover = [width * (0.28 + phase * 0.28), height * (0.28 - Math.sin(phase * Math.PI) * 0.08)];
+    ctx.strokeStyle = 'rgba(22, 156, 240, 0.65)'; ctx.lineWidth = 1.5;
+    [[b1, p1], [b2, p1], [b2, p2], [b3, p2], [p1, p2]].forEach(([a, b]) => { ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke(); });
+    ctx.strokeStyle = 'rgba(251, 226, 106, 0.75)'; ctx.setLineDash([5, 5]);
+    [p1, p2, b2].forEach((ref) => { ctx.beginPath(); ctx.moveTo(ref[0], ref[1]); ctx.lineTo(mover[0], mover[1]); ctx.stroke(); });
+    ctx.setLineDash([]);
+    [b1, b2, b3].forEach(([x, y]) => { ctx.fillStyle = '#FFFFFF'; ctx.beginPath(); ctx.arc(x, y, 5, 0, Math.PI * 2); ctx.fill(); });
+    [p1, p2].forEach(([x, y]) => { ctx.fillStyle = '#169CF0'; ctx.beginPath(); ctx.arc(x, y, 6, 0, Math.PI * 2); ctx.fill(); });
+    ctx.fillStyle = '#FBE26A'; ctx.beginPath(); ctx.arc(mover[0], mover[1], 7, 0, Math.PI * 2); ctx.fill();
+  }
+
   function draw() {
-    if(!width||!height)return;ctx.clearRect(0,0,width,height);
-    ctx.lineWidth=.65;
-    for(let j=0;j<=20;j++) { ctx.beginPath();for(let i=0;i<=20;i++){const p=point(i,j);if(i===0)ctx.moveTo(...p);else ctx.lineTo(...p);}ctx.strokeStyle=`rgba(190,218,157,${.09+Math.sin(j/20*Math.PI)*.11})`;ctx.stroke(); }
-    for(let i=0;i<=20;i++) { ctx.beginPath();for(let j=0;j<=20;j++){const p=point(i,j);if(j===0)ctx.moveTo(...p);else ctx.lineTo(...p);}ctx.strokeStyle='rgba(190,218,157,.13)';ctx.stroke(); }
-    const nodes=[];for(let n=0;n<12;n++){const a=n*Math.PI*2/12+time*.045;const x=Math.cos(a)*(n%3===0?.8:1.05);const y=Math.sin(a)*.9;const z=Math.sin(x*2+time*.3)*.28+Math.cos(y*2-time*.22)*.3+.13;nodes.push(project(x,y,z));}
-    nodes.forEach((p,i)=>{[1,3].forEach(offset=>{const q=nodes[(i+offset)%nodes.length];ctx.beginPath();ctx.moveTo(...p);ctx.lineTo(...q);ctx.strokeStyle='rgba(210,233,175,.22)';ctx.lineWidth=.8;ctx.stroke();});});
-    nodes.forEach((p,i)=>{ctx.beginPath();ctx.arc(...p,12,0,Math.PI*2);ctx.strokeStyle='rgba(222,240,182,.28)';ctx.stroke();ctx.beginPath();ctx.arc(...p,3.2,0,Math.PI*2);ctx.fillStyle='#d9efb2';ctx.shadowColor='#d7f4ac';ctx.shadowBlur=12;ctx.fill();ctx.shadowBlur=0;});
+    if (!ctx || !width || !height || plateMode !== 'sim') return;
+    ctx.clearRect(0, 0, width, height);
+    drawGrid();
+    const id = data.stages[activeStage]?.id || 'coupling';
+    if (id === 'coupling') drawCoupling();
+    else if (id === 'uncertainty') drawUncertainty();
+    else if (id === 'feasibility') drawFeasibility();
+    else drawReconfiguration();
   }
-  function animate(now) { frame=0;if(!visible||paused||document.hidden)return; if(now-last>=32){if(last)time+=Math.min((now-last)/1000,.1);last=now;draw();}frame=requestAnimationFrame(animate); }
-  updateSwarm = () => { cancelAnimationFrame(frame);frame=0;last=0;draw();if(visible&&!paused&&!document.hidden)frame=requestAnimationFrame(animate); };
-  if('IntersectionObserver' in window)new IntersectionObserver(entries=>{visible=entries[0].isIntersecting;updateSwarm();},{rootMargin:'100px'}).observe(canvas);else{visible=true;updateSwarm();}
-  document.addEventListener('visibilitychange',()=>{resetMagnets();updateSwarm();});
-  canvas.addEventListener('pointermove',e=>{if(paused||!finePointer.matches)return;const r=canvas.getBoundingClientRect();px=(e.clientX-r.left)/width-.5;py=(e.clientY-r.top)/height-.5;});canvas.addEventListener('pointerleave',()=>{px=py=0;});
-  new ResizeObserver(resize).observe(canvas);resize();
+
+  function animate(now) {
+    frame = 0;
+    if (!canvasVisible || paused || document.hidden || plateMode !== 'sim') return;
+    if (now - last >= 30) {
+      if (last) time += Math.min((now - last) / 1000, 0.1);
+      last = now;
+      draw();
+    }
+    frame = requestAnimationFrame(animate);
+  }
+
+  function updateSwarm() {
+    cancelAnimationFrame(frame);
+    frame = 0;
+    last = 0;
+    draw();
+    if (canvasVisible && !paused && !document.hidden && plateMode === 'sim') {
+      frame = requestAnimationFrame(animate);
+    }
+  }
+
+  if (canvas && ctx) {
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver((entries) => {
+        canvasVisible = entries[0].isIntersecting;
+        updateSwarm();
+      }, { rootMargin: '120px' }).observe(canvas);
+    } else {
+      canvasVisible = true;
+    }
+    canvas.addEventListener('pointermove', (e) => {
+      if (paused || !finePointer.matches) return;
+      const r = canvas.getBoundingClientRect();
+      px = (e.clientX - r.left) / width - 0.5;
+      py = (e.clientY - r.top) / height - 0.5;
+    });
+    canvas.addEventListener('pointerleave', () => { px = 0; py = 0; });
+    new ResizeObserver(resize).observe(canvas);
+  }
+
+  document.addEventListener('visibilitychange', () => {
+    syncHeroVideoPlayback();
+    updateSwarm();
+  });
+
+  const yearEl = $('#year');
+  if (yearEl) yearEl.textContent = String(new Date().getFullYear());
+
+  setLanguage(language);
+  syncHeroVideoPlayback();
 })();

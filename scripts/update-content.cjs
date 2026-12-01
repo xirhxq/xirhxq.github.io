@@ -16,4 +16,4 @@ for(const [name,content] of Object.entries(sections)) {
   html = html.slice(0,before + start.length) + '\n' + content + '\n' + html.slice(after);
 }
 fs.writeFileSync(path.join(root,'index.html'),html);
-console.log('Updated education, experience, honors, skills, and publications.');
+console.log('Updated stages, field, craft, publications, education, experience, honors, and practice.');
