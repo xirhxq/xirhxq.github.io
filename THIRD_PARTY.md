@@ -9,5 +9,6 @@
 - JetBrains Mono by JetBrains, distributed under the SIL Open Font License 1.1 (`assets/fonts/JetBrainsMono-*.woff`).
 - Lucide icons, sourced from https://github.com/lucide-icons/lucide and bundled as a same-origin SVG sprite in `assets/icons.svg`. Icons inherit `currentColor`; no icon font or runtime dependency is loaded. ISC and upstream Feather MIT notices are retained in `assets/LUCIDE-LICENSE.txt`.
 - Original doctoral chapter marks (`mark-coupling`, `mark-uncertainty`, `mark-feasibility`, `mark-reconfiguration` in `assets/icons.svg`) are original vector artwork from `doctoral-showcase/shared-brand/marks/`.
+- Motion interaction design patterns (`BlurText`, `SplitText`, `DecryptedText`, `CountUp`, `SpotlightCard`, `AnimatedContent`, `Magnet`, `VariableProximity`) are inspired by React Bits (`https://reactbits.dev`) and implemented from scratch in native JavaScript and CSS; no React or React Bits runtime files are bundled.
 
 The robot formation and feasible-region graphics are conceptual illustrations, not measurements or reproduced scientific figures. Experiment images are copied from the author's local research assets; see `CONTENT_SOURCES.md`.

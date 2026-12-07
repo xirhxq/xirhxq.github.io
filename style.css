@@ -514,6 +514,8 @@ h1, h2, h3, p, figure { margin: 0; }
 }
 
 .rail-item {
+  position: relative;
+  overflow: hidden;
   width: 100%;
   text-align: left;
   padding: 20px 0 20px 18px;
@@ -567,6 +569,8 @@ h1, h2, h3, p, figure { margin: 0; }
 .exhibit-panel + .exhibit-panel { margin-top: 48px; }
 
 .exhibit-plate {
+  position: relative;
+  overflow: hidden;
   width: 100%;
   background: #0D131A;
   border: 1px solid rgba(255, 255, 255, 0.12);
@@ -1343,8 +1347,98 @@ html[lang="zh-CN"] .cinema-title { letter-spacing: 0.04em; line-height: 1.08; }
 html[lang="zh-CN"] .manifesto-title { font-size: clamp(54px, 7.6vw, 114px); line-height: 1.04; letter-spacing: -0.02em; }
 html[lang="zh-CN"] .contact h2 { line-height: 1.08; letter-spacing: -0.025em; }
 
+/* React Bits-inspired native motion */
+@keyframes rb-blur-in {
+  from { opacity: 0; filter: blur(8px); transform: translateY(10px); }
+  to { opacity: 1; filter: blur(0); transform: translateY(0); }
+}
+
+.motion-ready .cinema-title {
+  animation: rb-blur-in 0.65s var(--ease) both;
+}
+
+.split-mask {
+  display: block;
+  overflow: hidden;
+  padding-bottom: 0.06em;
+  margin-bottom: -0.06em;
+}
+
+.split-line {
+  display: inline-block;
+}
+
+.motion-ready .manifesto-title:not(.is-visible) .split-line {
+  transform: translateY(108%);
+  opacity: 0;
+}
+
+.motion-ready .manifesto-title .split-line {
+  transition: transform 0.68s var(--ease), opacity 0.5s var(--ease);
+}
+
+.motion-ready .manifesto-title .split-mask:nth-child(2) .split-line { transition-delay: 90ms; }
+.motion-ready .manifesto-title .split-mask:nth-child(3) .split-line { transition-delay: 180ms; }
+
+.motion-ready .rb-reveal {
+  opacity: 0;
+  transform: translateY(16px);
+  transition: opacity 0.55s var(--ease) var(--rb-delay, 0ms), transform 0.55s var(--ease) var(--rb-delay, 0ms);
+}
+
+.motion-ready .rb-reveal.is-inview {
+  opacity: 1;
+  transform: translate3d(var(--mag-x, 0px), var(--mag-y, 0px), 0);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .rail-item::after,
+  .exhibit-plate::after,
+  .carbon-window::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.25s var(--ease);
+    background: radial-gradient(280px circle at var(--mx, -200px) var(--my, -200px), rgba(22, 156, 240, 0.14), transparent 70%);
+  }
+
+  .rail-item:hover::after,
+  .exhibit-plate:hover::after,
+  .carbon-window:hover::after {
+    opacity: 1;
+  }
+
+  .editorial-link-white,
+  .poster-chapter.is-inview,
+  .email-link {
+    transform: translate3d(var(--mag-x, 0px), var(--mag-y, 0px), 0);
+    transition: transform 0.35s var(--ease), color 0.2s, border-color 0.2s, opacity 0.2s, gap 0.25s var(--ease);
+  }
+}
+
+.vp-char {
+  display: inline-block;
+  font-variation-settings: 'wght' var(--vp-wght, 760);
+  transition: font-variation-settings 0.14s linear;
+}
+
+.vp-space {
+  display: inline;
+}
+
 /* Motion pause */
 .motion-paused *, .motion-paused *::before, .motion-paused *::after { animation-play-state: paused !important; transition: none !important; }
+.motion-paused .rb-reveal,
+.motion-paused .manifesto-title .split-line,
+.motion-paused .cinema-title { opacity: 1 !important; transform: none !important; filter: none !important; animation: none !important; }
+.motion-paused .editorial-link-white,
+.motion-paused .poster-chapter,
+.motion-paused .email-link { transform: none !important; }
+.motion-paused .rail-item::after,
+.motion-paused .exhibit-plate::after,
+.motion-paused .carbon-window::after { opacity: 0 !important; }
 
 /* Responsive */
 @media (max-width: 1024px) {
@@ -1427,4 +1521,6 @@ html[lang="zh-CN"] .contact h2 { line-height: 1.08; letter-spacing: -0.025em; }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   *, *::before, *::after { animation: none !important; transition: none !important; }
+  .rb-reveal, .manifesto-title .split-line, .cinema-title { opacity: 1 !important; transform: none !important; filter: none !important; }
+  .rail-item::after, .exhibit-plate::after, .carbon-window::after { opacity: 0 !important; }
 }
