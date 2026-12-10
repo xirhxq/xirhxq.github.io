@@ -131,6 +131,12 @@
   let lastFrameTime = 0;
   let topoDecryptFrame = 0;
 
+  const DRAFT_STORAGE_KEY = 'sy_gf_sandbox_draft_v1';
+  const MAX_UNDO = 25;
+  let savedRunStart = null;
+  let undoStack = [];
+  let pendingDrag = null;
+
   let scanWave = { active: false, start: 0, duration: 920 };
   let sparks = [];
   let recentFlashes = []; // { cx, cy, birth }
@@ -1049,6 +1055,238 @@
       }
     }
     return best;
+  }
+
+  // --- Snapshots, Undo & Local Draft Persistence ---
+  function verticesEqual(a, b) {
+    if (!Array.isArray(a) || !Array.isArray(b) || a.length !== b.length) return false;
+    for (let i = 0; i < a.length; i++) {
+      if (Math.hypot(a[i][0] - b[i][0], a[i][1] - b[i][1]) >= 0.5) return false;
+    }
+    return true;
+  }
+
+  function cloneSnapshot(snap) {
+    return JSON.parse(JSON.stringify(snap));
+  }
+
+  function captureFormationSnapshot() {
+    if (!state) return null;
+    return {
+      swarmSize: config.swarmSize,
+      formationKey: config.formationKey,
+      customPositions: Boolean(state.customPositions),
+      customDag: Boolean(state.customDag),
+      uavs: state.tri.mobileIds.map((id) => {
+        const p = state.pos.get(id) || { x: 1400, y: 300 };
+        return [id, p.x, p.y, state.yaw.get(id) ?? Math.PI * 0.5];
+      }),
+      parents: state.tri.mobileIds.map((id) => [id, [...(state.activeParents.get(id) || [])]])
+    };
+  }
+
+  function captureSetupSnapshot(includeMidRunLive = false) {
+    const form = (!includeMidRunLive && state?.time > 0 && savedRunStart)
+      ? cloneSnapshot(savedRunStart)
+      : captureFormationSnapshot();
+    return {
+      ...(form || {
+        swarmSize: config.swarmSize,
+        formationKey: config.formationKey,
+        customPositions: false,
+        customDag: false,
+        uavs: [],
+        parents: []
+      }),
+      preset: config.preset,
+      mode: config.mode,
+      speed: config.speed,
+      rangeM: config.rangeM,
+      fovDeg: config.fovDeg,
+      vertices: vertices.map(([x, y]) => [x, y])
+    };
+  }
+
+  function updateUndoButton() {
+    const btn = document.getElementById('gf-undo-btn');
+    if (btn) btn.disabled = undoStack.length === 0;
+  }
+
+  function pushUndo(explicitSnap = null) {
+    if (!state && !explicitSnap) return;
+    const snap = explicitSnap ? cloneSnapshot(explicitSnap) : captureSetupSnapshot(true);
+    undoStack.push(snap);
+    if (undoStack.length > MAX_UNDO) undoStack.shift();
+    updateUndoButton();
+  }
+
+  function syncToolbarDom() {
+    document.querySelectorAll('[data-gf-preset]').forEach((b) => b.classList.toggle('is-active', b.dataset.gfPreset === config.preset));
+    document.querySelectorAll('[data-gf-size]').forEach((b) => b.classList.toggle('is-active', Number(b.dataset.gfSize) === config.swarmSize));
+    document.querySelectorAll('[data-gf-form]').forEach((b) => b.classList.toggle('is-active', b.dataset.gfForm === config.formationKey));
+    document.querySelectorAll('[data-gf-edit]').forEach((b) => b.classList.toggle('is-active', b.dataset.gfEdit === config.editMode));
+    document.querySelectorAll('[data-gf-mode]').forEach((b) => b.classList.toggle('is-active', b.dataset.gfMode === config.mode));
+    document.querySelectorAll('[data-gf-speed]').forEach((b) => b.classList.toggle('is-active', Number(b.dataset.gfSpeed) === config.speed));
+    const rangeSlider = document.getElementById('gf-range-slider');
+    const rangeOut = document.getElementById('gf-range-val');
+    if (rangeSlider) rangeSlider.value = String(config.rangeM);
+    if (rangeOut) rangeOut.textContent = `${config.rangeM} m`;
+    const fovSlider = document.getElementById('gf-fov-slider');
+    const fovOut = document.getElementById('gf-fov-val');
+    if (fovSlider) fovSlider.value = String(config.fovDeg);
+    if (fovOut) fovOut.textContent = `${config.fovDeg}°`;
+    updateUndoButton();
+  }
+
+  function restoreFormationSnapshot(formSnap, triggerWave = false) {
+    if (!formSnap || typeof formSnap !== 'object') {
+      resetSimulation(triggerWave);
+      return false;
+    }
+    running = false;
+    recentFlashes = [];
+
+    const validSize = [6, 9, 12].includes(Number(formSnap.swarmSize)) ? Number(formSnap.swarmSize) : 6;
+    const validForm = ['split', 'deep', 'balanced'].includes(formSnap.formationKey) ? formSnap.formationKey : 'split';
+    config.swarmSize = validSize;
+    config.formationKey = validForm;
+
+    rebuildCells(false);
+
+    const counts = getPartitionCounts(config.swarmSize, config.formationKey);
+    const tri = buildTriangulation(counts, null);
+    const idSet = new Set(tri.mobileIds);
+
+    const uavMap = new Map();
+    if (Array.isArray(formSnap.uavs)) {
+      for (const entry of formSnap.uavs) {
+        if (!Array.isArray(entry) || entry.length < 3) continue;
+        const [id, x, y, yawVal] = entry;
+        if (idSet.has(id) && Number.isFinite(x) && Number.isFinite(y)) {
+          uavMap.set(id, { x: clamp(x, 20, 2780), y: clamp(y, -120, 2500), yaw: Number.isFinite(yawVal) ? yawVal : Math.PI * 0.5 });
+        }
+      }
+    }
+
+    const parentMap = new Map();
+    if (Array.isArray(formSnap.parents)) {
+      for (const entry of formSnap.parents) {
+        if (!Array.isArray(entry) || entry.length < 2 || !Array.isArray(entry[1])) continue;
+        const [id, ps] = entry;
+        if (idSet.has(id) && ps.every((pid) => BEACON_MAP.has(pid) || idSet.has(pid))) {
+          parentMap.set(id, [...ps]);
+        }
+      }
+    }
+
+    if (uavMap.size !== tri.mobileIds.length || parentMap.size !== tri.mobileIds.length) {
+      resetSimulation(triggerWave);
+      return false;
+    }
+
+    const pos = new Map();
+    const yaw = new Map();
+    const activeParents = new Map();
+    const triParents = new Map();
+    for (const id of tri.mobileIds) {
+      const u = uavMap.get(id);
+      pos.set(id, { x: u.x, y: u.y });
+      yaw.set(id, u.yaw);
+      const ps = [...parentMap.get(id)];
+      activeParents.set(id, ps);
+      triParents.set(id, [...ps]);
+    }
+    tri.parents = triParents;
+    const tp = computeTopoFromParents(tri.mobileIds, activeParents);
+    if (tp.valid) tri.topoOrder = tp.order;
+    const isCustom = Boolean(formSnap.customPositions || formSnap.customDag);
+    tri.canDirectTransfer = !isCustom;
+
+    state = {
+      time: 0,
+      phase: 'READY',
+      tri,
+      pos,
+      yaw,
+      activeParents,
+      activeAux: new Map(),
+      sigma: new Map(),
+      rEff: new Map(),
+      handovers: 0,
+      lastCheckTime: 0,
+      cooldownUntil: 6.5,
+      lastLitCount: 0,
+      lastProgressTime: 0,
+      lastProgressCov: 0,
+      unitTargets: [null, null, null],
+      transfer: null,
+      customDag: Boolean(formSnap.customDag),
+      customPositions: Boolean(formSnap.customPositions),
+      violations: null,
+      history: [{ t: 0, cov: 0, reconfig: false }]
+    };
+
+    pointer.selectedUav = -1;
+    recomputeUncertainties();
+    const diag = validateFeasibility();
+    state.violations = diag.ok ? null : diag;
+    state.phase = diag.ok ? 'READY' : 'INVALID';
+    if (triggerWave && !motionPaused) scanWave = { active: true, start: performance.now(), duration: 920 };
+    syncToolbarDom();
+    updateHudDom(true);
+    draw();
+    return true;
+  }
+
+  function applySetupSnapshot(snap, { keepPolicy = false, triggerWave = false } = {}) {
+    if (!snap || typeof snap !== 'object') return false;
+    if (snap.preset && PRESETS[snap.preset]) config.preset = snap.preset;
+    const validVerts = Array.isArray(snap.vertices) &&
+      snap.vertices.length >= 3 &&
+      snap.vertices.length <= 8 &&
+      snap.vertices.every((v) => Array.isArray(v) && v.length >= 2 && Number.isFinite(v[0]) && Number.isFinite(v[1])) &&
+      Math.abs(snap.vertices[0][1]) < 0.5 &&
+      Math.abs(snap.vertices[1][1]) < 0.5 &&
+      isStrictlyConvexCCW(snap.vertices);
+    vertices = validVerts
+      ? snap.vertices.map((v) => [v[0], v[1]])
+      : PRESETS[config.preset].map((v) => [...v]);
+
+    if (!keepPolicy) {
+      config.mode = snap.mode === 'fixed' ? 'fixed' : 'adaptive';
+      config.speed = [1, 3, 6].includes(Number(snap.speed)) ? Number(snap.speed) : 3;
+      config.rangeM = Number.isFinite(Number(snap.rangeM)) ? clamp(Math.round(Number(snap.rangeM) / 25) * 25, 200, 550) : 400;
+      config.fovDeg = Number.isFinite(Number(snap.fovDeg)) ? clamp(Math.round(Number(snap.fovDeg) / 10) * 10, 60, 360) : 100;
+    }
+
+    return restoreFormationSnapshot(snap, triggerWave);
+  }
+
+  function saveDraft() {
+    try {
+      localStorage.setItem(DRAFT_STORAGE_KEY, JSON.stringify(captureSetupSnapshot(false)));
+    } catch {
+      /* Storage may be unavailable in private contexts. */
+    }
+  }
+
+  function loadDraft() {
+    try {
+      const raw = localStorage.getItem(DRAFT_STORAGE_KEY);
+      if (!raw) return false;
+      const parsed = JSON.parse(raw);
+      if (!parsed || typeof parsed !== 'object') return false;
+      const ok = applySetupSnapshot(parsed, { keepPolicy: false, triggerWave: false });
+      if (ok && (parsed.customPositions || parsed.customDag)) {
+        savedRunStart = captureFormationSnapshot();
+      } else {
+        savedRunStart = null;
+      }
+      syncToolbarDom();
+      return ok;
+    } catch {
+      return false;
+    }
   }
 
   // --- Simulation Lifecycle ---
@@ -2365,6 +2603,7 @@
     }
     const curPs = [...(state.activeParents.get(childId) || [])];
     if (curPs.includes(parentId)) return true;
+    pushUndo();
     const nextPs = curPs.length >= 2 ? [curPs[1], parentId] : [...curPs, parentId];
     state.activeParents.set(childId, nextPs);
     state.tri.parents.set(childId, [...nextPs]);
@@ -2377,6 +2616,8 @@
     state.violations = diag.ok ? null : diag;
     if (state.phase === 'INVALID' && diag.ok) state.phase = 'READY';
     else if (!diag.ok) state.phase = 'INVALID';
+    if (state.time === 0) savedRunStart = null;
+    saveDraft();
     const targetCoord = state.pos.get(parentId) || BEACON_MAP.get(parentId);
     if (targetCoord) addSpark(targetCoord.x, targetCoord.y, diag.ok ? '#169CF0' : '#FF5A6E', 7);
     updateHudDom(true);
@@ -2425,12 +2666,16 @@
 
     // Move mode: insert edge vertex (+)
     if (hit.hoverEdgeIdx >= 1) {
+      const preSnap = captureSetupSnapshot(true);
       const addedIdx = tryInsertPolygonVertex(hit.hoverEdgeIdx);
       if (addedIdx >= 2) {
+        pushUndo(preSnap);
+        pendingDrag = null;
         pointer.dragKind = 'vertex';
         pointer.dragIdx = addedIdx;
         canvas.setPointerCapture(e.pointerId);
         rebuildCells(state.phase === 'SEARCHING' || state.phase === 'RECONFIGURING');
+        saveDraft();
         addSpark(vertices[addedIdx][0], vertices[addedIdx][1], '#FBE26A', 7);
         updateHudDom(true);
         ensureAnimLoop();
@@ -2440,6 +2685,13 @@
 
     // Move mode: drag polygon vertex
     if (hit.hoverVertex >= 0) {
+      pendingDrag = {
+        snapshot: captureSetupSnapshot(true),
+        kind: 'vertex',
+        idx: hit.hoverVertex,
+        startX: vertices[hit.hoverVertex][0],
+        startY: vertices[hit.hoverVertex][1]
+      };
       pointer.dragKind = 'vertex';
       pointer.dragIdx = hit.hoverVertex;
       canvas.setPointerCapture(e.pointerId);
@@ -2452,11 +2704,19 @@
     // Move mode: freely drag UAV initial position (pauses cleanly if active)
     if (hit.hoverUav > 0 && state.phase !== 'RECONFIGURING') {
       if (running) { running = false; updateRunButton(); }
+      const uPos = state.pos.get(hit.hoverUav);
+      pendingDrag = {
+        snapshot: captureSetupSnapshot(true),
+        kind: 'uav',
+        idx: hit.hoverUav,
+        startX: uPos.x,
+        startY: uPos.y
+      };
       pointer.dragKind = 'uav';
       pointer.dragIdx = hit.hoverUav;
       canvas.setPointerCapture(e.pointerId);
       canvas.style.cursor = 'grabbing';
-      addSpark(state.pos.get(hit.hoverUav).x, state.pos.get(hit.hoverUav).y, '#169CF0', 6);
+      addSpark(uPos.x, uPos.y, '#169CF0', 6);
       ensureAnimLoop();
       return;
     }
@@ -2532,6 +2792,24 @@
     try { canvas.releasePointerCapture(e.pointerId); } catch {}
     canvas.style.cursor = 'crosshair';
 
+    if (pendingDrag) {
+      let moved = false;
+      if (pendingDrag.kind === 'vertex' && pendingDrag.idx >= 0 && vertices[pendingDrag.idx]) {
+        moved = dist(pendingDrag.startX, pendingDrag.startY, vertices[pendingDrag.idx][0], vertices[pendingDrag.idx][1]) > 1.5;
+      } else if (pendingDrag.kind === 'uav' && pendingDrag.idx > 0 && state?.pos.has(pendingDrag.idx)) {
+        const cur = state.pos.get(pendingDrag.idx);
+        moved = dist(pendingDrag.startX, pendingDrag.startY, cur.x, cur.y) > 1.5;
+      }
+      if (moved) {
+        pushUndo(pendingDrag.snapshot);
+        if (pendingDrag.kind === 'uav' && state?.time === 0) savedRunStart = null;
+        saveDraft();
+      }
+      pendingDrag = null;
+    } else if (kind === 'vertex' && idx >= 0) {
+      saveDraft();
+    }
+
     if (kind === 'vertex' && idx >= 0) {
       addSpark(vertices[idx][0], vertices[idx][1], '#169CF0', 8);
       if (!motionPaused) scanWave = { active: true, start: performance.now(), duration: 760 };
@@ -2567,11 +2845,16 @@
   canvas.addEventListener('dblclick', (e) => {
     const rect = canvas.getBoundingClientRect();
     const hit = hitTest(e.clientX - rect.left, e.clientY - rect.top);
-    if (hit.hoverVertex >= 2 && tryDeletePolygonVertex(hit.hoverVertex)) {
-      rebuildCells(state.phase === 'SEARCHING' || state.phase === 'RECONFIGURING');
-      addSpark(hit.wx, hit.wy, '#FBE26A', 6);
-      updateHudDom(true);
-      ensureAnimLoop();
+    if (hit.hoverVertex >= 2) {
+      const preSnap = captureSetupSnapshot(true);
+      if (tryDeletePolygonVertex(hit.hoverVertex)) {
+        pushUndo(preSnap);
+        rebuildCells(state.phase === 'SEARCHING' || state.phase === 'RECONFIGURING');
+        saveDraft();
+        addSpark(hit.wx, hit.wy, '#FBE26A', 6);
+        updateHudDom(true);
+        ensureAnimLoop();
+      }
     }
   });
 
@@ -2580,8 +2863,11 @@
     const hit = hitTest(e.clientX - rect.left, e.clientY - rect.top);
     if (hit.hoverVertex >= 2) {
       e.preventDefault();
+      const preSnap = captureSetupSnapshot(true);
       if (tryDeletePolygonVertex(hit.hoverVertex)) {
+        pushUndo(preSnap);
         rebuildCells(state.phase === 'SEARCHING' || state.phase === 'RECONFIGURING');
+        saveDraft();
         addSpark(hit.wx, hit.wy, '#FBE26A', 6);
         updateHudDom(true);
         ensureAnimLoop();
@@ -2620,21 +2906,50 @@
 
   bindChipGroup('[data-gf-preset]', 'gfPreset', (preset) => {
     if (!PRESETS[preset]) return;
+    pushUndo();
     config.preset = preset;
     vertices = PRESETS[preset].map((v) => [...v]);
     cam = { zoom: 1, panX: 0, panY: 0 };
-    resetSimulation(true);
+    const hasCustom = Boolean(state?.customPositions || state?.customDag || (savedRunStart && (savedRunStart.customPositions || savedRunStart.customDag)));
+    if (hasCustom) {
+      if (state.time > 0 && savedRunStart) {
+        restoreFormationSnapshot(savedRunStart, true);
+      } else {
+        running = false;
+        recentFlashes = [];
+        rebuildCells(false);
+        recomputeUncertainties();
+        const diag = validateFeasibility();
+        state.violations = diag.ok ? null : diag;
+        state.phase = diag.ok ? 'READY' : 'INVALID';
+        if (!motionPaused) scanWave = { active: true, start: performance.now(), duration: 920 };
+        updateHudDom(true);
+        draw();
+      }
+    } else {
+      savedRunStart = null;
+      resetSimulation(true);
+    }
+    saveDraft();
     ensureAnimLoop();
   });
 
   bindChipGroup('[data-gf-size]', 'gfSize', (val) => {
-    config.swarmSize = Number(val) || 6;
+    const nextSize = Number(val) || 6;
+    if (nextSize === config.swarmSize && !state?.customPositions && !state?.customDag) return;
+    pushUndo();
+    config.swarmSize = nextSize;
+    savedRunStart = null;
     resetSimulation(false);
+    saveDraft();
   });
 
   bindChipGroup('[data-gf-form]', 'gfForm', (val) => {
+    pushUndo();
     config.formationKey = val || 'split';
+    savedRunStart = null;
     resetSimulation(false);
+    saveDraft();
   });
 
   bindChipGroup('[data-gf-edit]', 'gfEdit', (val) => {
@@ -2647,19 +2962,19 @@
     config.mode = val === 'fixed' ? 'fixed' : 'adaptive';
     if (running && state) {
       if (state.phase === 'REACH_LIMIT') state.phase = 'SEARCHING';
-      updateHudDom(true);
     } else if (state?.phase === 'REACH_LIMIT' && config.mode === 'adaptive') {
       state.phase = 'SEARCHING';
       running = true;
-      updateHudDom(true);
       ensureAnimLoop();
-    } else {
-      resetSimulation(false);
     }
+    saveDraft();
+    updateHudDom(true);
+    draw();
   });
 
   bindChipGroup('[data-gf-speed]', 'gfSpeed', (val) => {
     config.speed = Number(val) || 3;
+    saveDraft();
   });
 
   const rangeSlider = document.getElementById('gf-range-slider');
@@ -2668,6 +2983,7 @@
     config.rangeM = Number(rangeSlider.value) || 400;
     if (rangeOut) rangeOut.textContent = `${config.rangeM} m`;
     recomputeUncertainties();
+    saveDraft();
     draw();
   });
 
@@ -2676,18 +2992,25 @@
   fovSlider?.addEventListener('input', () => {
     config.fovDeg = Number(fovSlider.value) || 100;
     if (fovOut) fovOut.textContent = `${config.fovDeg}°`;
+    saveDraft();
     draw();
   });
 
   document.getElementById('gf-autodag-btn')?.addEventListener('click', () => {
+    pushUndo();
     if (running) { running = false; updateRunButton(); }
     autoWireDagFromPositions(false);
+    if (state.time === 0) savedRunStart = null;
+    saveDraft();
     addSpark(1400, 320, '#169CF0', 8);
     ensureAnimLoop();
   });
 
   document.getElementById('gf-autofix-btn')?.addEventListener('click', () => {
+    pushUndo();
     autoFixPositionsPreservingDag();
+    if (state.time === 0) savedRunStart = null;
+    saveDraft();
     ensureAnimLoop();
   });
 
@@ -2706,7 +3029,8 @@
 
   document.getElementById('gf-run-btn')?.addEventListener('click', () => {
     if (state.phase === 'COMPLETE' || state.phase === 'REACH_LIMIT') {
-      resetSimulation(false);
+      if (savedRunStart) restoreFormationSnapshot(savedRunStart, false);
+      else resetSimulation(false);
     }
     if (!running) {
       const diag = validateFeasibility();
@@ -2717,6 +3041,10 @@
         updateHudDom(true);
         ensureAnimLoop();
         return;
+      }
+      if (state.time === 0) {
+        savedRunStart = captureFormationSnapshot();
+        saveDraft();
       }
       state.violations = null;
       pointer.selectedUav = -1;
@@ -2735,8 +3063,45 @@
     ensureAnimLoop();
   });
 
+  function performUndo() {
+    if (!undoStack.length) return;
+    const snap = undoStack.pop();
+    applySetupSnapshot(snap, { keepPolicy: true, triggerWave: false });
+    savedRunStart = (snap.customPositions || snap.customDag) ? captureFormationSnapshot() : null;
+    saveDraft();
+    ensureAnimLoop();
+  }
+
+  document.getElementById('gf-undo-btn')?.addEventListener('click', performUndo);
+
+  window.addEventListener('keydown', (e) => {
+    if (!(e.metaKey || e.ctrlKey) || e.shiftKey || e.altKey || e.key.toLowerCase() !== 'z') return;
+    if (!undoStack.length) return;
+    if (document.querySelector('dialog[open]')) return;
+    const active = document.activeElement;
+    if (active && (
+      active.tagName === 'TEXTAREA' ||
+      active.tagName === 'SELECT' ||
+      active.isContentEditable ||
+      (active.tagName === 'INPUT' && active.type !== 'range')
+    )) return;
+    e.preventDefault();
+    performUndo();
+  });
+
   document.getElementById('gf-reset-btn')?.addEventListener('click', () => {
-    resetSimulation(true);
+    if (state.time > 0) {
+      if (savedRunStart) restoreFormationSnapshot(savedRunStart, true);
+      else resetSimulation(true);
+    } else {
+      const isCustomized = state.customPositions || state.customDag || !verticesEqual(vertices, PRESETS[config.preset]);
+      if (isCustomized) pushUndo();
+      savedRunStart = null;
+      vertices = PRESETS[config.preset].map((v) => [...v]);
+      cam = { zoom: 1, panX: 0, panY: 0 };
+      resetSimulation(true);
+      saveDraft();
+    }
     ensureAnimLoop();
   });
 
@@ -2753,8 +3118,10 @@
 
   window.addEventListener('resize', resizeCanvas, { passive: true });
 
-  // Initialize cleanly
+  // Initialize cleanly (restore saved draft if available)
   resetSimulation(false);
+  loadDraft();
+  syncToolbarDom();
   resizeCanvas();
   if ('IntersectionObserver' in window) {
     new IntersectionObserver((entries, obs) => {

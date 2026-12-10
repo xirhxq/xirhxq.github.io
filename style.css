@@ -803,6 +803,16 @@ h1, h2, h3, p, figure { margin: 0; }
   border-color: rgba(255, 255, 255, 0.48);
 }
 
+.gf-action-secondary:disabled {
+  opacity: 0.36;
+  cursor: default;
+}
+
+.gf-action-secondary:disabled:hover {
+  color: var(--slate);
+  border-color: rgba(255, 255, 255, 0.18);
+}
+
 .sandbox-toolbar {
   display: flex;
   flex-wrap: wrap;

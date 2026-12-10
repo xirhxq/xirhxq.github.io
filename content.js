@@ -20,6 +20,7 @@ window.siteContent = {
     "plateModeSim": "概念仿真",
     "sandboxTitle": "亲自试一试。",
     "sandboxSub": "编辑海岸凸多边形边界、自由拖动无人机初位或连线定制双父 DAG、调节探测距离与前向张角并实时运行。",
+    "sandboxUndo": "撤销",
     "sandboxReset": "重置",
     "ctrlDomain": "海域场景",
     "presetDeep": "窄深离岸",
