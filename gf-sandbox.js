@@ -7,28 +7,32 @@
   const ctx = canvas.getContext('2d');
   const curveCtx = curveCanvas ? curveCanvas.getContext('2d') : null;
 
-  const BEACON_XS = [0, 400, 800, 1200];
+  // Paper-authentic maritime scale (meters, coastline strictly at y = 0)
+  const WORLD = { xMin: -180, xMax: 2980, yMin: -220, yMax: 2620 };
+  const BEACON_XS = [425, 1075, 1725, 2375];
   const BEACONS = BEACON_XS.map((x, idx) => ({ id: 100 + idx, x, y: 0 }));
   const BEACON_MAP = new Map(BEACONS.map((b) => [b.id, b]));
-  const CELL_SIZE = 44;
-  const H_BERTH = 95;
-  const H_CORRIDOR = 140;
-  const BERTH_SPACING = 56;
-  const MAX_LINK_M = 800;
-  const NOMINAL_SENSOR_M = 195;
-  const WORLD = { xMin: -120, xMax: 1320, yMin: -115, yMax: 1640 };
+
+  const CELL_SIZE = 15;
+  const GRID_X0 = 0;
+  const GRID_Y0 = 0;
+  const NX = 190; // [0, 2850]
+  const NY = 172; // [0, 2580]
+  const PX_PER_CELL = 3; // Offscreen ImageData resolution: 570 x 516
+
+  const MAX_LINK_M = 850;
+  const SAFE_LINK_M = 825;
+  const D_SAFE_M = 44;
+  const Y_MIN_SEA = 85;
+  const H_BERTH = 120;
+  const H_CORRIDOR = 190;
+  const BERTH_SPACING = 88;
   const GLYPHS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789+-/.';
 
   const PRESETS = {
-    narrow_deep: [
-      [330, 0], [870, 0], [840, 680], [600, 1480], [360, 680]
-    ],
-    wide_coastal: [
-      [20, 0], [1180, 0], [1160, 620], [600, 740], [40, 620]
-    ],
-    oblique_bay: [
-      [80, 0], [980, 0], [1160, 640], [840, 1380], [170, 850]
-    ]
+    narrow_deep: [[960, 0], [1840, 0], [1800, 1120], [1400, 2240], [1000, 1120]],
+    wide_coastal: [[200, 0], [2600, 0], [2520, 1040], [1400, 1220], [280, 1040]],
+    oblique_bay: [[320, 0], [2380, 0], [2540, 960], [1840, 2400], [520, 1340]]
   };
 
   const I18N = {
@@ -37,30 +41,54 @@
       SEARCHING: 'SEARCHING',
       RECONFIGURING: 'RECONFIGURING',
       COMPLETE: 'COMPLETE',
+      REACH_LIMIT: 'REACH LIMIT',
+      INVALID: 'CHECK FAILED',
       run: 'Run',
       pause: 'Pause',
       resume: 'Resume',
-      dragHint: 'Drag vertex',
+      dragVertex: 'Drag vertex (dbl-click deletes)',
+      addVertex: 'Add corner +',
       shoreHint: 'Coastline lock',
-      beacon: 'Beacon',
+      dragUav: 'Drag UAV position',
+      cycleBlocked: 'Cycle blocked',
+      linkHint: 'Select a UAV to rewire its 2 parents',
       uav: 'UAV',
       hops: 'hops',
-      auxRef: '3rd Ref'
+      auxRef: '3rd Ref',
+      diagReach: 'Fixed topology reached its physical offshore envelope; switch Policy to Adaptive to merge and cover the remaining zone.',
+      errShore: 'UAV too close to coastline (< 85 m)',
+      errCollision: 'UAV collision clearance (< 44 m)',
+      errDag: 'Invalid 2-parent DAG or cycle detected',
+      errRange: 'Link exceeds 850 m ranging limit',
+      errCollinear: 'Near-collinear triangulation parents',
+      errAndMore: 'more'
     },
     zh: {
       READY: '就绪',
       SEARCHING: '协同搜索中',
       RECONFIGURING: '拓扑重构中',
       COMPLETE: '搜索完成',
+      REACH_LIMIT: '可达上限',
+      INVALID: '可行性未通过',
       run: '运行算法',
       pause: '暂停',
       resume: '继续',
-      dragHint: '拖动顶点',
-      shoreHint: '海岸锚定',
-      beacon: '信标机',
-      uav: '搜索机',
+      dragVertex: '拖动顶点（双击可删点）',
+      addVertex: '点击加点 +',
+      shoreHint: '海岸线锁定',
+      dragUav: '拖动无人机初始位置',
+      cycleBlocked: '不可连线（会成环）',
+      linkHint: '点击选中无人机，再点或连线至 2 个父节点',
+      uav: '无人机',
       hops: '跳',
-      auxRef: '第三参考'
+      auxRef: '第三参考',
+      diagReach: '当前固定构型已触达物理最大离岸包络，切换策略为“自适应重构”即可合并编队覆盖剩余区域。',
+      errShore: '无人机过近或越过海岸线 (< 85 m)',
+      errCollision: '机间距离小于安全间距 (< 44 m)',
+      errDag: '依赖图缺少双父锚定或存在环路',
+      errRange: '测距依赖边超出 850 m 上限',
+      errCollinear: '双父与子机接近共线（定位退化）',
+      errAndMore: '项'
     }
   };
 
@@ -73,29 +101,67 @@
     preset: 'narrow_deep',
     swarmSize: 6,
     formationKey: 'split',
-    startOffset: 0,
+    rangeM: 400,
+    fovDeg: 100,
     mode: 'adaptive',
-    speed: 3
+    speed: 3,
+    editMode: 'move' // 'move' | 'dag'
   };
 
   let vertices = PRESETS.narrow_deep.map((v) => [...v]);
-  let cells = [];
+  const cellValid = new Uint8Array(NX * NY);
+  const cellLit = new Uint8Array(NX * NY);
+  let validCount = 0;
+  let litCount = 0;
+  let gridDirty = true;
+
+  // Offscreen high-density micro-grid canvas
+  const gridCanvas = document.createElement('canvas');
+  gridCanvas.width = NX * PX_PER_CELL;
+  gridCanvas.height = NY * PX_PER_CELL;
+  const gridCtx = gridCanvas.getContext('2d');
+  const gridImgData = gridCtx ? gridCtx.createImageData(gridCanvas.width, gridCanvas.height) : null;
+
+  let cam = { zoom: 1, panX: 0, panY: 0 };
   let state = null;
   let running = false;
   let rafId = 0;
   let lastFrameTime = 0;
-  let simClockOffset = 0;
-
-  // Visual overlays: GridScan wave, ClickSpark bursts, Crosshair pointer, decrypt
-  let scanWave = { active: false, start: 0, duration: 900 };
-  let sparks = [];
-  let pointer = { active: false, sx: 0, sy: 0, wx: 0, wy: 0, hoverVertex: -1, hoverUav: -1, dragVertex: -1 };
   let topoDecryptFrame = 0;
 
-  // --- Geometry & Convexity helpers ---
+  let scanWave = { active: false, start: 0, duration: 920 };
+  let sparks = [];
+  let recentFlashes = []; // { cx, cy, birth }
+
+  let pointer = {
+    active: false,
+    sx: 0,
+    sy: 0,
+    wx: 0,
+    wy: 0,
+    hoverVertex: -1,
+    hoverEdgeIdx: -1,
+    hoverEdgePt: null,
+    hoverUav: -1,
+    hoverBeacon: -1,
+    dragKind: null, // 'vertex' | 'uav' | 'link' | 'pan'
+    dragIdx: -1,
+    panOrigin: null,
+    selectedUav: -1
+  };
+
+  // --- Math & Strict-Convex Geometry Helpers (Option A) ---
   function clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
   function dist(ax, ay, bx, by) { return Math.hypot(ax - bx, ay - by); }
-  function cross(ax, ay, bx, by, cx, cy) { return (bx - ax) * (cy - ay) - (by - ay) * (cx - ax); }
+  function wrapAngle(a) {
+    let x = a;
+    while (x > Math.PI) x -= Math.PI * 2;
+    while (x < -Math.PI) x += Math.PI * 2;
+    return x;
+  }
+  function cross(ax, ay, bx, by, cx, cy) {
+    return (bx - ax) * (cy - ay) - (by - ay) * (cx - ax);
+  }
 
   function isStrictlyConvexCCW(pts) {
     const n = pts.length;
@@ -105,11 +171,13 @@
       const a = pts[i];
       const b = pts[(i + 1) % n];
       const c = pts[(i + 2) % n];
-      if (dist(a[0], a[1], b[0], b[1]) < 160) return false;
-      if (cross(a[0], a[1], b[0], b[1], c[0], c[1]) <= 22000) return false;
+      const edgeLen = dist(a[0], a[1], b[0], b[1]);
+      if (edgeLen < 120) return false;
+      const cr = cross(a[0], a[1], b[0], b[1], c[0], c[1]);
+      if (cr <= 50 * dist(a[0], a[1], c[0], c[1])) return false;
       area2 += a[0] * b[1] - b[0] * a[1];
     }
-    return area2 > 260000;
+    return area2 > 180000;
   }
 
   function pointInConvexPolygon(px, py, pts) {
@@ -121,52 +189,145 @@
     return true;
   }
 
-  function clampVertexMove(oldPts, idx, rawX, rawY) {
-    const cand = oldPts.map((p) => [...p]);
-    let tx = rawX;
-    let ty = rawY;
-    if (idx === 0) {
-      ty = 0;
-      tx = clamp(tx, 0, oldPts[1][0] - 280);
-    } else if (idx === 1) {
-      ty = 0;
-      tx = clamp(tx, oldPts[0][0] + 280, 1200);
-    } else {
-      tx = clamp(tx, 20, 1180);
-      ty = clamp(ty, 210, 1520);
+  function clipPolygonHalfPlane(poly, ax, ay, bx, by, margin = 0) {
+    if (!poly.length) return [];
+    const len = Math.max(1e-6, dist(ax, ay, bx, by));
+    const ux = (bx - ax) / len;
+    const uy = (by - ay) / len;
+    const signedDist = (p) => ux * (p[1] - ay) - uy * (p[0] - ax) - margin;
+    const out = [];
+    for (let i = 0; i < poly.length; i++) {
+      const cur = poly[i];
+      const nxt = poly[(i + 1) % poly.length];
+      const dc = signedDist(cur);
+      const dn = signedDist(nxt);
+      if (dc >= 0) {
+        out.push(cur);
+        if (dn < 0) {
+          const t = dc / (dc - dn);
+          out.push([cur[0] + t * (nxt[0] - cur[0]), cur[1] + t * (nxt[1] - cur[1])]);
+        }
+      } else if (dn >= 0) {
+        const t = dc / (dc - dn);
+        out.push([cur[0] + t * (nxt[0] - cur[0]), cur[1] + t * (nxt[1] - cur[1])]);
+      }
     }
-    cand[idx] = [tx, ty];
-    if (isStrictlyConvexCCW(cand)) return cand[idx];
+    return out;
+  }
 
-    // Binary search along segment + slide along x/y axes for smooth CAD feel
-    const ox = oldPts[idx][0];
-    const oy = oldPts[idx][1];
-    const trySlide = (ax, ay) => {
-      const test = oldPts.map((p) => [...p]);
-      test[idx] = [ax, ay];
-      return isStrictlyConvexCCW(test);
-    };
-    if (idx >= 2 && trySlide(tx, oy)) return [tx, oy];
-    if (idx >= 2 && trySlide(ox, ty)) return [ox, ty];
+  function computeVertexFeasiblePoly(pts, idx) {
+    const n = pts.length;
+    if (idx < 2 || n < 3) return [];
+    let poly = [[120, 240], [2680, 240], [2680, 2460], [120, 2460]];
+    const prev = pts[(idx - 1 + n) % n];
+    const next = pts[(idx + 1) % n];
+    const margin = 80;
+    // [prev, idx, next] CCW <=> idx is left of (next -> prev)
+    poly = clipPolygonHalfPlane(poly, next[0], next[1], prev[0], prev[1], margin);
+    if (n >= 4) {
+      const prev2 = pts[(idx - 2 + n) % n];
+      const next2 = pts[(idx + 2) % n];
+      // [prev2, prev, idx] CCW <=> idx is left of (prev2 -> prev)
+      poly = clipPolygonHalfPlane(poly, prev2[0], prev2[1], prev[0], prev[1], margin);
+      // [idx, next, next2] CCW <=> idx is left of (next -> next2)
+      poly = clipPolygonHalfPlane(poly, next[0], next[1], next2[0], next2[1], margin);
+    }
+    return poly;
+  }
 
-    let lo = 0;
-    let hi = 1;
-    let best = [ox, oy];
-    for (let it = 0; it < 16; it++) {
-      const mid = (lo + hi) * 0.5;
-      const mx = ox + (tx - ox) * mid;
-      const my = idx < 2 ? 0 : oy + (ty - oy) * mid;
-      if (trySlide(mx, my)) {
-        best = [mx, my];
-        lo = mid;
-      } else {
-        hi = mid;
+  function projectPointToConvexPoly(px, py, poly) {
+    if (!poly.length) return null;
+    if (pointInConvexPolygon(px, py, poly)) return [px, py];
+    let best = null;
+    let bestD2 = Infinity;
+    for (let i = 0; i < poly.length; i++) {
+      const a = poly[i];
+      const b = poly[(i + 1) % poly.length];
+      const abx = b[0] - a[0];
+      const aby = b[1] - a[1];
+      const len2 = abx * abx + aby * aby;
+      const t = len2 > 1e-9 ? clamp(((px - a[0]) * abx + (py - a[1]) * aby) / len2, 0, 1) : 0;
+      const qx = a[0] + t * abx;
+      const qy = a[1] + t * aby;
+      const d2 = (px - qx) ** 2 + (py - qy) ** 2;
+      if (d2 < bestD2) {
+        bestD2 = d2;
+        best = [qx, qy];
       }
     }
     return best;
   }
 
-  // --- Route B Smooth-C Triangulation & Topological Planner ---
+  function clampVertexMove(oldPts, idx, rawX, rawY) {
+    const ox = oldPts[idx][0];
+    const oy = oldPts[idx][1];
+    if (idx === 0 || idx === 1) {
+      const tx = idx === 0 ? clamp(rawX, 80, oldPts[1][0] - 320) : clamp(rawX, oldPts[0][0] + 320, 2720);
+      const testDirect = oldPts.map((p) => [...p]);
+      testDirect[idx] = [tx, 0];
+      if (isStrictlyConvexCCW(testDirect)) return [tx, 0];
+      let lo = 0, hi = 1, bestX = ox;
+      for (let it = 0; it < 16; it++) {
+        const mid = (lo + hi) * 0.5;
+        const cx = ox + (tx - ox) * mid;
+        const cand = oldPts.map((p) => [...p]);
+        cand[idx] = [cx, 0];
+        if (isStrictlyConvexCCW(cand)) { bestX = cx; lo = mid; }
+        else hi = mid;
+      }
+      return [bestX, 0];
+    }
+
+    const fPoly = computeVertexFeasiblePoly(oldPts, idx);
+    const proj = projectPointToConvexPoly(rawX, rawY, fPoly);
+    if (proj) {
+      const test = oldPts.map((p) => [...p]);
+      test[idx] = proj;
+      if (isStrictlyConvexCCW(test)) return proj;
+    }
+
+    const cand = oldPts.map((p) => [...p]);
+    let lo = 0, hi = 1, best = [ox, oy];
+    for (let it = 0; it < 16; it++) {
+      const mid = (lo + hi) * 0.5;
+      cand[idx] = [ox + (clamp(rawX, 120, 2680) - ox) * mid, oy + (clamp(rawY, 240, 2460) - oy) * mid];
+      if (isStrictlyConvexCCW(cand)) { best = [...cand[idx]]; lo = mid; }
+      else hi = mid;
+    }
+    return best;
+  }
+
+  function tryInsertPolygonVertex(edgeIdx) {
+    if (vertices.length >= 8 || edgeIdx < 1 || edgeIdx >= vertices.length) return -1;
+    const a = vertices[edgeIdx];
+    const b = vertices[(edgeIdx + 1) % vertices.length];
+    const len = dist(a[0], a[1], b[0], b[1]);
+    if (len < 220) return -1;
+    // Outward normal for CCW polygon edge a -> b is (b.y - a.y, -(b.x - a.x)) / len
+    const nx = (b[1] - a[1]) / len;
+    const ny = -(b[0] - a[0]) / len;
+    const mx = 0.5 * (a[0] + b[0]);
+    const my = 0.5 * (a[1] + b[1]);
+    const inserted = [clamp(mx + nx * 90, 140, 2660), clamp(my + ny * 90, 250, 2440)];
+    const nextPts = [...vertices.slice(0, edgeIdx + 1), inserted, ...vertices.slice(edgeIdx + 1)];
+    const newIdx = edgeIdx + 1;
+    const fPoly = computeVertexFeasiblePoly(nextPts, newIdx);
+    const proj = projectPointToConvexPoly(inserted[0], inserted[1], fPoly);
+    if (proj) nextPts[newIdx] = proj;
+    if (!isStrictlyConvexCCW(nextPts)) return -1;
+    vertices = nextPts;
+    return newIdx;
+  }
+
+  function tryDeletePolygonVertex(idx) {
+    if (vertices.length <= 3 || idx < 2) return false;
+    const nextPts = vertices.filter((_, i) => i !== idx);
+    if (!isStrictlyConvexCCW(nextPts)) return false;
+    vertices = nextPts;
+    return true;
+  }
+
+  // --- Route B Smooth-C Triangulation & Topological Helpers ---
   function getPartitionCounts(swarmSize, key) {
     if (key === 'deep') return [0, swarmSize, 0];
     if (key === 'balanced') {
@@ -179,7 +340,6 @@
   }
 
   function assignUnitsByCounts(counts, prevTri) {
-    // Maximize shared stationary prefix per interval relative to prevTri
     const units = [[], [], []];
     const used = new Set();
     if (prevTri && prevTri.units) {
@@ -198,9 +358,7 @@
     }
     let ptr = 0;
     for (let r = 0; r < 3; r++) {
-      while (units[r].length < counts[r]) {
-        units[r].push(free[ptr++]);
-      }
+      while (units[r].length < counts[r]) units[r].push(free[ptr++]);
     }
     return units;
   }
@@ -212,7 +370,7 @@
     return ab2 + bc2 > ca2 + 1e-4 && bc2 + ca2 > ab2 + 1e-4 && ca2 + ab2 > bc2 + 1e-4;
   }
 
-  function buildTriangulation(counts, unitsInput, lateralShift = 0) {
+  function buildTriangulation(counts, unitsInput) {
     const units = unitsInput || assignUnitsByCounts(counts, null);
     const positions = new Map();
     const parents = new Map();
@@ -228,7 +386,7 @@
       if (!list.length) continue;
       const x0 = BEACON_XS[r];
       const span = BEACON_XS[r + 1] - x0;
-      const scale = span / 400;
+      const scale = span / 400; // 1.625 at 650m span
       const bLeft = BEACONS[r].id;
       const bRight = BEACONS[r + 1].id;
       const chain = [bLeft, bRight, ...list];
@@ -240,9 +398,7 @@
         const alt = j % 2 === 0 ? 1 : -1;
         const dx400 = 200 + alt * 190 * (1 - rj);
         const y400 = 225 + 165 * ((j - 1) - 0.32 * (1 - rj) / (1 - rDecay));
-        const px = x0 + dx400 * scale + lateralShift * (0.28 + 0.14 * Math.min(j, 4));
-        const py = y400 * scale;
-        positions.set(nid, { x: clamp(px, 20, 1180), y: py });
+        positions.set(nid, { x: x0 + dx400 * scale, y: y400 * scale });
         parents.set(nid, [chain[j - 1], chain[j]]);
         unitOf.set(nid, r);
         hopOf.set(nid, j);
@@ -250,20 +406,61 @@
         topoOrder.push(nid);
 
         const fChain = [];
-        for (let k = j; k >= 1; k--) {
-          fChain.push([chain[k - 1], chain[k], chain[k + 1]]);
-        }
+        for (let k = j; k >= 1; k--) fChain.push([chain[k - 1], chain[k], chain[k + 1]]);
         faces.set(nid, fChain[0]);
         faceChains.set(nid, fChain);
       }
     }
     mobileIds.sort((a, b) => a - b);
-
-    function coord(id) {
-      return BEACON_MAP.get(id) || positions.get(id);
-    }
-
+    function coord(id) { return BEACON_MAP.get(id) || positions.get(id); }
     return { counts: [...counts], units, positions, parents, unitOf, hopOf, faces, faceChains, mobileIds, topoOrder, coord };
+  }
+
+  function computeTopoFromParents(mobileIds, parentMap) {
+    const indeg = new Map();
+    const children = new Map();
+    mobileIds.forEach((id) => { indeg.set(id, 0); children.set(id, []); });
+    for (const id of mobileIds) {
+      const ps = parentMap.get(id) || [];
+      let deg = 0;
+      for (const p of ps) {
+        if (!BEACON_MAP.has(p) && indeg.has(p)) {
+          deg += 1;
+          children.get(p).push(id);
+        }
+      }
+      indeg.set(id, deg);
+    }
+    const queue = [];
+    indeg.forEach((d, id) => { if (d === 0) queue.push(id); });
+    queue.sort((a, b) => a - b);
+    const order = [];
+    while (queue.length) {
+      const u = queue.shift();
+      order.push(u);
+      for (const ch of children.get(u)) {
+        indeg.set(ch, indeg.get(ch) - 1);
+        if (indeg.get(ch) === 0) queue.push(ch);
+      }
+    }
+    return { valid: order.length === mobileIds.length, order, children };
+  }
+
+  function descendantsOf(nid, mobileIds, parentMap) {
+    const desc = new Set();
+    const queue = [nid];
+    while (queue.length) {
+      const cur = queue.shift();
+      for (const cand of mobileIds) {
+        if (cand === cur || desc.has(cand)) continue;
+        const ps = parentMap.get(cand) || [];
+        if (ps.includes(cur)) {
+          desc.add(cand);
+          queue.push(cand);
+        }
+      }
+    }
+    return desc;
   }
 
   function circumcenter(a, b, c) {
@@ -281,8 +478,7 @@
   }
 
   function closestBeacons(pt) {
-    const arr = BEACONS.map((b) => ({ id: b.id, d: dist(pt.x, pt.y, b.x, b.y) }))
-      .sort((a, b) => a.d - b.d);
+    const arr = BEACONS.map((b) => ({ id: b.id, d: dist(pt.x, pt.y, b.x, b.y) })).sort((a, b) => a.d - b.d);
     return { parents: [arr[0].id, arr[1].id], aux: arr[2].id };
   }
 
@@ -291,7 +487,7 @@
     let here = { ...tri.positions.get(nid) };
     const legs = [];
     const pushLeg = (end, ps, aux, kind) => {
-      if (dist(here.x, here.y, end.x, end.y) > 1.5) {
+      if (dist(here.x, here.y, end.x, end.y) > 2) {
         legs.push({ start: { ...here }, end: { ...end }, parents: [...ps], aux, kind });
         here = { ...end };
       }
@@ -323,9 +519,8 @@
     const portX = 0.5 * (BEACON_MAP.get(rootBeacons[0]).x + BEACON_MAP.get(rootBeacons[1]).x);
     pushLeg({ x: portX, y: H_CORRIDOR }, rootBeacons.slice(0, 2), null, 'root');
 
-    // Coastal transit along y = H_CORRIDOR partitioned at beacon boundaries
     const dir = berthPos.x >= portX ? 1 : -1;
-    const cuts = BEACON_XS.filter((bx) => (dir > 0 ? bx > portX + 2 && bx < berthPos.x - 2 : bx < portX - 2 && bx > berthPos.x + 2));
+    const cuts = BEACON_XS.filter((bx) => (dir > 0 ? bx > portX + 3 && bx < berthPos.x - 3 : bx < portX - 3 && bx > berthPos.x + 3));
     if (dir < 0) cuts.reverse();
     cuts.push(berthPos.x);
     let curX = portX;
@@ -353,6 +548,7 @@
 
   function computeSharedPrefix(srcTri, dstTri) {
     const prefix = new Set();
+    if (!srcTri.canDirectTransfer) return prefix;
     for (const nid of srcTri.topoOrder) {
       if (!dstTri.positions.has(nid)) continue;
       if (srcTri.unitOf.get(nid) !== dstTri.unitOf.get(nid)) continue;
@@ -360,23 +556,22 @@
       const dp = dstTri.parents.get(nid);
       const sameParents = (sp[0] === dp[0] && sp[1] === dp[1]) || (sp[0] === dp[1] && sp[1] === dp[0]);
       if (!sameParents) continue;
-      const ok = sp.every((p) => BEACON_MAP.has(p) || prefix.has(p));
-      if (ok) prefix.add(nid);
+      if (sp.every((p) => BEACON_MAP.has(p) || prefix.has(p))) prefix.add(nid);
     }
     return prefix;
   }
 
   function buildTransferPlan(curPositions, srcTri, dstTri) {
-    // Plan withdrawals from curPositions (starting cleanly with local snap to srcTri tip/chain or direct spine)
     const prefix = computeSharedPrefix(srcTri, dstTri);
     const movingIds = srcTri.mobileIds.filter((id) => !prefix.has(id));
-    if (!movingIds.length) return { prefix, moves: [], dstTri };
+    if (!movingIds.length) return { prefix, moves: [], srcTri, dstTri };
 
-    const berthStart = 600 - 0.5 * (movingIds.length - 1) * BERTH_SPACING;
+    const berthCenter = 1400;
+    const berthStart = berthCenter - 0.5 * (movingIds.length - 1) * BERTH_SPACING;
     const berthPosMap = new Map();
     const berthParMap = new Map();
     movingIds.forEach((nid, i) => {
-      const bp = { x: berthStart + i * BERTH_SPACING, y: H_BERTH };
+      const bp = { x: clamp(berthStart + i * BERTH_SPACING, 480, 2320), y: H_BERTH };
       berthPosMap.set(nid, bp);
       berthParMap.set(nid, closestBeacons(bp));
     });
@@ -385,21 +580,33 @@
     for (let i = srcTri.topoOrder.length - 1; i >= 0; i--) {
       const nid = srcTri.topoOrder[i];
       if (prefix.has(nid)) continue;
-      const legs = dualWithdrawalLegs(srcTri, nid, berthPosMap.get(nid));
       const cur = curPositions.get(nid);
-      if (legs.length && dist(cur.x, cur.y, legs[0].start.x, legs[0].start.y) > 2) {
-        legs.unshift({
-          start: { ...cur },
-          end: { ...legs[0].start },
-          parents: [...srcTri.parents.get(nid)],
-          aux: null,
-          kind: 'align'
-        });
+      let legs;
+      if (srcTri.faceChains && srcTri.faceChains.has(nid)) {
+        legs = dualWithdrawalLegs(srcTri, nid, berthPosMap.get(nid));
+        if (legs.length && dist(cur.x, cur.y, legs[0].start.x, legs[0].start.y) > 4) {
+          legs.unshift({
+            start: { ...cur },
+            end: { ...legs[0].start },
+            parents: [...srcTri.parents.get(nid)],
+            aux: null,
+            kind: 'align'
+          });
+        }
+      } else {
+        // Direct user-custom DAG withdrawal along coastal corridor to berth
+        const c1 = closestBeacons({ x: cur.x, y: H_CORRIDOR });
+        const midPt = { x: cur.x, y: H_CORRIDOR };
+        const bp = berthPosMap.get(nid);
+        legs = [
+          { start: { ...cur }, end: midPt, parents: [...srcTri.parents.get(nid)], aux: c1.aux, kind: 'custom_w' },
+          { start: midPt, end: { ...bp }, parents: [...berthParMap.get(nid).parents], aux: berthParMap.get(nid).aux, kind: 'dock' }
+        ];
       }
       withdrawMoves.push({
         id: nid,
         phase: 'W',
-        unit: srcTri.unitOf.get(nid),
+        unit: srcTri.unitOf ? srcTri.unitOf.get(nid) : 1,
         legs,
         legIdx: 0,
         legDist: 0,
@@ -429,68 +636,303 @@
     return { prefix, moves: [...withdrawMoves, ...installMoves], srcTri, dstTri };
   }
 
-  // --- Lattice & Simulation State ---
-  function rebuildCells(preserveExisting = false) {
-    const next = [];
-    let xs = vertices.map((v) => v[0]);
-    let ys = vertices.map((v) => v[1]);
-    const minX = Math.floor(Math.min(...xs) / CELL_SIZE) * CELL_SIZE;
-    const maxX = Math.ceil(Math.max(...xs) / CELL_SIZE) * CELL_SIZE;
-    const minY = 20;
-    const maxY = Math.ceil(Math.max(...ys) / CELL_SIZE) * CELL_SIZE;
+  // --- Feasibility Check & Auto-Fix / Auto-DAG ---
+  function validateFeasibility() {
+    if (!state) return { ok: true, issues: [], badNodes: new Set(), badEdges: [], badPairs: [] };
+    const { tri, pos, activeParents } = state;
+    const issues = [];
+    const badNodes = new Set();
+    const badEdges = []; // { u, p, distM }
+    const badPairs = []; // { u, v, distM }
+    const types = new Set();
 
-    const oldMap = preserveExisting ? new Map(cells.map((c) => [`${c.ix}_${c.iy}`, c])) : null;
-    for (let y = minY; y <= maxY; y += CELL_SIZE) {
-      for (let x = minX; x <= maxX; x += CELL_SIZE) {
-        const cx = x + CELL_SIZE * 0.5;
-        const cy = y + CELL_SIZE * 0.5;
-        if (pointInConvexPolygon(cx, cy, vertices)) {
-          const ix = Math.round(x / CELL_SIZE);
-          const iy = Math.round(y / CELL_SIZE);
-          const prev = oldMap?.get(`${ix}_${iy}`);
-          next.push({
-            ix, iy, cx, cy,
-            lit: prev ? prev.lit : false,
-            flash: prev ? prev.flash : 0
-          });
+    // 1. Topology acyclicity check
+    const topoCheck = computeTopoFromParents(tri.mobileIds, activeParents);
+    if (!topoCheck.valid) {
+      types.add('dag');
+      const inTopo = new Set(topoCheck.order);
+      tri.mobileIds.forEach((id) => { if (!inTopo.has(id)) badNodes.add(id); });
+    }
+
+    // 2. Per-node shoreline, 2-parent count, range <= 850 m, collinearity
+    for (const nid of tri.mobileIds) {
+      const u = pos.get(nid);
+      if (!u || u.y < Y_MIN_SEA) {
+        types.add('shore');
+        badNodes.add(nid);
+      }
+      const ps = activeParents.get(nid) || [];
+      if (ps.length !== 2 || ps[0] === ps[1]) {
+        types.add('dag');
+        badNodes.add(nid);
+        continue;
+      }
+      const p1 = pos.get(ps[0]) || BEACON_MAP.get(ps[0]);
+      const p2 = pos.get(ps[1]) || BEACON_MAP.get(ps[1]);
+      if (!p1 || !p2) {
+        types.add('dag');
+        badNodes.add(nid);
+        continue;
+      }
+      const d1 = dist(u.x, u.y, p1.x, p1.y);
+      const d2 = dist(u.x, u.y, p2.x, p2.y);
+      if (d1 > MAX_LINK_M) {
+        types.add('range');
+        badNodes.add(nid);
+        badEdges.push({ u: nid, p: ps[0], distM: d1 });
+      }
+      if (d2 > MAX_LINK_M) {
+        types.add('range');
+        badNodes.add(nid);
+        badEdges.push({ u: nid, p: ps[1], distM: d2 });
+      }
+      const sinT = Math.abs(cross(u.x, u.y, p1.x, p1.y, p2.x, p2.y)) / Math.max(1, d1 * d2);
+      if (sinT < 0.14) {
+        types.add('collinear');
+        badNodes.add(nid);
+      }
+    }
+
+    // 3. Pairwise UAV collision spacing >= D_SAFE_M
+    for (let i = 0; i < tri.mobileIds.length; i++) {
+      for (let j = i + 1; j < tri.mobileIds.length; j++) {
+        const aId = tri.mobileIds[i];
+        const bId = tri.mobileIds[j];
+        const a = pos.get(aId);
+        const b = pos.get(bId);
+        const d = dist(a.x, a.y, b.x, b.y);
+        if (d < D_SAFE_M) {
+          types.add('collision');
+          badNodes.add(aId);
+          badNodes.add(bId);
+          badPairs.push({ u: aId, v: bId, distM: d });
         }
       }
     }
-    cells = next;
+
+    const ok = types.size === 0;
+    return { ok, types: [...types], badNodes, badEdges, badPairs };
   }
 
+  function autoWireDagFromPositions(keepCurrentOrder = false) {
+    if (!state) return;
+    const ids = [...state.tri.mobileIds];
+    // Sort by altitude y ascending so nodes closer to shoreline anchor higher nodes
+    ids.sort((a, b) => state.pos.get(a).y - state.pos.get(b).y || a - b);
+    const anchored = [...BEACONS.map((b) => ({ id: b.id, x: b.x, y: b.y }))];
+    const newParents = new Map();
+
+    for (const nid of ids) {
+      const u = state.pos.get(nid);
+      let bestPair = [anchored[0].id, anchored[1].id];
+      let bestCost = Infinity;
+      for (let i = 0; i < anchored.length; i++) {
+        for (let j = i + 1; j < anchored.length; j++) {
+          const p1 = anchored[i];
+          const p2 = anchored[j];
+          const d1 = dist(u.x, u.y, p1.x, p1.y);
+          const d2 = dist(u.x, u.y, p2.x, p2.y);
+          const maxD = Math.max(d1, d2);
+          const sinT = Math.abs(cross(u.x, u.y, p1.x, p1.y, p2.x, p2.y)) / Math.max(1, d1 * d2);
+          const rangePen = maxD > MAX_LINK_M ? (maxD - MAX_LINK_M) * 14 + 2500 : 0;
+          const colPen = sinT < 0.2 ? (0.25 - sinT) * 1800 : 0;
+          const cost = d1 + d2 + rangePen + colPen + Math.max(p1.y, p2.y) * 0.12;
+          if (cost < bestCost) {
+            bestCost = cost;
+            bestPair = [p1.id, p2.id];
+          }
+        }
+      }
+      newParents.set(nid, bestPair);
+      anchored.push({ id: nid, x: u.x, y: Math.max(Y_MIN_SEA, u.y) });
+    }
+
+    state.activeParents = newParents;
+    state.tri.parents = new Map([...newParents.entries()].map(([k, v]) => [k, [...v]]));
+    state.tri.topoOrder = computeTopoFromParents(state.tri.mobileIds, state.activeParents).order;
+    state.tri.canDirectTransfer = false;
+    state.customDag = true;
+    recomputeUncertainties();
+    const diag = validateFeasibility();
+    state.violations = diag.ok ? null : diag;
+    if (state.phase === 'INVALID' && diag.ok) state.phase = 'READY';
+    else if (!diag.ok && !keepCurrentOrder) state.phase = 'INVALID';
+    updateHudDom(true);
+    draw();
+  }
+
+  function autoFixPositionsAndDag() {
+    if (!state) return;
+    // Step 1: ensure acyclic 2-parent DAG anchored from coast outward
+    autoWireDagFromPositions(true);
+    const topo = computeTopoFromParents(state.tri.mobileIds, state.activeParents).order;
+
+    // Step 2: pull any UAV onto feasible sea half-plane, <= 780m parent disks, non-collinear, separated
+    for (const nid of topo) {
+      const cur = state.pos.get(nid);
+      let x = clamp(cur.x, 120, 2680);
+      let y = clamp(cur.y, 130, 2400);
+      const ps = state.activeParents.get(nid);
+      const p1 = state.pos.get(ps[0]) || BEACON_MAP.get(ps[0]);
+      const p2 = state.pos.get(ps[1]) || BEACON_MAP.get(ps[1]);
+
+      for (let iter = 0; iter < 8; iter++) {
+        for (const p of [p1, p2]) {
+          const d = dist(x, y, p.x, p.y);
+          if (d > 780) {
+            x = p.x + ((x - p.x) / d) * 760;
+            y = p.y + ((y - p.y) / d) * 760;
+          }
+        }
+        // Nudge off collinear line p1 -> p2 while keeping above coastline
+        const baseLen = Math.max(1, dist(p1.x, p1.y, p2.x, p2.y));
+        const sinT = Math.abs(cross(x, y, p1.x, p1.y, p2.x, p2.y)) / Math.max(1, dist(x, y, p1.x, p1.y) * dist(x, y, p2.x, p2.y));
+        if (sinT < 0.25) {
+          const nx = -(p2.y - p1.y) / baseLen;
+          const ny = (p2.x - p1.x) / baseLen;
+          const sign = ny >= 0 ? 1 : -1;
+          x += nx * sign * 110;
+          y += ny * sign * 110;
+        }
+        y = Math.max(120, y);
+      }
+      state.pos.set(nid, { x, y });
+    }
+
+    // Step 3: resolve close collisions gently inside parent disks
+    for (let pass = 0; pass < 4; pass++) {
+      for (let i = 0; i < topo.length; i++) {
+        for (let j = i + 1; j < topo.length; j++) {
+          const a = state.pos.get(topo[i]);
+          const b = state.pos.get(topo[j]);
+          const d = dist(a.x, a.y, b.x, b.y);
+          if (d < D_SAFE_M + 12) {
+            const ang = d > 1e-3 ? Math.atan2(b.y - a.y, b.x - a.x) : 0;
+            const push = (D_SAFE_M + 14 - d) * 0.55;
+            b.x += Math.cos(ang) * push;
+            b.y = Math.max(120, b.y + Math.sin(ang) * push);
+            const proj = projectToParentConstraints(b.x, b.y, state.activeParents.get(topo[j]));
+            state.pos.set(topo[j], proj);
+          }
+        }
+      }
+    }
+
+    // Step 4: re-wire optimal DAG after clamping & verify
+    autoWireDagFromPositions(true);
+    state.violations = null;
+    state.phase = 'READY';
+    addSpark(1400, 320, '#169CF0', 10);
+    updateHudDom(true);
+    draw();
+  }
+
+  // --- Micro-Grid Management (15 m World Lattice) ---
+  function rebuildCells(preserveLit = false) {
+    validCount = 0;
+    if (!preserveLit) litCount = 0;
+    else litCount = 0;
+
+    let idx = 0;
+    for (let iy = 0; iy < NY; iy++) {
+      const cy = GRID_Y0 + (iy + 0.5) * CELL_SIZE;
+      for (let ix = 0; ix < NX; ix++) {
+        const cx = GRID_X0 + (ix + 0.5) * CELL_SIZE;
+        const inside = pointInConvexPolygon(cx, cy, vertices) ? 1 : 0;
+        cellValid[idx] = inside;
+        if (inside) {
+          validCount += 1;
+          if (preserveLit && cellLit[idx]) litCount += 1;
+          else cellLit[idx] = 0;
+        } else {
+          cellLit[idx] = 0;
+        }
+        idx += 1;
+      }
+    }
+    gridDirty = true;
+  }
+
+  function refreshOffscreenGrid() {
+    if (!gridDirty || !gridCtx || !gridImgData) return;
+    gridDirty = false;
+    const data = gridImgData.data;
+    data.fill(0);
+    const W = gridCanvas.width;
+
+    for (let iy = 0; iy < NY; iy++) {
+      const rowBase = (NY - 1 - iy) * PX_PER_CELL;
+      for (let ix = 0; ix < NX; ix++) {
+        const ci = iy * NX + ix;
+        if (!cellValid[ci]) continue;
+        const lit = cellLit[ci];
+        const colBase = ix * PX_PER_CELL;
+        // Fill crisp 2x2 interior pixel + subtle 1px hairline seam
+        for (let py = 0; py < PX_PER_CELL; py++) {
+          const isSeamY = py === PX_PER_CELL - 1;
+          for (let px = 0; px < PX_PER_CELL; px++) {
+            const isSeam = isSeamY || px === PX_PER_CELL - 1;
+            const pIdx = ((rowBase + py) * W + (colBase + px)) * 4;
+            if (lit) {
+              data[pIdx] = isSeam ? 110 : 22;
+              data[pIdx + 1] = isSeam ? 198 : 156;
+              data[pIdx + 2] = isSeam ? 255 : 240;
+              data[pIdx + 3] = isSeam ? 95 : 108;
+            } else {
+              data[pIdx] = 148;
+              data[pIdx + 1] = 166;
+              data[pIdx + 2] = 184;
+              data[pIdx + 3] = isSeam ? 42 : 20;
+            }
+          }
+        }
+      }
+    }
+    gridCtx.putImageData(gridImgData, 0, 0);
+  }
+
+  // --- Reachability & Adaptive Target Selection ---
   function unitMaxReachY(k) {
     if (k <= 0) return 0;
     const rj = Math.pow(0.25, k - 1);
-    const nomY = 225 + 165 * ((k - 1) - 0.32 * (1 - rj) / 0.75);
-    return Math.min(1680, nomY * 1.12 + 195);
+    const nomY = (225 + 165 * ((k - 1) - 0.32 * (1 - rj) / 0.75)) * 1.625;
+    // Physically bounded by 835m link disks across hops + active sensor range
+    const hardMax = k === 1 ? 765 : Math.min(nomY * 1.15 + 180, 825 + Math.max(0, k - 2) * 320);
+    return hardMax + config.rangeM;
   }
 
   function unitXBand(r, k) {
-    if (k <= 0) return [9999, -9999];
-    const xL = BEACON_XS[r];
-    const xR = BEACON_XS[r + 1];
-    return [xL - 180, xR + 180];
+    if (k <= 0) return [99999, -99999];
+    const pad = 260 + Math.min(260, k * 35);
+    return [BEACON_XS[r] - pad, BEACON_XS[r + 1] + pad];
   }
 
-  function evaluatePartitionReach(counts, unsearched) {
+  function countReachableUnsearched(counts) {
     let reachable = 0;
+    let totalUns = 0;
     let activeCols = 0;
     for (let r = 0; r < 3; r++) if (counts[r] > 0) activeCols++;
-    for (const c of unsearched) {
-      let ok = false;
-      for (let r = 0; r < 3; r++) {
-        const k = counts[r];
-        if (!k) continue;
-        const [xmin, xmax] = unitXBand(r, k);
-        if (c.cx >= xmin && c.cx <= xmax && c.cy <= unitMaxReachY(k)) {
-          ok = true;
-          break;
+    const bands = [0, 1, 2].map((r) => ({
+      k: counts[r],
+      band: unitXBand(r, counts[r]),
+      maxY: unitMaxReachY(counts[r])
+    }));
+    // Step by 2 cells for super fast decision estimation
+    for (let iy = 0; iy < NY; iy += 2) {
+      const cy = GRID_Y0 + (iy + 0.5) * CELL_SIZE;
+      for (let ix = 0; ix < NX; ix += 2) {
+        const idx = iy * NX + ix;
+        if (!cellValid[idx] || cellLit[idx]) continue;
+        totalUns += 1;
+        for (const b of bands) {
+          if (b.k > 0 && cy <= b.maxY && (GRID_X0 + (ix + 0.5) * CELL_SIZE) >= b.band[0] && (GRID_X0 + (ix + 0.5) * CELL_SIZE) <= b.band[1]) {
+            reachable += 1;
+            break;
+          }
         }
       }
-      if (ok) reachable++;
     }
-    return { reachable, activeCols };
+    return { reachable, totalUns, activeCols };
   }
 
   function candidatePartitions(N) {
@@ -517,29 +959,29 @@
     return unique;
   }
 
-  function chooseAdaptiveTarget(curTri, unsearched) {
-    if (unsearched.length < 4) return null;
+  function chooseAdaptiveTarget(curTri) {
     const N = curTri.mobileIds.length;
-    const curEval = evaluatePartitionReach(curTri.counts, unsearched);
-    const curRatio = curEval.reachable / unsearched.length;
+    const curCounts = curTri.counts || [0, N, 0];
+    const curEval = countReachableUnsearched(curCounts);
+    if (curEval.totalUns < 12) return null;
+    const curRatio = curEval.reachable / curEval.totalUns;
 
     let best = null;
     let bestScore = -1e9;
     for (const cand of candidatePartitions(N)) {
-      if (cand.join('-') === curTri.counts.join('-')) continue;
-      const ev = evaluatePartitionReach(cand, unsearched);
-      const ratio = ev.reachable / unsearched.length;
+      if (curTri.counts && cand.join('-') === curCounts.join('-')) continue;
+      const ev = countReachableUnsearched(cand);
+      const ratio = ev.reachable / curEval.totalUns;
       if (ev.reachable < curEval.reachable && ratio < 0.94) continue;
 
-      // Transit cost based on moving UAVs
-      const fakeDst = buildTriangulation(cand, assignUnitsByCounts(cand, curTri), 0);
+      const fakeDst = buildTriangulation(cand, assignUnitsByCounts(cand, curTri.counts ? curTri : null));
       const prefix = computeSharedPrefix(curTri, fakeDst);
       const movers = N - prefix.size;
-      const curTimeEst = unsearched.length / Math.max(0.7, curEval.activeCols * 1.1) + (1 - curRatio) * 180;
-      const candTimeEst = unsearched.length / Math.max(0.7, ev.activeCols * 1.1) + (1 - ratio) * 180 + movers * 4.2;
+      const curTimeEst = curEval.totalUns / Math.max(0.7, curEval.activeCols * 1.15) + (1 - curRatio) * 180;
+      const candTimeEst = curEval.totalUns / Math.max(0.7, ev.activeCols * 1.15) + (1 - ratio) * 180 + movers * 3.8;
 
-      const unlocksArea = ratio - curRatio >= 0.08 && ev.reachable - curEval.reachable >= 5;
-      const bigSpeedup = curRatio >= 0.9 && ratio >= 0.93 && (curTimeEst - candTimeEst) / curTimeEst >= 0.24;
+      const unlocksArea = (ratio - curRatio >= 0.06 && ev.reachable - curEval.reachable >= 8) || (curTri.canDirectTransfer === false && ev.reachable >= curEval.reachable);
+      const bigSpeedup = curRatio >= 0.9 && ratio >= 0.93 && (curTimeEst - candTimeEst) / curTimeEst >= 0.22;
       if (!unlocksArea && !bigSpeedup) continue;
 
       const score = (ratio - curRatio) * 1000 + (curTimeEst - candTimeEst);
@@ -551,17 +993,20 @@
     return best;
   }
 
+  // --- Simulation Lifecycle ---
   function resetSimulation(triggerWave = false) {
     running = false;
-    simClockOffset = 0;
+    recentFlashes = [];
     rebuildCells(false);
+
     const counts = getPartitionCounts(config.swarmSize, config.formationKey);
-    const tri = buildTriangulation(counts, null, config.startOffset);
+    const tri = buildTriangulation(counts, null);
+    tri.canDirectTransfer = true;
     const pos = new Map();
-    const vel = new Map();
+    const yaw = new Map();
     tri.positions.forEach((p, id) => {
       pos.set(id, { ...p });
-      vel.set(id, { x: 0, y: 0 });
+      yaw.set(id, Math.PI * 0.5);
     });
 
     state = {
@@ -569,7 +1014,7 @@
       phase: 'READY',
       tri,
       pos,
-      vel,
+      yaw,
       activeParents: new Map([...tri.parents.entries()].map(([id, ps]) => [id, [...ps]])),
       activeAux: new Map(),
       sigma: new Map(),
@@ -577,15 +1022,18 @@
       handovers: 0,
       lastCheckTime: 0,
       cooldownUntil: 6.5,
+      lastProgressTime: 0,
+      lastProgressCov: 0,
       unitTargets: [null, null, null],
       transfer: null,
+      customDag: false,
+      customPositions: false,
+      violations: null,
       history: [{ t: 0, cov: 0, reconfig: false }]
     };
+    pointer.selectedUav = -1;
     recomputeUncertainties();
-    updateCoverageStat();
-    if (triggerWave && !motionPaused) {
-      scanWave = { active: true, start: performance.now(), duration: 880 };
-    }
+    if (triggerWave && !motionPaused) scanWave = { active: true, start: performance.now(), duration: 920 };
     updateHudDom(true);
     draw();
   }
@@ -593,41 +1041,40 @@
   function recomputeUncertainties() {
     if (!state) return;
     const { tri, pos, activeParents, activeAux, sigma, rEff } = state;
-    const inTransfer = new Set();
-    if (state.transfer) {
-      state.transfer.moves.forEach((m) => { if (m.status === 'active' || m.status === 'berthed') inTransfer.add(m.id); });
-    }
-    const order = inTransfer.size ? tri.mobileIds : tri.topoOrder;
-    const loops = inTransfer.size ? 8 : 1;
+    const loops = state.transfer || state.customDag ? 8 : 1;
+    const order = loops > 1 ? tri.mobileIds : tri.topoOrder;
     for (let pass = 0; pass < loops; pass++) {
       for (const nid of order) {
-        const ps = activeParents.get(nid) || tri.parents.get(nid) || [100, 101];
+        const ps = activeParents.get(nid) || [];
         const aux = activeAux.get(nid);
         const u = pos.get(nid);
+        if (!u || ps.length < 2) {
+          sigma.set(nid, 28);
+          rEff.set(nid, Math.max(140, config.rangeM - 80));
+          continue;
+        }
         const p1 = pos.get(ps[0]) || BEACON_MAP.get(ps[0]);
         const p2 = pos.get(ps[1]) || BEACON_MAP.get(ps[1]);
-        if (!u || !p1 || !p2) continue;
+        if (!p1 || !p2) continue;
 
         const d1 = Math.max(10, dist(u.x, u.y, p1.x, p1.y));
         const d2 = Math.max(10, dist(u.x, u.y, p2.x, p2.y));
-        const crossMag = Math.abs((p1.x - u.x) * (p2.y - u.y) - (p1.y - u.y) * (p2.x - u.x));
+        const crossMag = Math.abs(cross(u.x, u.y, p1.x, p1.y, p2.x, p2.y));
         let sinT = crossMag / (d1 * d2);
-        if (aux && (pos.get(aux) || BEACON_MAP.get(aux))) {
-          sinT = Math.max(sinT, 0.72);
-        }
+        if (aux && (pos.get(aux) || BEACON_MAP.get(aux))) sinT = Math.max(sinT, 0.72);
         const s1 = BEACON_MAP.has(ps[0]) ? 0 : (sigma.get(ps[0]) || 0);
         const s2 = BEACON_MAP.has(ps[1]) ? 0 : (sigma.get(ps[1]) || 0);
-        const noise = 0.45 + 0.0028 * Math.max(d1, d2);
-        const val = Math.min(36, Math.hypot(s1, s2) * 0.72 + noise / Math.max(0.28, sinT));
+        const noise = 0.45 + 0.0024 * Math.max(d1, d2);
+        const val = Math.min(42, Math.hypot(s1, s2) * 0.72 + noise / Math.max(0.24, sinT));
         sigma.set(nid, val);
-        rEff.set(nid, Math.max(125, NOMINAL_SENSOR_M - 3.4 * val));
+        rEff.set(nid, Math.max(120, config.rangeM - 2.6 * val));
       }
     }
   }
 
   function projectToParentConstraints(x, y, ps) {
-    let px = clamp(x, -40, 1240);
-    let py = clamp(y, 75, 1600);
+    let px = clamp(x, 60, 2740);
+    let py = clamp(y, Y_MIN_SEA, 2500);
     for (let iter = 0; iter < 3; iter++) {
       for (const pid of ps) {
         const anchor = state.pos.get(pid) || BEACON_MAP.get(pid);
@@ -635,50 +1082,77 @@
         const dx = px - anchor.x;
         const dy = py - anchor.y;
         const d = Math.hypot(dx, dy);
-        if (d > MAX_LINK_M) {
-          px = anchor.x + (dx / d) * MAX_LINK_M;
-          py = anchor.y + (dy / d) * MAX_LINK_M;
+        if (d > SAFE_LINK_M) {
+          px = anchor.x + (dx / d) * SAFE_LINK_M;
+          py = anchor.y + (dy / d) * SAFE_LINK_M;
         }
       }
-      py = Math.max(75, py);
+      py = Math.max(Y_MIN_SEA, py);
     }
     return { x: px, y: py };
   }
 
-  function pickTargetCellForUnit(r, k, anchorX, anchorY) {
-    const [xmin, xmax] = unitXBand(r, k);
-    const maxY = unitMaxReachY(k);
-    let bestCell = null;
+  // Centralized implicit frontier target selector across 15m grid
+  function pickFrontierTarget(filterFn, anchorX, anchorY) {
+    let best = null;
     let bestScore = Infinity;
-    for (const c of cells) {
-      if (c.lit) continue;
-      if (c.cx < xmin - 120 || c.cx > xmax + 120 || c.cy > maxY + 120) continue;
-      const d = dist(anchorX, anchorY, c.cx, c.cy);
-      // Slight preference for clearing near-coast before pushing deep
-      const score = d + c.cy * 0.12;
-      if (score < bestScore) {
-        bestScore = score;
-        bestCell = c;
+    for (let iy = 0; iy < NY; iy += 3) {
+      const cy = GRID_Y0 + (iy + 0.5) * CELL_SIZE;
+      for (let ix = 0; ix < NX; ix += 3) {
+        const idx = iy * NX + ix;
+        if (!cellValid[idx] || cellLit[idx]) continue;
+        const cx = GRID_X0 + (ix + 0.5) * CELL_SIZE;
+        if (filterFn && !filterFn(cx, cy)) continue;
+        const d = dist(anchorX, anchorY, cx, cy);
+        const score = d + cy * 0.08;
+        if (score < bestScore) {
+          bestScore = score;
+          best = { cx, cy };
+        }
       }
     }
-    return bestCell;
+    return best;
+  }
+
+  function pickClosestUnsearchedNear(ux, uy, maxRad) {
+    const ixMin = clamp(Math.floor((ux - maxRad - GRID_X0) / CELL_SIZE), 0, NX - 1);
+    const ixMax = clamp(Math.floor((ux + maxRad - GRID_X0) / CELL_SIZE), 0, NX - 1);
+    const iyMin = clamp(Math.floor((uy - maxRad - GRID_Y0) / CELL_SIZE), 0, NY - 1);
+    const iyMax = clamp(Math.floor((uy + maxRad - GRID_Y0) / CELL_SIZE), 0, NY - 1);
+    let best = null;
+    let bestD = Infinity;
+    for (let iy = iyMin; iy <= iyMax; iy += 2) {
+      const cy = GRID_Y0 + (iy + 0.5) * CELL_SIZE;
+      for (let ix = ixMin; ix <= ixMax; ix += 2) {
+        const idx = iy * NX + ix;
+        if (!cellValid[idx] || cellLit[idx]) continue;
+        const cx = GRID_X0 + (ix + 0.5) * CELL_SIZE;
+        const d = dist(ux, uy, cx, cy);
+        if (d <= maxRad && d < bestD) {
+          bestD = d;
+          best = { cx, cy };
+        }
+      }
+    }
+    return best;
+  }
+
+  function steerYaw(curYaw, targetYaw, dt, rate = 2.0) {
+    const diff = wrapAngle(targetYaw - curYaw);
+    const maxStep = rate * dt;
+    return wrapAngle(curYaw + clamp(diff, -maxStep, maxStep));
   }
 
   function stepSimulation(dt) {
-    if (!state || state.phase === 'COMPLETE') return;
+    if (!state || state.phase === 'COMPLETE' || state.phase === 'REACH_LIMIT' || state.phase === 'INVALID') return;
     state.time += dt;
 
-    // 1. Transfer / Pipelined Reconfiguration step
+    // 1. Pipelined 3-Ref Reconfiguration Transfer
     if (state.phase === 'RECONFIGURING' && state.transfer) {
       const tr = state.transfer;
       const doneSet = new Set();
-      const activeSet = new Set();
-      tr.moves.forEach((m) => {
-        if (m.status === 'done') doneSet.add(`${m.phase}:${m.id}`);
-        else if (m.status === 'active') activeSet.add(`${m.phase}:${m.id}`);
-      });
+      tr.moves.forEach((m) => { if (m.status === 'done') doneSet.add(`${m.phase}:${m.id}`); });
 
-      // Launch eligible withdrawing moves (reverse topo order)
       for (let i = 0; i < tr.moves.length; i++) {
         const m = tr.moves[i];
         if (m.status !== 'pending') continue;
@@ -687,13 +1161,13 @@
             .filter((o) => o.phase === 'W' && tr.srcTri.parents.get(o.id)?.includes(m.id))
             .every((o) => {
               if (o.status === 'done') return true;
-              if (o.status !== 'active' || o.totalMoved < 70) return false;
-              const activePs = state.activeParents.get(o.id) || [];
-              return !activePs.includes(m.id);
+              if (o.status !== 'active' || o.totalMoved < 95) return false;
+              const aps = state.activeParents.get(o.id) || [];
+              return !aps.includes(m.id);
             });
           if (!childrenCleared) continue;
-          const prevSameUnit = tr.moves.slice(0, i).reverse().find((o) => o.phase === 'W' && o.unit === m.unit);
-          if (prevSameUnit && prevSameUnit.status === 'active' && prevSameUnit.totalMoved < 75) continue;
+          const prevSame = tr.moves.slice(0, i).reverse().find((o) => o.phase === 'W' && o.unit === m.unit);
+          if (prevSame && prevSame.status === 'active' && prevSame.totalMoved < 110) continue;
           m.status = 'active';
           m.legIdx = 0;
           m.legDist = 0;
@@ -706,28 +1180,26 @@
           const wMove = tr.moves.find((o) => o.phase === 'W' && o.id === m.id);
           if (wMove && wMove.status !== 'done') continue;
           const tgtPs = tr.dstTri.parents.get(m.id);
-          const parentsReady = tgtPs.every((pid) => {
-            if (BEACON_MAP.has(pid) || tr.prefix.has(pid)) return true;
-            return doneSet.has(`I:${pid}`);
-          });
+          const parentsReady = tgtPs.every((pid) => BEACON_MAP.has(pid) || tr.prefix.has(pid) || doneSet.has(`I:${pid}`));
           if (!parentsReady) continue;
-          const prevSameUnit = tr.moves.slice(0, i).reverse().find((o) => o.phase === 'I' && o.unit === m.unit);
-          if (prevSameUnit && prevSameUnit.status === 'active' && prevSameUnit.totalMoved < 75) continue;
+          const prevSame = tr.moves.slice(0, i).reverse().find((o) => o.phase === 'I' && o.unit === m.unit);
+          if (prevSame && prevSame.status === 'active' && prevSame.totalMoved < 110) continue;
           m.status = 'active';
           m.legIdx = 0;
           m.legDist = 0;
         }
       }
 
-      // Advance active moves
-      const speed = 115;
+      const xferSpeed = 165;
       for (const m of tr.moves) {
         if (m.status !== 'active') continue;
-        let rem = speed * dt;
+        let rem = xferSpeed * dt;
         while (rem > 0 && m.legIdx < m.legs.length) {
           const leg = m.legs[m.legIdx];
           const len = Math.max(1e-3, dist(leg.start.x, leg.start.y, leg.end.x, leg.end.y));
           const left = len - m.legDist;
+          const heading = Math.atan2(leg.end.y - leg.start.y, leg.end.x - leg.start.x);
+          state.yaw.set(m.id, steerYaw(state.yaw.get(m.id) || heading, heading, dt, 3.2));
           if (rem >= left) {
             rem -= left;
             m.legDist = len;
@@ -756,9 +1228,8 @@
         if (m.legIdx >= m.legs.length) {
           m.status = 'done';
           state.activeAux.delete(m.id);
-          if (m.phase === 'W') {
-            state.activeParents.set(m.id, [...m.berthParents.parents]);
-          } else {
+          if (m.phase === 'W') state.activeParents.set(m.id, [...m.berthParents.parents]);
+          else {
             state.activeParents.set(m.id, [...tr.dstTri.parents.get(m.id)]);
             const p = state.pos.get(m.id);
             if (p) addSpark(p.x, p.y, '#169CF0', 8);
@@ -773,100 +1244,144 @@
 
       if (tr.moves.every((m) => m.status === 'done')) {
         state.tri = tr.dstTri;
+        state.tri.canDirectTransfer = true;
         state.transfer = null;
+        state.customDag = false;
         state.activeAux.clear();
         state.activeParents = new Map([...state.tri.parents.entries()].map(([id, ps]) => [id, [...ps]]));
         state.unitTargets = [null, null, null];
         state.phase = 'SEARCHING';
-        state.cooldownUntil = state.time + 12;
+        state.cooldownUntil = state.time + 10;
+        state.lastProgressTime = state.time;
+        state.lastProgressCov = updateCoverageStat();
         triggerTopoDecrypt();
       }
     }
 
-    // 2. Active Formation Sweep (always runs for stationary prefix / active units)
+    // 2. Implicit Centralized Frontier Sweep & Heading Yaw Control
     const movingNow = new Set();
     if (state.transfer) {
-      state.transfer.moves.forEach((m) => { if (m.phase === 'W' ? m.status !== 'done' : m.status !== 'done') movingNow.add(m.id); });
-      // Prefix nodes are not in moves, and nodes whose I-move completed can also hold/scan
+      state.transfer.moves.forEach((m) => { if (m.status !== 'done') movingNow.add(m.id); });
     }
 
     const tri = state.tri;
-    for (let r = 0; r < 3; r++) {
-      const list = tri.units[r];
-      if (!list.length) continue;
-      const tipId = list[list.length - 1];
-      if (movingNow.has(tipId)) continue;
-      const tipPos = state.pos.get(tipId);
-      const tgt = pickTargetCellForUnit(r, list.length, tipPos.x, tipPos.y);
-      state.unitTargets[r] = tgt;
-      if (!tgt) continue;
+    if (!state.customDag && tri.units) {
+      for (let r = 0; r < 3; r++) {
+        const list = tri.units[r];
+        if (!list.length) continue;
+        const tipId = list[list.length - 1];
+        if (movingNow.has(tipId)) continue;
+        const tipPos = state.pos.get(tipId);
+        const [xmin, xmax] = unitXBand(r, list.length);
+        const maxY = unitMaxReachY(list.length);
+        const tgt = pickFrontierTarget(
+          (cx, cy) => cx >= xmin - 120 && cx <= xmax + 120 && cy <= maxY + 120,
+          tipPos.x, tipPos.y
+        );
+        state.unitTargets[r] = tgt;
+        if (!tgt) continue;
 
-      const desiredDeltaX = tgt.cx - tipPos.x;
-      const desiredDeltaY = tgt.cy - tipPos.y;
-      const norm = Math.hypot(desiredDeltaX, desiredDeltaY) || 1;
-      const stepScale = Math.min(1, norm / 90);
+        for (let j = 0; j < list.length; j++) {
+          const nid = list[j];
+          if (movingNow.has(nid)) continue;
+          const cur = state.pos.get(nid);
+          const nom = tri.positions.get(nid);
+          const w = 0.25 + 0.75 * ((j + 1) / list.length);
+          const rawX = nom.x + (tgt.cx - tri.positions.get(tipId).x) * w * 0.94;
+          const rawY = nom.y + (tgt.cy - tri.positions.get(tipId).y) * w * 0.94;
+          const clamped = projectToParentConstraints(rawX, rawY, tri.parents.get(nid));
 
-      for (let j = 0; j < list.length; j++) {
-        const nid = list[j];
+          const vx = clamp((clamped.x - cur.x) * 1.15, -48, 48);
+          const vy = clamp((clamped.y - cur.y) * 1.15, -48, 48);
+          const proj = projectToParentConstraints(cur.x + vx * dt, cur.y + vy * dt, tri.parents.get(nid));
+          state.pos.set(nid, proj);
+
+          // Aim heading toward nearby unsearched pocket in range, else toward velocity / formation frontier
+          const nearSpot = pickClosestUnsearchedNear(proj.x, proj.y, (state.rEff.get(nid) || config.rangeM) * 1.12);
+          let aim = state.yaw.get(nid) || Math.PI * 0.5;
+          if (nearSpot) aim = Math.atan2(nearSpot.cy - proj.y, nearSpot.cx - proj.x);
+          else if (Math.hypot(vx, vy) > 4) aim = Math.atan2(vy, vx);
+          else aim = Math.atan2(tgt.cy - proj.y, tgt.cx - proj.x);
+          state.yaw.set(nid, steerYaw(state.yaw.get(nid) || aim, aim, dt, 2.2));
+        }
+      }
+    } else {
+      // General centralized sweep along user-custom DAG in topological order
+      const topo = computeTopoFromParents(tri.mobileIds, state.activeParents).order;
+      for (const nid of topo) {
         if (movingNow.has(nid)) continue;
         const cur = state.pos.get(nid);
-        const nom = tri.positions.get(nid);
-        const depthWeight = 0.22 + 0.78 * ((j + 1) / list.length);
-        const rawX = nom.x + (tgt.cx - tri.positions.get(tipId).x) * depthWeight * 0.92;
-        const rawY = nom.y + (tgt.cy - tri.positions.get(tipId).y) * depthWeight * 0.92;
-        const clamped = projectToParentConstraints(rawX, rawY, tri.parents.get(nid));
-
-        const vx = clamp((clamped.x - cur.x) * 1.15, -30, 30) * (0.45 + 0.55 * stepScale);
-        const vy = clamp((clamped.y - cur.y) * 1.15, -30, 30) * (0.45 + 0.55 * stepScale);
-        const nx = cur.x + vx * dt;
-        const ny = cur.y + vy * dt;
-        const proj = projectToParentConstraints(nx, ny, tri.parents.get(nid));
+        const ps = state.activeParents.get(nid) || [];
+        const tgt = pickFrontierTarget(null, cur.x, cur.y);
+        if (!tgt) continue;
+        const vx = clamp((tgt.cx - cur.x) * 0.85, -42, 42);
+        const vy = clamp((tgt.cy - cur.y) * 0.85, -42, 42);
+        const proj = projectToParentConstraints(cur.x + vx * dt, cur.y + vy * dt, ps);
         state.pos.set(nid, proj);
+        const nearSpot = pickClosestUnsearchedNear(proj.x, proj.y, (state.rEff.get(nid) || config.rangeM) * 1.12);
+        const aim = nearSpot ? Math.atan2(nearSpot.cy - proj.y, nearSpot.cx - proj.x) : Math.atan2(tgt.cy - cur.y, tgt.cx - cur.x);
+        state.yaw.set(nid, steerYaw(state.yaw.get(nid) || aim, aim, dt, 2.2));
       }
     }
 
-    // Gentle inter-UAV safety separation across airborne non-berth nodes
-    const ids = tri.mobileIds.filter((id) => !movingNow.has(id));
-    for (let i = 0; i < ids.length; i++) {
-      for (let k = i + 1; k < ids.length; k++) {
-        const a = state.pos.get(ids[i]);
-        const b = state.pos.get(ids[k]);
+    // Gentle inter-UAV separation
+    const freeIds = tri.mobileIds.filter((id) => !movingNow.has(id));
+    for (let i = 0; i < freeIds.length; i++) {
+      for (let k = i + 1; k < freeIds.length; k++) {
+        const a = state.pos.get(freeIds[i]);
+        const b = state.pos.get(freeIds[k]);
         const d = dist(a.x, a.y, b.x, b.y);
-        if (d > 1e-3 && d < 36) {
-          const push = (36 - d) * 0.5;
+        if (d > 1e-3 && d < D_SAFE_M + 10) {
+          const push = (D_SAFE_M + 10 - d) * 0.5;
           const ux = (b.x - a.x) / d;
           const uy = (b.y - a.y) / d;
-          state.pos.set(ids[i], { x: a.x - ux * push, y: Math.max(70, a.y - uy * push) });
-          state.pos.set(ids[k], { x: b.x + ux * push, y: Math.max(70, b.y + uy * push) });
+          state.pos.set(freeIds[i], projectToParentConstraints(a.x - ux * push, a.y - uy * push, state.activeParents.get(freeIds[i]) || []));
+          state.pos.set(freeIds[k], projectToParentConstraints(b.x + ux * push, b.y + uy * push, state.activeParents.get(freeIds[k]) || []));
         }
       }
     }
 
     recomputeUncertainties();
 
-    // 3. Illuminate polygon grid cells covered by any in-flight sUAV
-    let newlyLit = 0;
-    for (const c of cells) {
-      if (c.flash > 0) c.flash = Math.max(0, c.flash - dt * 2.2);
-      if (c.lit) continue;
-      for (const nid of tri.mobileIds) {
-        const p = state.pos.get(nid);
-        const rad = state.rEff.get(nid) || NOMINAL_SENSOR_M;
-        if (dist(p.x, p.y, c.cx, c.cy) <= rad) {
-          c.lit = true;
-          c.flash = 1.0;
-          newlyLit += 1;
-          break;
+    // 3. Illuminate 15 m cells inside forward FOV sector of each active UAV
+    const halfFov = ((config.fovDeg >= 355 ? 360 : config.fovDeg) * Math.PI) / 360;
+    const isOmni = config.fovDeg >= 355;
+    const nowMs = performance.now();
+    let changedGrid = false;
+
+    for (const nid of tri.mobileIds) {
+      if (movingNow.has(nid)) continue;
+      const p = state.pos.get(nid);
+      const rad = state.rEff.get(nid) || config.rangeM;
+      const yw = state.yaw.get(nid) || Math.PI * 0.5;
+      const ix0 = clamp(Math.floor((p.x - rad - GRID_X0) / CELL_SIZE), 0, NX - 1);
+      const ix1 = clamp(Math.floor((p.x + rad - GRID_X0) / CELL_SIZE), 0, NX - 1);
+      const iy0 = clamp(Math.floor((p.y - rad - GRID_Y0) / CELL_SIZE), 0, NY - 1);
+      const iy1 = clamp(Math.floor((p.y + rad - GRID_Y0) / CELL_SIZE), 0, NY - 1);
+
+      for (let iy = iy0; iy <= iy1; iy++) {
+        const cy = GRID_Y0 + (iy + 0.5) * CELL_SIZE;
+        const dy = cy - p.y;
+        const rowOff = iy * NX;
+        for (let ix = ix0; ix <= ix1; ix++) {
+          const idx = rowOff + ix;
+          if (!cellValid[idx] || cellLit[idx]) continue;
+          const cx = GRID_X0 + (ix + 0.5) * CELL_SIZE;
+          const dx = cx - p.x;
+          if (dx * dx + dy * dy > rad * rad) continue;
+          if (!isOmni && Math.abs(wrapAngle(Math.atan2(dy, dx) - yw)) > halfFov) continue;
+          cellLit[idx] = 1;
+          litCount += 1;
+          changedGrid = true;
+          if ((ix + iy) % 2 === 0 && recentFlashes.length < 240) {
+            recentFlashes.push({ cx, cy, birth: nowMs });
+          }
         }
       }
     }
-    if (newlyLit >= 6 && sparks.length < 24) {
-      const litSpot = cells.find((c) => c.flash > 0.95);
-      if (litSpot) addSpark(litSpot.cx, litSpot.cy, '#169CF0', 5);
-    }
+    if (changedGrid) gridDirty = true;
 
-    // 4. Online adaptive reconfiguration check
-    const unsearched = cells.filter((c) => !c.lit);
+    // 4. Online adaptive reconfiguration decision
     if (
       config.mode === 'adaptive' &&
       state.phase === 'SEARCHING' &&
@@ -874,7 +1389,7 @@
       state.time - state.lastCheckTime >= 2.2
     ) {
       state.lastCheckTime = state.time;
-      const targetTri = chooseAdaptiveTarget(state.tri, unsearched);
+      const targetTri = chooseAdaptiveTarget(state.tri);
       if (targetTri) {
         state.transfer = buildTransferPlan(state.pos, state.tri, targetTri);
         if (state.transfer.moves.length) {
@@ -885,44 +1400,77 @@
     }
 
     const cov = updateCoverageStat();
+    if (cov - state.lastProgressCov >= 0.5) {
+      state.lastProgressCov = cov;
+      state.lastProgressTime = state.time;
+    }
+
     const lastHist = state.history[state.history.length - 1];
     if (!lastHist || state.time - lastHist.t >= 1.2) {
       state.history.push({ t: state.time, cov, reconfig: state.phase === 'RECONFIGURING' });
     }
 
-    // Terminate cleanly on 99.5%+ coverage OR fixed-formation plateau timeout when no unsearched cells remain reachable
-    const reachableNow = evaluatePartitionReach(state.tri.counts, unsearched).reachable;
-    const idleTimeout = state.phase === 'SEARCHING' && reachableNow === 0 && state.time > 10 &&
-      (config.mode === 'fixed' || state.time >= state.cooldownUntil + 3);
-    if ((cov >= 99.5 && state.phase !== 'RECONFIGURING') || idleTimeout || state.time >= 240) {
-      state.phase = 'COMPLETE';
+    // 5. Explicit termination: COMPLETE vs REACH_LIMIT
+    if ((cov >= 99.0 && state.phase !== 'RECONFIGURING') || state.time >= 260) {
+      state.phase = cov >= 98.5 ? 'COMPLETE' : 'REACH_LIMIT';
       running = false;
-      updateRunButton();
-      addSpark(600, 620, cov >= 99 ? '#FBE26A' : '#169CF0', 12);
+      addSpark(1400, 1100, state.phase === 'COMPLETE' ? '#FBE26A' : '#FF5A6E', 12);
+      updateHudDom(true);
+      return;
+    }
+
+    if (state.phase === 'SEARCHING' && state.time - state.lastProgressTime >= 6.0 && state.time > 9) {
+      if (config.mode === 'fixed' && cov < 98.5) {
+        state.phase = 'REACH_LIMIT';
+        running = false;
+        updateHudDom(true);
+      } else if (config.mode === 'adaptive' && cov < 98.5) {
+        const targetTri = chooseAdaptiveTarget(state.tri);
+        if (targetTri) {
+          state.transfer = buildTransferPlan(state.pos, state.tri, targetTri);
+          if (state.transfer.moves.length) {
+            state.phase = 'RECONFIGURING';
+            triggerTopoDecrypt();
+          } else {
+            state.phase = 'REACH_LIMIT';
+            running = false;
+          }
+        } else {
+          state.phase = 'REACH_LIMIT';
+          running = false;
+        }
+        updateHudDom(true);
+      }
     }
   }
 
   function updateCoverageStat() {
-    if (!cells.length) return 0;
-    const lit = cells.reduce((s, c) => s + (c.lit ? 1 : 0), 0);
-    return (lit / cells.length) * 100;
+    if (!validCount) return 0;
+    return (litCount / validCount) * 100;
   }
 
   function addSpark(wx, wy, color, count = 8) {
     if (motionPaused) return;
-    sparks.push({ wx, wy, color, count, start: performance.now(), duration: 480 });
+    sparks.push({ wx, wy, color, count, start: performance.now(), duration: 460 });
   }
 
-  // --- Viewport & Rendering ---
+  // --- Camera Transform (supports zoom & pan) ---
   function getTransform() {
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
     const w = canvas.width / dpr;
     const h = canvas.height / dpr;
     const worldW = WORLD.xMax - WORLD.xMin;
     const worldH = WORLD.yMax - WORLD.yMin;
-    const scale = Math.min((w - 28) / worldW, (h - 24) / worldH);
-    const ox = (w - worldW * scale) * 0.5 - WORLD.xMin * scale;
-    const oy = h - (h - worldH * scale) * 0.5 + WORLD.yMin * scale;
+    const baseScale = Math.min((w - 28) / worldW, (h - 24) / worldH);
+    const baseOx = (w - worldW * baseScale) * 0.5 - WORLD.xMin * baseScale;
+    const baseOy = h - (h - worldH * baseScale) * 0.5 + WORLD.yMin * baseScale;
+
+    const scale = baseScale * cam.zoom;
+    const cx = w * 0.5;
+    const cy = h * 0.5;
+    const ox = cx + (baseOx - cx) * cam.zoom + cam.panX;
+    const oy = cy + (baseOy - cy) * cam.zoom + cam.panY;
+
     return {
       w, h, scale, ox, oy,
       toSx: (wx) => ox + wx * scale,
@@ -951,40 +1499,40 @@
     draw();
   }
 
+  // --- Canvas Render ---
   function draw(now = performance.now()) {
     if (!state) return;
     const T = getTransform();
     ctx.clearRect(0, 0, T.w, T.h);
 
-    // 1. Dark ocean & coastline background
     const coastY = T.toSy(0);
     ctx.fillStyle = '#080B0E';
     ctx.fillRect(0, 0, T.w, T.h);
 
-    // Subtle distance rings / sea contours from coastal center (600, 0)
+    // Subtle distance arcs centered on coastal midpoint (1400, 0)
     ctx.strokeStyle = 'rgba(212, 237, 255, 0.045)';
     ctx.lineWidth = 1;
-    [400, 800, 1200, 1600].forEach((r) => {
+    [500, 1000, 1500, 2000, 2500].forEach((r) => {
       ctx.beginPath();
-      ctx.arc(T.toSx(600), coastY, r * T.scale, Math.PI, 0);
+      ctx.arc(T.toSx(1400), coastY, r * T.scale, Math.PI, 0);
       ctx.stroke();
     });
 
-    // Subtle coordinate grid lines
-    ctx.strokeStyle = 'rgba(255, 255, 255, 0.035)';
-    for (let x = 0; x <= 1200; x += 200) {
+    // Metric background grid every 500 m
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.032)';
+    for (let x = 0; x <= 2800; x += 500) {
       const sx = T.toSx(x);
       ctx.beginPath(); ctx.moveTo(sx, 0); ctx.lineTo(sx, coastY); ctx.stroke();
     }
-    for (let y = 200; y <= 1400; y += 200) {
+    for (let y = 500; y <= 2500; y += 500) {
       const sy = T.toSy(y);
       ctx.beginPath(); ctx.moveTo(0, sy); ctx.lineTo(T.w, sy); ctx.stroke();
     }
 
-    // Land band below coastline (y <= 0)
-    ctx.fillStyle = 'rgba(22, 156, 240, 0.06)';
-    ctx.fillRect(0, coastY, T.w, T.h - coastY);
-    ctx.strokeStyle = 'rgba(212, 237, 255, 0.14)';
+    // Coastal landmass band below y = 0
+    ctx.fillStyle = 'rgba(22, 156, 240, 0.055)';
+    ctx.fillRect(0, coastY, T.w, Math.max(0, T.h - coastY));
+    ctx.strokeStyle = 'rgba(212, 237, 255, 0.13)';
     ctx.beginPath();
     for (let sx = -T.h; sx < T.w + T.h; sx += 18) {
       ctx.moveTo(sx, coastY);
@@ -992,86 +1540,79 @@
     }
     ctx.stroke();
 
-    // Crisp coastline datum y = 0
-    ctx.strokeStyle = 'rgba(212, 237, 255, 0.55)';
+    ctx.strokeStyle = 'rgba(212, 237, 255, 0.58)';
     ctx.lineWidth = 1.5;
     ctx.beginPath();
     ctx.moveTo(0, coastY);
     ctx.lineTo(T.w, coastY);
     ctx.stroke();
 
-    // 2. GridScan wave progress
-    let waveY = -999;
-    if (scanWave.active && !motionPaused) {
-      const wp = (now - scanWave.start) / scanWave.duration;
-      if (wp >= 1) scanWave.active = false;
-      else waveY = wp * 1620;
-    }
-
-    // 3. Convex Search Polygon & Luminous Squares Grid
+    // Fine 15m Offscreen Micro-Grid clipped to convex search polygon
+    refreshOffscreenGrid();
     ctx.save();
     ctx.beginPath();
     vertices.forEach((v, idx) => {
-      const sx = T.toSx(v[0]);
-      const sy = T.toSy(v[1]);
-      if (idx === 0) ctx.moveTo(sx, sy);
-      else ctx.lineTo(sx, sy);
+      if (idx === 0) ctx.moveTo(T.toSx(v[0]), T.toSy(v[1]));
+      else ctx.lineTo(T.toSx(v[0]), T.toSy(v[1]));
     });
     ctx.closePath();
     ctx.clip();
 
-    const cellPx = CELL_SIZE * T.scale;
-    const gap = Math.max(1, cellPx * 0.08);
-    for (const c of cells) {
-      const sx = T.toSx(c.cx - CELL_SIZE * 0.5) + gap * 0.5;
-      const sy = T.toSy(c.cy + CELL_SIZE * 0.5) + gap * 0.5;
-      const side = Math.max(2, cellPx - gap);
-      const waveDist = waveY > -100 ? Math.abs(c.cy - waveY) : 9999;
-      const waveBoost = waveDist < 120 ? (1 - waveDist / 120) * 0.45 : 0;
-
-      if (c.lit) {
-        const f = motionPaused ? 0 : c.flash;
-        const alpha = 0.26 + f * 0.52 + waveBoost * 0.35;
-        ctx.fillStyle = f > 0.35
-          ? `rgba(212, 237, 255, ${Math.min(0.88, alpha)})`
-          : `rgba(22, 156, 240, ${Math.min(0.62, alpha)})`;
-        ctx.fillRect(sx, sy, side, side);
-        ctx.strokeStyle = `rgba(140, 215, 255, ${0.28 + f * 0.5})`;
-        ctx.lineWidth = 0.8;
-        ctx.strokeRect(sx, sy, side, side);
-      } else {
-        ctx.fillStyle = `rgba(148, 166, 184, ${0.06 + waveBoost * 0.25})`;
-        ctx.fillRect(sx, sy, side, side);
-        ctx.strokeStyle = `rgba(148, 166, 184, ${0.15 + waveBoost * 0.45})`;
-        ctx.lineWidth = 0.7;
-        ctx.strokeRect(sx, sy, side, side);
-      }
+    if (gridCanvas) {
+      ctx.imageSmoothingEnabled = false;
+      ctx.drawImage(
+        gridCanvas,
+        T.toSx(GRID_X0),
+        T.toSy(GRID_Y0 + NY * CELL_SIZE),
+        NX * CELL_SIZE * T.scale,
+        NY * CELL_SIZE * T.scale
+      );
     }
 
-    if (waveY > -100) {
-      const wy = T.toSy(waveY);
-      const grad = ctx.createLinearGradient(0, wy - 28, 0, wy + 28);
-      grad.addColorStop(0, 'rgba(22, 156, 240, 0)');
-      grad.addColorStop(0.5, 'rgba(22, 156, 240, 0.45)');
-      grad.addColorStop(1, 'rgba(22, 156, 240, 0)');
-      ctx.fillStyle = grad;
-      ctx.fillRect(0, wy - 28, T.w, 56);
+    // Transient afterglow flashes where FOV cone illuminated micro-cells
+    if (!motionPaused && recentFlashes.length) {
+      const nextFlashes = [];
+      const side = Math.max(2, CELL_SIZE * T.scale * 1.05);
+      for (const fl of recentFlashes) {
+        const age = (now - fl.birth) / 420;
+        if (age >= 1) continue;
+        nextFlashes.push(fl);
+        ctx.fillStyle = `rgba(212, 237, 255, ${(1 - age) * 0.72})`;
+        ctx.fillRect(T.toSx(fl.cx) - side * 0.5, T.toSy(fl.cy) - side * 0.5, side, side);
+      }
+      recentFlashes = nextFlashes;
+    }
+
+    // Radar GridScan sweep wave
+    if (scanWave.active && !motionPaused) {
+      const wp = (now - scanWave.start) / scanWave.duration;
+      if (wp >= 1) scanWave.active = false;
+      else {
+        const wy = T.toSy(wp * 2550);
+        const grad = ctx.createLinearGradient(0, wy - 36, 0, wy + 36);
+        grad.addColorStop(0, 'rgba(22, 156, 240, 0)');
+        grad.addColorStop(0.5, 'rgba(22, 156, 240, 0.52)');
+        grad.addColorStop(1, 'rgba(22, 156, 240, 0)');
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, wy - 36, T.w, 72);
+      }
     }
     ctx.restore();
 
-    // Polygon outer hairline + highlighted shoreline bottom edge
-    ctx.strokeStyle = state.phase === 'RECONFIGURING' ? 'rgba(251, 226, 106, 0.72)' : 'rgba(212, 237, 255, 0.48)';
-    ctx.lineWidth = 1.5;
+    // Polygon boundary stroke
+    ctx.strokeStyle = state.phase === 'RECONFIGURING'
+      ? 'rgba(251, 226, 106, 0.78)'
+      : state.phase === 'REACH_LIMIT' ? 'rgba(255, 130, 140, 0.72)' : 'rgba(212, 237, 255, 0.55)';
+    ctx.lineWidth = 1.6;
     ctx.beginPath();
     vertices.forEach((v, i) => {
-      const sx = T.toSx(v[0]);
-      const sy = T.toSy(v[1]);
-      if (i === 0) ctx.moveTo(sx, sy); else ctx.lineTo(sx, sy);
+      if (i === 0) ctx.moveTo(T.toSx(v[0]), T.toSy(v[1]));
+      else ctx.lineTo(T.toSx(v[0]), T.toSy(v[1]));
     });
     ctx.closePath();
     ctx.stroke();
 
-    // Shoreline edge accent v0 -> v1
+    // Highlight coastline edge v0 -> v1
     ctx.strokeStyle = '#169CF0';
     ctx.lineWidth = 2.6;
     ctx.beginPath();
@@ -1079,7 +1620,26 @@
     ctx.lineTo(T.toSx(vertices[1][0]), T.toSy(vertices[1][1]));
     ctx.stroke();
 
-    // 4. Planned Reconfiguration Bisector Spines & 3rd Auxiliary Reference Links
+    // Active vertex drag convex feasible region whisper guide
+    if (pointer.dragKind === 'vertex' && pointer.dragIdx >= 2) {
+      const fPoly = computeVertexFeasiblePoly(vertices, pointer.dragIdx);
+      if (fPoly.length >= 3) {
+        ctx.save();
+        ctx.strokeStyle = 'rgba(251, 226, 106, 0.35)';
+        ctx.lineWidth = 1;
+        ctx.setLineDash([4, 4]);
+        ctx.beginPath();
+        fPoly.forEach((fp, fi) => {
+          if (fi === 0) ctx.moveTo(T.toSx(fp[0]), T.toSy(fp[1]));
+          else ctx.lineTo(T.toSx(fp[0]), T.toSy(fp[1]));
+        });
+        ctx.closePath();
+        ctx.stroke();
+        ctx.restore();
+      }
+    }
+
+    // Reconfiguration planned bisector spines
     if (state.transfer) {
       state.transfer.moves.forEach((m) => {
         if (m.status !== 'active') return;
@@ -1097,69 +1657,131 @@
       });
     }
 
-    // 5. Localization Uncertainty Ellipses & Certified Sensing Footprints
+    // Forward FOV Sensor Cones + Uncertainty Ellipses
+    const halfFov = ((config.fovDeg >= 355 ? 360 : config.fovDeg) * Math.PI) / 360;
+    const isOmni = config.fovDeg >= 355;
+    const selUav = pointer.selectedUav;
+    const descSet = selUav > 0 ? descendantsOf(selUav, state.tri.mobileIds, state.activeParents) : new Set();
+
     state.tri.mobileIds.forEach((nid) => {
       const u = state.pos.get(nid);
       if (!u) return;
       const sx = T.toSx(u.x);
       const sy = T.toSy(u.y);
-      const radPx = (state.rEff.get(nid) || NOMINAL_SENSOR_M) * T.scale;
+      const radPx = (state.rEff.get(nid) || config.rangeM) * T.scale;
+      const yw = state.yaw.get(nid) || Math.PI * 0.5;
+      const isBad = state.violations?.badNodes.has(nid);
       const isHovered = pointer.hoverUav === nid;
+      const dim = selUav > 0 && selUav !== nid && !(state.activeParents.get(selUav) || []).includes(nid);
 
-      // Subtle sensing footprint ring
-      ctx.fillStyle = isHovered ? 'rgba(22, 156, 240, 0.14)' : 'rgba(22, 156, 240, 0.035)';
-      ctx.beginPath();
-      ctx.arc(sx, sy, radPx, 0, Math.PI * 2);
-      ctx.fill();
-      if (isHovered) {
-        ctx.strokeStyle = 'rgba(212, 237, 255, 0.45)';
-        ctx.lineWidth = 1;
+      if (!dim) {
+        const grad = ctx.createRadialGradient(sx, sy, 2, sx, sy, radPx);
+        grad.addColorStop(0, isHovered ? 'rgba(22, 156, 240, 0.24)' : 'rgba(22, 156, 240, 0.11)');
+        grad.addColorStop(1, 'rgba(22, 156, 240, 0.01)');
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        if (isOmni) {
+          ctx.arc(sx, sy, radPx, 0, Math.PI * 2);
+        } else {
+          ctx.moveTo(sx, sy);
+          ctx.arc(sx, sy, radPx, -yw - halfFov, -yw + halfFov);
+          ctx.closePath();
+        }
+        ctx.fill();
+
+        ctx.strokeStyle = isHovered ? 'rgba(212, 237, 255, 0.52)' : 'rgba(22, 156, 240, 0.26)';
+        ctx.lineWidth = isHovered ? 1.2 : 0.8;
         ctx.stroke();
       }
 
-      // Amplified visual covariance ring (minimum visible + scaled by σ)
+      // Uncertainty ellipse
       const sig = state.sigma.get(nid) || 1;
-      const sigPx = clamp((10 + sig * 2.1) * T.scale, 8, 42);
-      ctx.strokeStyle = state.activeAux.has(nid) ? 'rgba(251, 226, 106, 0.72)' : 'rgba(212, 237, 255, 0.35)';
-      ctx.lineWidth = 1;
+      const sigPx = clamp((10 + sig * 1.9) * T.scale, 7, 34);
+      ctx.strokeStyle = isBad
+        ? 'rgba(255, 90, 110, 0.72)'
+        : state.activeAux.has(nid) ? 'rgba(251, 226, 106, 0.72)' : `rgba(212, 237, 255, ${dim ? 0.12 : 0.34})`;
+      ctx.lineWidth = isBad ? 1.4 : 0.9;
       ctx.beginPath();
-      ctx.ellipse(sx, sy, sigPx * 1.15, sigPx * 0.85, 0, 0, Math.PI * 2);
+      ctx.ellipse(sx, sy, sigPx * 1.15, sigPx * 0.85, -yw, 0, Math.PI * 2);
       ctx.stroke();
     });
 
-    // 6. Ranging Dependency DAG Edges + Telemetry Pulses
+    // Ranging Dependency DAG Edges + Soft-Red Diagnostics + 850m Selection Ring
+    const badEdgeSet = new Set((state.violations?.badEdges || []).map((e) => `${e.u}:${e.p}`));
     const pulseT = motionPaused ? 0 : (now * 0.0011) % 1;
+
+    if (selUav > 0 && state.pos.has(selUav)) {
+      const su = state.pos.get(selUav);
+      ctx.save();
+      ctx.strokeStyle = 'rgba(212, 237, 255, 0.42)';
+      ctx.lineWidth = 1.2;
+      ctx.setLineDash([6, 5]);
+      ctx.beginPath();
+      ctx.arc(T.toSx(su.x), T.toSy(su.y), MAX_LINK_M * T.scale, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+    }
+
     state.tri.mobileIds.forEach((nid) => {
       const u = state.pos.get(nid);
       const ps = state.activeParents.get(nid) || [];
       const aux = state.activeAux.get(nid);
-      const isHovered = pointer.hoverUav === nid;
+      const isHovered = pointer.hoverUav === nid || selUav === nid;
+      const dimmed = selUav > 0 && selUav !== nid;
 
       ps.forEach((pid, pIdx) => {
         const p = state.pos.get(pid) || BEACON_MAP.get(pid);
         if (!u || !p) return;
         const ax = T.toSx(p.x), ay = T.toSy(p.y);
         const bx = T.toSx(u.x), by = T.toSy(u.y);
-        ctx.strokeStyle = isHovered
-          ? 'rgba(255, 255, 255, 0.92)'
-          : aux ? 'rgba(22, 156, 240, 0.72)' : 'rgba(22, 156, 240, 0.45)';
-        ctx.lineWidth = isHovered ? 1.8 : 1.15;
-        ctx.beginPath();
-        ctx.moveTo(ax, ay);
-        ctx.lineTo(bx, by);
-        ctx.stroke();
+        const isEdgeBad = badEdgeSet.has(`${nid}:${pid}`) || dist(u.x, u.y, p.x, p.y) > MAX_LINK_M;
 
-        // Telemetry pulse along parent -> child edge
-        if (!motionPaused && (running || isHovered || aux)) {
-          const frac = (pulseT + (nid * 0.17 + pIdx * 0.5)) % 1;
-          ctx.fillStyle = isHovered ? '#FFFFFF' : '#7FD0FF';
+        if (isEdgeBad) {
+          ctx.save();
+          ctx.strokeStyle = 'rgba(255, 90, 110, 0.9)';
+          ctx.lineWidth = 1.8;
+          ctx.setLineDash([5, 4]);
           ctx.beginPath();
-          ctx.arc(ax + (bx - ax) * frac, ay + (by - ay) * frac, 2.1, 0, Math.PI * 2);
-          ctx.fill();
+          ctx.moveTo(ax, ay);
+          ctx.lineTo(bx, by);
+          ctx.stroke();
+          ctx.restore();
+
+          // Distance tag at midpoint
+          const mx = 0.5 * (ax + bx);
+          const my = 0.5 * (ay + by);
+          const lbl = `${Math.round(dist(u.x, u.y, p.x, p.y))}m`;
+          ctx.font = '600 10px "JetBrains Mono", monospace';
+          const tw = ctx.measureText(lbl).width + 8;
+          ctx.fillStyle = 'rgba(26, 10, 14, 0.9)';
+          ctx.fillRect(mx - tw * 0.5, my - 9, tw, 17);
+          ctx.strokeStyle = 'rgba(255, 90, 110, 0.75)';
+          ctx.strokeRect(mx - tw * 0.5, my - 9, tw, 17);
+          ctx.fillStyle = '#FF9AA8';
+          ctx.textAlign = 'center';
+          ctx.fillText(lbl, mx, my + 3);
+        } else {
+          ctx.strokeStyle = isHovered
+            ? 'rgba(255, 255, 255, 0.94)'
+            : aux
+              ? 'rgba(22, 156, 240, 0.74)'
+              : `rgba(22, 156, 240, ${dimmed ? 0.14 : 0.45})`;
+          ctx.lineWidth = isHovered ? 1.8 : 1.1;
+          ctx.beginPath();
+          ctx.moveTo(ax, ay);
+          ctx.lineTo(bx, by);
+          ctx.stroke();
+
+          if (!motionPaused && !dimmed && (running || isHovered || aux)) {
+            const frac = (pulseT + (nid * 0.17 + pIdx * 0.5)) % 1;
+            ctx.fillStyle = isHovered ? '#FFFFFF' : '#7FD0FF';
+            ctx.beginPath();
+            ctx.arc(ax + (bx - ax) * frac, ay + (by - ay) * frac, 2, 0, Math.PI * 2);
+            ctx.fill();
+          }
         }
       });
 
-      // 3rd Auxiliary Reference Link (Gold dashed + lock ring)
       if (aux) {
         const ap = state.pos.get(aux) || BEACON_MAP.get(aux);
         if (u && ap) {
@@ -1172,19 +1794,58 @@
           ctx.lineTo(T.toSx(u.x), T.toSy(u.y));
           ctx.stroke();
           ctx.restore();
-          ctx.strokeStyle = 'rgba(251, 226, 106, 0.8)';
+          ctx.strokeStyle = 'rgba(251, 226, 106, 0.85)';
           ctx.lineWidth = 1.3;
           ctx.beginPath();
-          ctx.arc(T.toSx(ap.x), T.toSy(ap.y), 11, 0, Math.PI * 2);
+          ctx.arc(T.toSx(ap.x), T.toSy(ap.y), 12, 0, Math.PI * 2);
           ctx.stroke();
         }
       }
     });
 
-    // 7. Coastal Beacon UAVs (bUAVs)
+    // Collision red rings
+    (state.violations?.badPairs || []).forEach((pr) => {
+      const a = state.pos.get(pr.u);
+      const b = state.pos.get(pr.v);
+      if (!a || !b) return;
+      ctx.strokeStyle = 'rgba(255, 90, 110, 0.85)';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.arc(T.toSx(0.5 * (a.x + b.x)), T.toSy(0.5 * (a.y + b.y)), 18, 0, Math.PI * 2);
+      ctx.stroke();
+    });
+
+    // Active drag-to-link preview line in Link DAG mode
+    if (pointer.dragKind === 'link' && selUav > 0 && state.pos.has(selUav)) {
+      const su = state.pos.get(selUav);
+      const tx = pointer.hoverUav > 0 ? state.pos.get(pointer.hoverUav).x : pointer.hoverBeacon > 0 ? BEACON_MAP.get(pointer.hoverBeacon).x : pointer.wx;
+      const ty = pointer.hoverUav > 0 ? state.pos.get(pointer.hoverUav).y : pointer.hoverBeacon > 0 ? BEACON_MAP.get(pointer.hoverBeacon).y : pointer.wy;
+      const overRange = dist(su.x, su.y, tx, ty) > MAX_LINK_M;
+      const blocked = pointer.hoverUav > 0 && (descSet.has(pointer.hoverUav) || pointer.hoverUav === selUav);
+      ctx.save();
+      ctx.strokeStyle = blocked ? 'rgba(255, 90, 110, 0.85)' : overRange ? '#FF8F6B' : '#FFFFFF';
+      ctx.lineWidth = 1.8;
+      ctx.setLineDash([5, 4]);
+      ctx.beginPath();
+      ctx.moveTo(T.toSx(su.x), T.toSy(su.y));
+      ctx.lineTo(T.toSx(tx), T.toSy(ty));
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // Coastal Beacons (bUAVs)
     BEACONS.forEach((b) => {
       const sx = T.toSx(b.x);
       const sy = T.toSy(b.y);
+      const isCand = selUav > 0;
+      const inRange = isCand && state.pos.has(selUav) && dist(state.pos.get(selUav).x, state.pos.get(selUav).y, b.x, b.y) <= MAX_LINK_M;
+      if (isCand) {
+        ctx.strokeStyle = inRange ? 'rgba(212, 237, 255, 0.72)' : 'rgba(255, 90, 110, 0.35)';
+        ctx.lineWidth = pointer.hoverBeacon === b.id ? 2 : 1.1;
+        ctx.beginPath();
+        ctx.arc(sx, sy, 14, 0, Math.PI * 2);
+        ctx.stroke();
+      }
       ctx.fillStyle = '#080B0E';
       ctx.strokeStyle = '#FFFFFF';
       ctx.lineWidth = 1.8;
@@ -1202,29 +1863,68 @@
       ctx.fillText(`b${b.id - 99}`, sx, sy + 20);
     });
 
-    // 8. Search UAVs (sUAVs)
+    // Search UAVs rendered as Directional Heading Chevrons
+    const breath = motionPaused ? 0 : (Math.sin(now * 0.006) * 0.5 + 0.5);
     state.tri.mobileIds.forEach((nid) => {
       const u = state.pos.get(nid);
       if (!u) return;
       const sx = T.toSx(u.x);
       const sy = T.toSy(u.y);
+      const yw = state.yaw.get(nid) || Math.PI * 0.5;
       const moving = state.activeAux.has(nid) || (state.transfer && state.transfer.moves.some((m) => m.id === nid && m.status === 'active'));
+      const isBad = state.violations?.badNodes.has(nid);
+      const isSel = selUav === nid;
       const isHovered = pointer.hoverUav === nid;
+      const isDesc = selUav > 0 && descSet.has(nid);
 
-      ctx.fillStyle = moving ? '#FBE26A' : (isHovered ? '#FFFFFF' : '#169CF0');
+      if (isBad) {
+        ctx.fillStyle = `rgba(255, 90, 110, ${0.14 + breath * 0.16})`;
+        ctx.beginPath();
+        ctx.arc(sx, sy, 16 + breath * 4, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      if (selUav > 0 && selUav !== nid) {
+        const su = state.pos.get(selUav);
+        const inR = su && dist(su.x, su.y, u.x, u.y) <= MAX_LINK_M;
+        ctx.strokeStyle = isDesc ? 'rgba(148, 166, 184, 0.22)' : inR ? 'rgba(212, 237, 255, 0.7)' : 'rgba(255, 90, 110, 0.35)';
+        ctx.lineWidth = isHovered ? 2 : 1;
+        ctx.beginPath();
+        ctx.arc(sx, sy, 13, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+      if (isSel) {
+        ctx.strokeStyle = '#FFFFFF';
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.arc(sx, sy, 14, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+
+      // Aerospace arrow aligned to -yaw (0 rad = right, pi/2 = up/offshore)
+      ctx.save();
+      ctx.translate(sx, sy);
+      ctx.rotate(-yw);
+      const s = isHovered || isSel ? 1.25 : 1.0;
+      ctx.fillStyle = isBad ? '#FF5A6E' : moving ? '#FBE26A' : (isHovered || isSel ? '#FFFFFF' : '#169CF0');
+      ctx.globalAlpha = selUav > 0 && isDesc ? 0.35 : 1;
       ctx.beginPath();
-      ctx.arc(sx, sy, isHovered ? 6 : 4.6, 0, Math.PI * 2);
+      ctx.moveTo(8 * s, 0);
+      ctx.lineTo(-6 * s, -5.2 * s);
+      ctx.lineTo(-3.4 * s, 0);
+      ctx.lineTo(-6 * s, 5.2 * s);
+      ctx.closePath();
       ctx.fill();
       ctx.strokeStyle = '#080B0E';
-      ctx.lineWidth = 1.4;
+      ctx.lineWidth = 1.3;
       ctx.stroke();
+      ctx.restore();
     });
 
-    // 9. Draggable Polygon Handles
+    // Polygon Handles (only when not Link DAG focused or when hovered)
     vertices.forEach((v, idx) => {
       const sx = T.toSx(v[0]);
       const sy = T.toSy(v[1]);
-      const hot = pointer.hoverVertex === idx || pointer.dragVertex === idx;
+      const hot = pointer.hoverVertex === idx || (pointer.dragKind === 'vertex' && pointer.dragIdx === idx);
       if (hot) {
         ctx.strokeStyle = idx < 2 ? '#169CF0' : '#FBE26A';
         ctx.lineWidth = 1.5;
@@ -1236,12 +1936,31 @@
       ctx.strokeStyle = '#080B0E';
       ctx.lineWidth = 2;
       ctx.beginPath();
-      ctx.arc(sx, sy, hot ? 6.5 : 5, 0, Math.PI * 2);
+      ctx.arc(sx, sy, hot ? 6.5 : 4.8, 0, Math.PI * 2);
       ctx.fill();
       ctx.stroke();
     });
 
-    // 10. ClickSpark Micro-Bursts
+    // Polygon Add Vertex (+) midpoint cue on offshore edges
+    if (pointer.hoverEdgeIdx >= 1 && pointer.hoverEdgePt && vertices.length < 8 && pointer.dragKind === null && config.editMode === 'move') {
+      const sx = T.toSx(pointer.hoverEdgePt[0]);
+      const sy = T.toSy(pointer.hoverEdgePt[1]);
+      ctx.fillStyle = 'rgba(8, 11, 14, 0.9)';
+      ctx.strokeStyle = '#FBE26A';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.arc(sx, sy, 9.5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      ctx.strokeStyle = '#FFFFFF';
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.moveTo(sx - 4, sy); ctx.lineTo(sx + 4, sy);
+      ctx.moveTo(sx, sy - 4); ctx.lineTo(sx, sy + 4);
+      ctx.stroke();
+    }
+
+    // ClickSpark bursts
     if (!motionPaused && sparks.length) {
       const nextSparks = [];
       for (const sp of sparks) {
@@ -1267,10 +1986,29 @@
       sparks = nextSparks;
     }
 
-    // 11. Crosshair Tactical Readout (Desktop Fine Pointer)
+    // Metric Scale Bar (bottom-left)
+    const targetPx = 88;
+    const rawM = targetPx / Math.max(1e-4, T.scale);
+    const niceSteps = [100, 200, 250, 500, 1000];
+    const barM = niceSteps.reduce((prev, cur) => (Math.abs(cur - rawM) < Math.abs(prev - rawM) ? cur : prev), 500);
+    const barPx = barM * T.scale;
+    ctx.strokeStyle = 'rgba(212, 237, 255, 0.72)';
+    ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    ctx.moveTo(18, T.h - 16);
+    ctx.lineTo(18, T.h - 11);
+    ctx.lineTo(18 + barPx, T.h - 11);
+    ctx.lineTo(18 + barPx, T.h - 16);
+    ctx.stroke();
+    ctx.fillStyle = 'rgba(212, 237, 255, 0.8)';
+    ctx.font = '500 10px "JetBrains Mono", monospace';
+    ctx.textAlign = 'left';
+    ctx.fillText(`${barM} m`, 18, T.h - 20);
+
+    // Crosshair & Hover Readout (Desktop Fine Pointer)
     if (pointer.active && finePointer.matches && !motionPaused) {
       ctx.save();
-      ctx.strokeStyle = 'rgba(212, 237, 255, 0.22)';
+      ctx.strokeStyle = 'rgba(212, 237, 255, 0.2)';
       ctx.lineWidth = 1;
       ctx.setLineDash([4, 4]);
       ctx.beginPath();
@@ -1281,20 +2019,28 @@
 
       const dict = I18N[lang];
       let tag = `X ${Math.round(pointer.wx)}m  Y ${Math.round(pointer.wy)}m`;
-      if (pointer.hoverVertex >= 0) {
-        tag = pointer.hoverVertex < 2 ? `${dict.shoreHint}  X ${Math.round(vertices[pointer.hoverVertex][0])}m` : dict.dragHint;
-      } else if (pointer.hoverUav > 0) {
-        const sig = (state.sigma.get(pointer.hoverUav) || 0).toFixed(1);
-        const hop = state.tri.hopOf.get(pointer.hoverUav) || 1;
-        tag = `${dict.uav} #${pointer.hoverUav}  ${hop} ${dict.hops}  σ ${sig}m`;
-        if (state.activeAux.has(pointer.hoverUav)) tag += `  [${dict.auxRef}]`;
+      if (pointer.hoverEdgeIdx >= 1 && config.editMode === 'move') tag = dict.addVertex;
+      else if (pointer.hoverVertex >= 0) tag = pointer.hoverVertex < 2 ? `${dict.shoreHint}  X ${Math.round(vertices[pointer.hoverVertex][0])}m` : dict.dragVertex;
+      else if (pointer.hoverUav > 0) {
+        if (selUav > 0 && descSet.has(pointer.hoverUav)) tag = `${dict.uav} #${pointer.hoverUav}  ${dict.cycleBlocked}`;
+        else {
+          const sig = (state.sigma.get(pointer.hoverUav) || 0).toFixed(1);
+          const hop = state.tri.hopOf?.get(pointer.hoverUav) || '-';
+          tag = config.editMode === 'move' && !running
+            ? `${dict.uav} #${pointer.hoverUav}  σ ${sig}m  ${dict.dragUav}`
+            : `${dict.uav} #${pointer.hoverUav}  ${hop} ${dict.hops}  σ ${sig}m`;
+          if (state.activeAux.has(pointer.hoverUav)) tag += `  [${dict.auxRef}]`;
+        }
+      } else if (config.editMode === 'dag' && selUav < 0) {
+        tag = dict.linkHint;
       }
+
       ctx.font = '500 11px "JetBrains Mono", monospace';
       const padX = 8;
       const tw = ctx.measureText(tag).width + padX * 2;
       const bx = clamp(pointer.sx + 14, 8, T.w - tw - 8);
       const by = clamp(pointer.sy - 28, 8, T.h - 26);
-      ctx.fillStyle = 'rgba(8, 11, 14, 0.88)';
+      ctx.fillStyle = 'rgba(8, 11, 14, 0.9)';
       ctx.fillRect(bx, by, tw, 20);
       ctx.strokeStyle = pointer.hoverUav > 0 || pointer.hoverVertex >= 0 ? '#169CF0' : 'rgba(212, 237, 255, 0.35)';
       ctx.lineWidth = 1;
@@ -1337,22 +2083,23 @@
     }
   }
 
-  // --- HUD & DecryptedText Sync ---
+  // --- HUD & Diagnostic Sync ---
   function triggerTopoDecrypt(overrideTarget) {
     const el = document.getElementById('gf-hud-topo');
     if (!el || !state) return;
-    const target = overrideTarget || (state.transfer ? `${state.tri.counts.join('-')} -> ${state.transfer.dstTri.counts.join('-')}` : state.tri.counts.join('-'));
+    const target = overrideTarget || (state.customDag
+      ? (lang === 'zh' ? '自定义' : 'CUSTOM')
+      : state.transfer
+        ? `${state.tri.counts.join('-')} -> ${state.transfer.dstTri.counts.join('-')}`
+        : state.tri.counts.join('-'));
     if (topoDecryptFrame) cancelAnimationFrame(topoDecryptFrame);
-    if (motionPaused) {
-      el.textContent = target;
-      return;
-    }
+    if (motionPaused) { el.textContent = target; return; }
     const start = performance.now();
     const chars = [...target];
     function step(now) {
       const p = Math.min(1, (now - start) / 320);
       const locked = Math.floor(p * chars.length);
-      el.textContent = chars.map((c, idx) => (idx < locked || c === '-' || c === ' ' || c === '>' ? c : GLYPHS[Math.floor(Math.random() * 10)])).join('');
+      el.textContent = chars.map((c, idx) => (idx < locked || c === '-' || c === ' ' || c === '>' || c.charCodeAt(0) > 127 ? c : GLYPHS[Math.floor(Math.random() * 10)])).join('');
       if (p < 1) topoDecryptFrame = requestAnimationFrame(step);
       else el.textContent = target;
     }
@@ -1369,6 +2116,9 @@
     const handEl = document.getElementById('gf-hud-handovers');
     const statusChip = document.getElementById('gf-status-chip');
     const statusText = document.getElementById('gf-status-text');
+    const banner = document.getElementById('gf-diag-banner');
+    const bannerText = document.getElementById('gf-diag-text');
+    const fixBtn = document.getElementById('gf-autofix-btn');
 
     const cov = updateCoverageStat();
     let maxSig = 0;
@@ -1376,14 +2126,18 @@
 
     if (covEl) covEl.textContent = `${cov.toFixed(1)}%`;
     if (timeEl) timeEl.textContent = `${state.time.toFixed(1)} s`;
-    const topoStr = state.transfer
-      ? `${state.tri.counts.join('-')} -> ${state.transfer.dstTri.counts.join('-')}`
-      : state.tri.counts.join('-');
+
+    const topoStr = state.customDag
+      ? (lang === 'zh' ? '自定义' : 'CUSTOM')
+      : state.transfer
+        ? `${state.tri.counts.join('-')} -> ${state.transfer.dstTri.counts.join('-')}`
+        : state.tri.counts.join('-');
     if (topoEl && (force || topoStr !== lastTopoText)) {
       lastTopoText = topoStr;
       if (force) topoEl.textContent = topoStr;
       else triggerTopoDecrypt(topoStr);
     }
+
     if (sigmaEl) sigmaEl.textContent = `${maxSig.toFixed(1)} m`;
     if (handEl) handEl.textContent = String(state.handovers);
 
@@ -1393,6 +2147,32 @@
     }
     const runWrap = document.getElementById('gf-run-btn');
     if (runWrap) runWrap.dataset.state = state.phase;
+
+    if (banner && bannerText) {
+      const dict = I18N[lang];
+      if (state.phase === 'INVALID' && state.violations) {
+        banner.hidden = false;
+        banner.dataset.kind = 'error';
+        const labels = {
+          shore: dict.errShore,
+          collision: dict.errCollision,
+          dag: dict.errDag,
+          range: dict.errRange,
+          collinear: dict.errCollinear
+        };
+        const firstMsg = labels[state.violations.types[0]] || dict.errRange;
+        const extra = state.violations.types.length > 1 ? ` (+${state.violations.types.length - 1} ${dict.errAndMore})` : '';
+        bannerText.textContent = `${firstMsg}${extra}`;
+        if (fixBtn) fixBtn.hidden = false;
+      } else if (state.phase === 'REACH_LIMIT') {
+        banner.hidden = false;
+        banner.dataset.kind = 'warn';
+        bannerText.textContent = dict.diagReach;
+        if (fixBtn) fixBtn.hidden = true;
+      } else {
+        banner.hidden = true;
+      }
+    }
     updateRunButton();
   }
 
@@ -1401,7 +2181,7 @@
     if (!label || !state) return;
     const dict = I18N[lang];
     if (running) label.textContent = dict.pause;
-    else if (state.phase === 'READY' || state.phase === 'COMPLETE') label.textContent = dict.run;
+    else if (state.phase === 'READY' || state.phase === 'COMPLETE' || state.phase === 'REACH_LIMIT' || state.phase === 'INVALID') label.textContent = dict.run;
     else label.textContent = dict.resume;
   }
 
@@ -1411,16 +2191,15 @@
     const rawDt = lastFrameTime ? Math.min(0.05, (now - lastFrameTime) / 1000) : 0.016;
     lastFrameTime = now;
 
-    if (running && state && state.phase !== 'COMPLETE') {
+    if (running && state && (state.phase === 'SEARCHING' || state.phase === 'RECONFIGURING')) {
       const simDt = rawDt * config.speed;
-      const substeps = Math.max(1, Math.ceil(simDt / 0.04));
-      for (let s = 0; s < substeps; s++) {
-        stepSimulation(simDt / substeps);
-      }
+      const substeps = Math.max(1, Math.ceil(simDt / 0.045));
+      for (let s = 0; s < substeps; s++) stepSimulation(simDt / substeps);
       updateHudDom();
     }
     draw(now);
-    const needsAnim = running || sparks.length > 0 || scanWave.active || (!motionPaused && pointer.active && finePointer.matches);
+    const needsAnim = running || sparks.length > 0 || recentFlashes.length > 0 || scanWave.active ||
+      Boolean(state?.violations) || (!motionPaused && pointer.active && finePointer.matches);
     if (needsAnim) rafId = requestAnimationFrame(tick);
   }
 
@@ -1431,19 +2210,34 @@
     }
   }
 
-  // --- Pointer / Touch Interaction on Polygon Vertices & UAVs ---
+  // --- Pointer Hit Testing & Interactions ---
   function hitTest(sx, sy) {
     const T = getTransform();
     const wx = T.toWx(sx);
     const wy = T.toWy(sy);
-    let hoverVertex = -1;
-    let minV = 20;
-    vertices.forEach((v, idx) => {
-      const d = dist(sx, sy, T.toSx(v[0]), T.toSy(v[1]));
-      if (d < minV) { minV = d; hoverVertex = idx; }
-    });
+
+    // Priority 1: polygon midpoint (+) handle when in move mode
+    let hoverEdgeIdx = -1;
+    let hoverEdgePt = null;
+    if (config.editMode === 'move' && vertices.length < 8) {
+      let minE = 18;
+      for (let i = 1; i < vertices.length; i++) {
+        const a = vertices[i];
+        const b = vertices[(i + 1) % vertices.length];
+        const mx = 0.5 * (a[0] + b[0]);
+        const my = 0.5 * (a[1] + b[1]);
+        const d = dist(sx, sy, T.toSx(mx), T.toSy(my));
+        if (d < minE && dist(a[0], a[1], b[0], b[1]) >= 220) {
+          minE = d;
+          hoverEdgeIdx = i;
+          hoverEdgePt = [mx, my];
+        }
+      }
+    }
+
+    // Priority 2: UAVs
     let hoverUav = -1;
-    if (hoverVertex < 0 && state) {
+    if (state) {
       let minU = 18;
       state.tri.mobileIds.forEach((nid) => {
         const u = state.pos.get(nid);
@@ -1452,7 +2246,56 @@
         if (d < minU) { minU = d; hoverUav = nid; }
       });
     }
-    return { wx, wy, hoverVertex, hoverUav };
+
+    // Priority 3: Beacons (for Link DAG)
+    let hoverBeacon = -1;
+    if (config.editMode === 'dag' || pointer.dragKind === 'link') {
+      let minB = 20;
+      BEACONS.forEach((b) => {
+        const d = dist(sx, sy, T.toSx(b.x), T.toSy(b.y));
+        if (d < minB) { minB = d; hoverBeacon = b.id; }
+      });
+    }
+
+    // Priority 4: Polygon vertices (only if not overlapping a UAV in Link DAG)
+    let hoverVertex = -1;
+    if (hoverUav < 0 && config.editMode === 'move') {
+      let minV = 18;
+      vertices.forEach((v, idx) => {
+        const d = dist(sx, sy, T.toSx(v[0]), T.toSy(v[1]));
+        if (d < minV) { minV = d; hoverVertex = idx; }
+      });
+    }
+
+    return { wx, wy, hoverVertex, hoverEdgeIdx, hoverEdgePt, hoverUav, hoverBeacon };
+  }
+
+  function applyParentRewire(childId, parentId) {
+    if (!state || childId <= 0 || parentId <= 0 || childId === parentId) return false;
+    const desc = descendantsOf(childId, state.tri.mobileIds, state.activeParents);
+    if (desc.has(parentId)) {
+      addSpark(state.pos.get(parentId)?.x || 0, state.pos.get(parentId)?.y || 0, '#FF5A6E', 6);
+      return false;
+    }
+    const curPs = [...(state.activeParents.get(childId) || [])];
+    if (curPs.includes(parentId)) return true;
+    const nextPs = curPs.length >= 2 ? [curPs[1], parentId] : [...curPs, parentId];
+    state.activeParents.set(childId, nextPs);
+    state.tri.parents.set(childId, [...nextPs]);
+    state.tri.canDirectTransfer = false;
+    state.customDag = true;
+    const tp = computeTopoFromParents(state.tri.mobileIds, state.activeParents);
+    if (tp.valid) state.tri.topoOrder = tp.order;
+    recomputeUncertainties();
+    const diag = validateFeasibility();
+    state.violations = diag.ok ? null : diag;
+    if (state.phase === 'INVALID' && diag.ok) state.phase = 'READY';
+    else if (!diag.ok) state.phase = 'INVALID';
+    const targetCoord = state.pos.get(parentId) || BEACON_MAP.get(parentId);
+    if (targetCoord) addSpark(targetCoord.x, targetCoord.y, diag.ok ? '#169CF0' : '#FF5A6E', 7);
+    updateHudDom(true);
+    ensureAnimLoop();
+    return true;
   }
 
   canvas.addEventListener('pointerdown', (e) => {
@@ -1466,18 +2309,76 @@
     pointer.wx = hit.wx;
     pointer.wy = hit.wy;
     pointer.hoverVertex = hit.hoverVertex;
+    pointer.hoverEdgeIdx = hit.hoverEdgeIdx;
+    pointer.hoverEdgePt = hit.hoverEdgePt;
     pointer.hoverUav = hit.hoverUav;
+    pointer.hoverBeacon = hit.hoverBeacon;
 
+    const dagModeActive = config.editMode === 'dag' || e.shiftKey;
+
+    if (dagModeActive) {
+      if (running) { running = false; updateRunButton(); }
+      const targetCand = hit.hoverUav > 0 ? hit.hoverUav : (hit.hoverBeacon > 0 ? hit.hoverBeacon : -1);
+      if (pointer.selectedUav > 0 && targetCand > 0 && targetCand !== pointer.selectedUav) {
+        applyParentRewire(pointer.selectedUav, targetCand);
+        pointer.dragKind = 'link';
+        canvas.setPointerCapture(e.pointerId);
+        return;
+      }
+      if (hit.hoverUav > 0) {
+        pointer.selectedUav = hit.hoverUav;
+        pointer.dragKind = 'link';
+        canvas.setPointerCapture(e.pointerId);
+        ensureAnimLoop();
+        return;
+      }
+      pointer.selectedUav = -1;
+      draw();
+      return;
+    }
+
+    // Move mode: insert edge vertex (+)
+    if (hit.hoverEdgeIdx >= 1) {
+      const addedIdx = tryInsertPolygonVertex(hit.hoverEdgeIdx);
+      if (addedIdx >= 2) {
+        pointer.dragKind = 'vertex';
+        pointer.dragIdx = addedIdx;
+        canvas.setPointerCapture(e.pointerId);
+        rebuildCells(state.phase === 'SEARCHING' || state.phase === 'RECONFIGURING');
+        addSpark(vertices[addedIdx][0], vertices[addedIdx][1], '#FBE26A', 7);
+        updateHudDom(true);
+        ensureAnimLoop();
+      }
+      return;
+    }
+
+    // Move mode: drag polygon vertex
     if (hit.hoverVertex >= 0) {
-      pointer.dragVertex = hit.hoverVertex;
+      pointer.dragKind = 'vertex';
+      pointer.dragIdx = hit.hoverVertex;
       canvas.setPointerCapture(e.pointerId);
       canvas.style.cursor = 'grabbing';
       addSpark(vertices[hit.hoverVertex][0], vertices[hit.hoverVertex][1], hit.hoverVertex < 2 ? '#169CF0' : '#FBE26A', 6);
       ensureAnimLoop();
-    } else if (!running) {
-      addSpark(hit.wx, hit.wy, '#169CF0', 6);
-      ensureAnimLoop();
+      return;
     }
+
+    // Move mode: freely drag UAV initial position (pauses cleanly if active)
+    if (hit.hoverUav > 0 && state.phase !== 'RECONFIGURING') {
+      if (running) { running = false; updateRunButton(); }
+      pointer.dragKind = 'uav';
+      pointer.dragIdx = hit.hoverUav;
+      canvas.setPointerCapture(e.pointerId);
+      canvas.style.cursor = 'grabbing';
+      addSpark(state.pos.get(hit.hoverUav).x, state.pos.get(hit.hoverUav).y, '#169CF0', 6);
+      ensureAnimLoop();
+      return;
+    }
+
+    // Empty ocean: drag-pan camera when zoomed or on empty drag
+    pointer.dragKind = 'pan';
+    pointer.panOrigin = { sx, sy, panX: cam.panX, panY: cam.panY, moved: false };
+    canvas.setPointerCapture(e.pointerId);
   });
 
   canvas.addEventListener('pointermove', (e) => {
@@ -1491,47 +2392,134 @@
     pointer.wx = T.toWx(sx);
     pointer.wy = T.toWy(sy);
 
-    if (pointer.dragVertex >= 0) {
-      const nextPt = clampVertexMove(vertices, pointer.dragVertex, pointer.wx, pointer.wy);
-      vertices[pointer.dragVertex] = nextPt;
-      if (state.phase === 'READY' || state.phase === 'COMPLETE') {
-        resetSimulation(false);
-      } else {
-        rebuildCells(true);
-        updateHudDom();
-      }
+    if (pointer.dragKind === 'vertex' && pointer.dragIdx >= 0) {
+      vertices[pointer.dragIdx] = clampVertexMove(vertices, pointer.dragIdx, pointer.wx, pointer.wy);
+      rebuildCells(state.phase === 'SEARCHING' || state.phase === 'RECONFIGURING');
+      updateHudDom();
+      draw();
+      return;
+    }
+
+    if (pointer.dragKind === 'uav' && pointer.dragIdx > 0) {
+      const nx = clamp(pointer.wx, 20, 2780);
+      const ny = clamp(pointer.wy, -120, 2500);
+      state.pos.set(pointer.dragIdx, { x: nx, y: ny });
+      state.customPositions = true;
+      state.tri.canDirectTransfer = false;
+      recomputeUncertainties();
+      const diag = validateFeasibility();
+      state.violations = diag.ok ? null : diag;
+      if (state.phase === 'INVALID' && diag.ok) state.phase = 'READY';
+      else if (!diag.ok && (state.phase === 'READY' || state.phase === 'INVALID')) state.phase = 'INVALID';
+      updateHudDom();
+      draw();
+      return;
+    }
+
+    if (pointer.dragKind === 'pan' && pointer.panOrigin) {
+      const dx = sx - pointer.panOrigin.sx;
+      const dy = sy - pointer.panOrigin.sy;
+      if (Math.hypot(dx, dy) > 4) pointer.panOrigin.moved = true;
+      cam.panX = clamp(pointer.panOrigin.panX + dx, -T.w * 0.75, T.w * 0.75);
+      cam.panY = clamp(pointer.panOrigin.panY + dy, -T.h * 0.75, T.h * 0.75);
       draw();
       return;
     }
 
     const hit = hitTest(sx, sy);
     pointer.hoverVertex = hit.hoverVertex;
+    pointer.hoverEdgeIdx = hit.hoverEdgeIdx;
+    pointer.hoverEdgePt = hit.hoverEdgePt;
     pointer.hoverUav = hit.hoverUav;
-    canvas.style.cursor = hit.hoverVertex >= 0 ? 'grab' : (hit.hoverUav > 0 ? 'pointer' : 'crosshair');
+    pointer.hoverBeacon = hit.hoverBeacon;
+    canvas.style.cursor = hit.hoverVertex >= 0 || hit.hoverUav > 0 ? 'grab' : (hit.hoverEdgeIdx >= 1 ? 'copy' : 'crosshair');
     draw();
   });
 
-  const endDrag = (e) => {
-    if (pointer.dragVertex >= 0) {
-      const idx = pointer.dragVertex;
-      pointer.dragVertex = -1;
-      try { canvas.releasePointerCapture(e.pointerId); } catch {}
-      canvas.style.cursor = 'grab';
+  const endPointer = (e) => {
+    const kind = pointer.dragKind;
+    const idx = pointer.dragIdx;
+    const panMoved = pointer.panOrigin?.moved;
+    pointer.dragKind = null;
+    pointer.dragIdx = -1;
+    pointer.panOrigin = null;
+    try { canvas.releasePointerCapture(e.pointerId); } catch {}
+    canvas.style.cursor = 'crosshair';
+
+    if (kind === 'vertex' && idx >= 0) {
       addSpark(vertices[idx][0], vertices[idx][1], '#169CF0', 8);
       if (!motionPaused) scanWave = { active: true, start: performance.now(), duration: 760 };
       ensureAnimLoop();
+    } else if (kind === 'link' && pointer.selectedUav > 0) {
+      const rect = canvas.getBoundingClientRect();
+      const hit = hitTest(e.clientX - rect.left, e.clientY - rect.top);
+      const targetCand = hit.hoverUav > 0 ? hit.hoverUav : (hit.hoverBeacon > 0 ? hit.hoverBeacon : -1);
+      if (targetCand > 0 && targetCand !== pointer.selectedUav) {
+        applyParentRewire(pointer.selectedUav, targetCand);
+      }
+      draw();
+    } else if (kind === 'pan' && !panMoved && !running) {
+      addSpark(pointer.wx, pointer.wy, '#169CF0', 5);
+      ensureAnimLoop();
     }
   };
-  canvas.addEventListener('pointerup', endDrag);
-  canvas.addEventListener('pointercancel', endDrag);
+  canvas.addEventListener('pointerup', endPointer);
+  canvas.addEventListener('pointercancel', endPointer);
   canvas.addEventListener('pointerleave', () => {
-    if (pointer.dragVertex < 0) {
+    if (!pointer.dragKind) {
       pointer.active = false;
       pointer.hoverVertex = -1;
+      pointer.hoverEdgeIdx = -1;
+      pointer.hoverEdgePt = null;
       pointer.hoverUav = -1;
+      pointer.hoverBeacon = -1;
       draw();
     }
   });
+
+  // Double-click or Right-click offshore vertex deletes it cleanly (keeping convex >= 3)
+  canvas.addEventListener('dblclick', (e) => {
+    const rect = canvas.getBoundingClientRect();
+    const hit = hitTest(e.clientX - rect.left, e.clientY - rect.top);
+    if (hit.hoverVertex >= 2 && tryDeletePolygonVertex(hit.hoverVertex)) {
+      rebuildCells(state.phase === 'SEARCHING' || state.phase === 'RECONFIGURING');
+      addSpark(hit.wx, hit.wy, '#FBE26A', 6);
+      updateHudDom(true);
+      ensureAnimLoop();
+    }
+  });
+
+  canvas.addEventListener('contextmenu', (e) => {
+    const rect = canvas.getBoundingClientRect();
+    const hit = hitTest(e.clientX - rect.left, e.clientY - rect.top);
+    if (hit.hoverVertex >= 2) {
+      e.preventDefault();
+      if (tryDeletePolygonVertex(hit.hoverVertex)) {
+        rebuildCells(state.phase === 'SEARCHING' || state.phase === 'RECONFIGURING');
+        addSpark(hit.wx, hit.wy, '#FBE26A', 6);
+        updateHudDom(true);
+        ensureAnimLoop();
+      }
+    }
+  });
+
+  // Ctrl / Meta + wheel cursor-centered zoom (never blocks normal page scroll)
+  canvas.addEventListener('wheel', (e) => {
+    if (!e.ctrlKey && !e.metaKey) return;
+    e.preventDefault();
+    const rect = canvas.getBoundingClientRect();
+    const sx = e.clientX - rect.left;
+    const sy = e.clientY - rect.top;
+    const before = getTransform();
+    const wx = before.toWx(sx);
+    const wy = before.toWy(sy);
+    const factor = e.deltaY < 0 ? 1.12 : 0.89;
+    cam.zoom = clamp(cam.zoom * factor, 0.65, 3.2);
+    const after = getTransform();
+    cam.panX += sx - after.toSx(wx);
+    cam.panY += sy - after.toSy(wy);
+    draw();
+  }, { passive: false });
 
   // --- Controls Binding ---
   function bindChipGroup(selector, key, onChange) {
@@ -1539,8 +2527,7 @@
     btns.forEach((btn) => {
       btn.addEventListener('click', () => {
         btns.forEach((b) => b.classList.toggle('is-active', b === btn));
-        const val = btn.dataset[key];
-        onChange(val);
+        onChange(btn.dataset[key]);
       });
     });
   }
@@ -1549,6 +2536,7 @@
     if (!PRESETS[preset]) return;
     config.preset = preset;
     vertices = PRESETS[preset].map((v) => [...v]);
+    cam = { zoom: 1, panX: 0, panY: 0 };
     resetSimulation(true);
     ensureAnimLoop();
   });
@@ -1563,35 +2551,101 @@
     resetSimulation(false);
   });
 
+  bindChipGroup('[data-gf-edit]', 'gfEdit', (val) => {
+    config.editMode = val === 'dag' ? 'dag' : 'move';
+    if (config.editMode === 'move') pointer.selectedUav = -1;
+    draw();
+  });
+
   bindChipGroup('[data-gf-mode]', 'gfMode', (val) => {
     config.mode = val === 'fixed' ? 'fixed' : 'adaptive';
-    if (running && state) updateHudDom();
-    else resetSimulation(false);
+    if (running && state) {
+      if (state.phase === 'REACH_LIMIT') state.phase = 'SEARCHING';
+      updateHudDom(true);
+    } else if (state?.phase === 'REACH_LIMIT' && config.mode === 'adaptive') {
+      state.phase = 'SEARCHING';
+      running = true;
+      updateHudDom(true);
+      ensureAnimLoop();
+    } else {
+      resetSimulation(false);
+    }
   });
 
   bindChipGroup('[data-gf-speed]', 'gfSpeed', (val) => {
     config.speed = Number(val) || 3;
   });
 
-  const offsetSlider = document.getElementById('gf-offset-slider');
-  const offsetOut = document.getElementById('gf-offset-val');
-  offsetSlider?.addEventListener('input', () => {
-    config.startOffset = Number(offsetSlider.value) || 0;
-    if (offsetOut) offsetOut.textContent = `${config.startOffset > 0 ? '+' : ''}${config.startOffset} m`;
-    resetSimulation(false);
+  const rangeSlider = document.getElementById('gf-range-slider');
+  const rangeOut = document.getElementById('gf-range-val');
+  rangeSlider?.addEventListener('input', () => {
+    config.rangeM = Number(rangeSlider.value) || 400;
+    if (rangeOut) rangeOut.textContent = `${config.rangeM} m`;
+    recomputeUncertainties();
+    draw();
+  });
+
+  const fovSlider = document.getElementById('gf-fov-slider');
+  const fovOut = document.getElementById('gf-fov-val');
+  fovSlider?.addEventListener('input', () => {
+    config.fovDeg = Number(fovSlider.value) || 100;
+    if (fovOut) fovOut.textContent = `${config.fovDeg}°`;
+    draw();
+  });
+
+  document.getElementById('gf-autodag-btn')?.addEventListener('click', () => {
+    if (running) { running = false; updateRunButton(); }
+    autoWireDagFromPositions(false);
+    addSpark(1400, 320, '#169CF0', 8);
+    ensureAnimLoop();
+  });
+
+  document.getElementById('gf-autofix-btn')?.addEventListener('click', () => {
+    autoFixPositionsAndDag();
+    ensureAnimLoop();
+  });
+
+  document.getElementById('gf-zoom-in')?.addEventListener('click', () => {
+    cam.zoom = clamp(cam.zoom * 1.25, 0.65, 3.2);
+    draw();
+  });
+  document.getElementById('gf-zoom-out')?.addEventListener('click', () => {
+    cam.zoom = clamp(cam.zoom / 1.25, 0.65, 3.2);
+    draw();
+  });
+  document.getElementById('gf-zoom-fit')?.addEventListener('click', () => {
+    cam = { zoom: 1, panX: 0, panY: 0 };
+    draw();
   });
 
   document.getElementById('gf-run-btn')?.addEventListener('click', () => {
-    if (state.phase === 'COMPLETE') {
+    if (state.phase === 'COMPLETE' || state.phase === 'REACH_LIMIT') {
       resetSimulation(false);
     }
-    running = !running;
-    if (running && state.phase === 'READY') {
-      state.phase = 'SEARCHING';
-      if (!motionPaused) scanWave = { active: true, start: performance.now(), duration: 880 };
-      addSpark(600, 120, '#169CF0', 10);
+    if (!running) {
+      const diag = validateFeasibility();
+      if (!diag.ok) {
+        state.violations = diag;
+        state.phase = 'INVALID';
+        running = false;
+        updateHudDom(true);
+        ensureAnimLoop();
+        return;
+      }
+      state.violations = null;
+      pointer.selectedUav = -1;
+      running = true;
+      if (state.phase === 'READY' || state.phase === 'INVALID') {
+        state.phase = 'SEARCHING';
+        state.lastProgressTime = state.time;
+        state.lastProgressCov = updateCoverageStat();
+        if (!motionPaused) scanWave = { active: true, start: performance.now(), duration: 920 };
+        addSpark(1400, 140, '#169CF0', 10);
+      }
+    } else {
+      running = false;
     }
-    updateHudDom();
+    updateHudDom(true);
     ensureAnimLoop();
   });
 
@@ -1613,13 +2667,13 @@
 
   window.addEventListener('resize', resizeCanvas, { passive: true });
 
-  // Initialize once layout paints
+  // Initialize cleanly
   resetSimulation(false);
   resizeCanvas();
   if ('IntersectionObserver' in window) {
     new IntersectionObserver((entries, obs) => {
       if (entries[0].isIntersecting) {
-        if (!motionPaused) scanWave = { active: true, start: performance.now(), duration: 920 };
+        if (!motionPaused) scanWave = { active: true, start: performance.now(), duration: 960 };
         ensureAnimLoop();
         obs.disconnect();
       }

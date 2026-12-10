@@ -222,7 +222,7 @@
         <div class="sandbox-header">
           <div>
             <h2 id="sandbox-title" data-i18n="sandboxTitle">Try for yourself.</h2>
-            <p class="sandbox-sub" data-i18n="sandboxSub">Drag shoreline or offshore vertices, pick initial conditions, and watch the swarm search and reconfigure live.</p>
+            <p class="sandbox-sub" data-i18n="sandboxSub">Edit coastal polygon edges, drag initial UAV positions or wire a 2-parent DAG, adjust heading FOV, and run.</p>
           </div>
           <div class="sandbox-actions">
             <div class="star-border-btn" id="gf-run-btn" data-state="READY">
@@ -261,8 +261,20 @@
             </div>
           </div>
           <div class="sandbox-ctrl">
-            <span class="ctrl-label"><span data-i18n="ctrlShift">Start Shift</span> <strong id="gf-offset-val">0 m</strong></span>
-            <input id="gf-offset-slider" class="ctrl-range" type="range" min="-90" max="90" step="10" value="0" aria-label="Initial lateral shift">
+            <span class="ctrl-label" data-i18n="ctrlEdit">Interact</span>
+            <div class="ctrl-chips">
+              <button type="button" class="ctrl-chip is-active" data-gf-edit="move" data-i18n="editMove">Move</button>
+              <button type="button" class="ctrl-chip" data-gf-edit="dag" data-i18n="editDag">Link DAG</button>
+              <button type="button" class="ctrl-chip ctrl-chip-util" id="gf-autodag-btn" data-i18n="btnAutoDag">Auto-DAG</button>
+            </div>
+          </div>
+          <div class="sandbox-ctrl">
+            <span class="ctrl-label"><span data-i18n="ctrlRange">Range</span> <strong id="gf-range-val">400 m</strong></span>
+            <input id="gf-range-slider" class="ctrl-range" type="range" min="200" max="550" step="25" value="400" aria-label="Sensor range in meters">
+          </div>
+          <div class="sandbox-ctrl">
+            <span class="ctrl-label"><span data-i18n="ctrlFov">FOV</span> <strong id="gf-fov-val">100°</strong></span>
+            <input id="gf-fov-slider" class="ctrl-range" type="range" min="60" max="360" step="10" value="100" aria-label="Forward sensor field of view in degrees">
           </div>
           <div class="sandbox-ctrl">
             <span class="ctrl-label" data-i18n="ctrlPolicy">Policy</span>
@@ -289,12 +301,23 @@
             </span>
             <div class="sandbox-legend" aria-hidden="true">
               <span><i class="lg-beacon"></i><em data-i18n="lgBeacon">Coast Beacon</em></span>
-              <span><i class="lg-uav"></i><em data-i18n="lgUav">Search UAV</em></span>
+              <span><i class="lg-uav"></i><em data-i18n="lgUav">Heading UAV</em></span>
               <span><i class="lg-aux"></i><em data-i18n="lgAux">3rd Ref</em></span>
-              <span><i class="lg-grid"></i><em data-i18n="lgGrid">Lit Grid</em></span>
+              <span><i class="lg-grid"></i><em data-i18n="lgGrid">Lit 15m Grid</em></span>
             </div>
           </div>
-          <canvas id="gf-canvas" role="img" aria-label="Interactive convex coastal search and dynamic swarm reconfiguration simulator"></canvas>
+          <div id="gf-diag-banner" class="sandbox-diag" role="status" aria-live="polite" hidden>
+            <span id="gf-diag-text"></span>
+            <button id="gf-autofix-btn" class="diag-fix-btn" type="button" data-i18n="btnAutoFix" hidden>Auto-Fix</button>
+          </div>
+          <div class="sandbox-canvas-wrap">
+            <canvas id="gf-canvas" role="img" aria-label="Interactive convex coastal search and dynamic swarm reconfiguration simulator"></canvas>
+            <div class="sandbox-zoom" role="group" aria-label="Map zoom controls">
+              <button id="gf-zoom-in" type="button" aria-label="Zoom in">+</button>
+              <button id="gf-zoom-out" type="button" aria-label="Zoom out">−</button>
+              <button id="gf-zoom-fit" type="button" data-i18n="zoomFit">Fit</button>
+            </div>
+          </div>
         </div>
 
         <div class="sandbox-hud">
