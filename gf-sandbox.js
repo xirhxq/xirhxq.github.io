@@ -9,9 +9,10 @@
 
   // Paper-authentic maritime scale (meters, coastline strictly at y = 0)
   const WORLD = { xMin: -180, xMax: 2980, yMin: -220, yMax: 2620 };
-  const BEACON_XS = [425, 1075, 1725, 2375];
-  const BEACONS = BEACON_XS.map((x, idx) => ({ id: 100 + idx, x, y: 0 }));
-  const BEACON_MAP = new Map(BEACONS.map((b) => [b.id, b]));
+  const MAX_COAST_SPAN = 2320;
+  let BEACON_XS = [];
+  let BEACONS = [];
+  let BEACON_MAP = new Map();
 
   const CELL_SIZE = 15;
   const GRID_X0 = 0;
@@ -50,19 +51,18 @@
       addVertex: 'Add corner +',
       shoreHint: 'Coastline lock',
       dragUav: 'Drag UAV position',
-      cycleBlocked: 'Cycle blocked',
-      linkHint: 'Select a UAV to rewire its 2 parents',
       uav: 'UAV',
       hops: 'hops',
       auxRef: '3rd Ref',
       diagReach: 'Fixed topology reached its physical offshore envelope; switch Policy to Adaptive to merge and cover the remaining zone.',
       errShore: 'UAV too close to coastline (< 85 m)',
       errCollision: 'UAV collision clearance (< 44 m)',
-      errDag: 'Invalid 2-parent DAG or cycle detected',
+      errDag: 'Invalid Ladder parent structure detected',
       errRange: 'Link exceeds 850 m ranging limit',
       errCollinear: 'Near-collinear triangulation parents',
-      errFixedPair: 'Fixed coastal beacons > 1700 m apart; rewire DAG or click Auto-DAG',
-      errAndMore: 'more'
+      errAndMore: 'more',
+      unitsSummary: (u, b) => `${u} ${u === 1 ? 'UNIT' : 'UNITS'} / ${b} ${b === 1 ? 'BAY' : 'BAYS'}`,
+      focusBay: (a, b) => `Focus all SUAVs on B${a}-B${b}`
     },
     zh: {
       READY: '就绪',
@@ -78,19 +78,18 @@
       addVertex: '点击加点 +',
       shoreHint: '海岸线锁定',
       dragUav: '拖动无人机初始位置',
-      cycleBlocked: '不可连线（会成环）',
-      linkHint: '点击选中无人机，再点或连线至 2 个父节点',
       uav: '无人机',
       hops: '跳',
       auxRef: '第三参考',
       diagReach: '当前固定构型已触达物理最大离岸包络，切换策略为“自适应重构”即可合并编队覆盖剩余区域。',
       errShore: '无人机过近或越过海岸线 (< 85 m)',
       errCollision: '机间距离小于安全间距 (< 44 m)',
-      errDag: '依赖图缺少双父锚定或存在环路',
+      errDag: 'Ladder 梯队锚定结构异常',
       errRange: '测距依赖边超出 850 m 上限',
       errCollinear: '双父与子机接近共线（定位退化）',
-      errFixedPair: '所选固定信标间距超过 1700 m，该拓扑下无可行解（请调整连线或点“自动 DAG”）',
-      errAndMore: '项'
+      errAndMore: '项',
+      unitsSummary: (u, b) => `${u} 个梯队 / ${b} 个区间`,
+      focusBay: (a, b) => `全部集中到 B${a}-B${b}`
     }
   };
 
@@ -102,13 +101,25 @@
   const config = {
     preset: 'narrow_deep',
     swarmSize: 6,
-    formationKey: 'split',
+    beaconCount: 4,
+    counts: [3, 0, 3],
     rangeM: 400,
     fovDeg: 100,
     mode: 'adaptive',
-    speed: 3,
-    editMode: 'move' // 'move' | 'dag'
+    speed: 3
   };
+
+  function rebuildBeacons(count) {
+    const m = clamp(Math.round(count), 2, config.swarmSize + 1);
+    const bayCount = m - 1;
+    const span = Math.min(650, MAX_COAST_SPAN / bayCount);
+    const totalWidth = span * bayCount;
+    const startX = 1400 - totalWidth * 0.5;
+    BEACON_XS = Array.from({ length: m }, (_, i) => startX + i * span);
+    BEACONS = BEACON_XS.map((x, idx) => ({ id: 100 + idx, x, y: 0 }));
+    BEACON_MAP = new Map(BEACONS.map((b) => [b.id, b]));
+  }
+  rebuildBeacons(config.beaconCount);
 
   let vertices = PRESETS.narrow_deep.map((v) => [...v]);
   const cellValid = new Uint8Array(NX * NY);
@@ -131,7 +142,7 @@
   let lastFrameTime = 0;
   let topoDecryptFrame = 0;
 
-  const DRAFT_STORAGE_KEY = 'sy_gf_sandbox_draft_v1';
+  const DRAFT_STORAGE_KEY = 'sy_gf_sandbox_draft_v2';
   const MAX_UNDO = 25;
   let savedRunStart = null;
   let undoStack = [];
@@ -151,11 +162,9 @@
     hoverEdgeIdx: -1,
     hoverEdgePt: null,
     hoverUav: -1,
-    hoverBeacon: -1,
-    dragKind: null, // 'vertex' | 'uav' | 'link' | 'pan'
+    dragKind: null, // 'vertex' | 'uav' | 'pan'
     dragIdx: -1,
-    panOrigin: null,
-    selectedUav: -1
+    panOrigin: null
   };
 
   // --- Math & Strict-Convex Geometry Helpers (Option A) ---
@@ -335,23 +344,106 @@
     return true;
   }
 
-  // --- Route B Smooth-C Triangulation & Topological Helpers ---
-  function getPartitionCounts(swarmSize, key) {
-    if (key === 'deep') return [0, swarmSize, 0];
-    if (key === 'balanced') {
-      const a = Math.floor(swarmSize / 3);
-      const rem = swarmSize - a * 3;
-      return [a + (rem > 1 ? 1 : 0), a + (rem > 0 ? 1 : 0), a];
+  // --- Route B Smooth-C Ladder Triangulation & Partition Helpers ---
+  function makePresetCounts(N, bayCount, key) {
+    const out = Array(bayCount).fill(0);
+    if (bayCount <= 0) return out;
+    if (key === 'deep' || bayCount === 1) {
+      out[Math.floor((bayCount - 1) / 2)] = N;
+      return out;
     }
-    const left = Math.ceil(swarmSize / 2);
-    return [left, 0, swarmSize - left];
+    if (key === 'spread') {
+      if (N >= bayCount) {
+        const base = Math.floor(N / bayCount);
+        let rem = N - base * bayCount;
+        out.fill(base);
+        const mid = Math.floor((bayCount - 1) / 2);
+        const order = [mid];
+        for (let step = 1; order.length < bayCount; step++) {
+          if (mid - step >= 0) order.push(mid - step);
+          if (mid + step < bayCount) order.push(mid + step);
+        }
+        for (let i = 0; i < rem; i++) out[order[i]] += 1;
+      } else {
+        for (let i = 0; i < N; i++) {
+          const idx = N === 1
+            ? Math.floor((bayCount - 1) / 2)
+            : Math.round((i * (bayCount - 1)) / (N - 1));
+          out[idx] += 1;
+        }
+      }
+      return out;
+    }
+    // 'split': symmetric outer flanks
+    const left = Math.ceil(N / 2);
+    out[0] = left;
+    out[bayCount - 1] += N - left;
+    return out;
+  }
+
+  function normalizeCounts(raw, N, bayCount) {
+    const out = Array.from({ length: bayCount }, (_, i) => {
+      const v = Array.isArray(raw) ? Math.floor(Number(raw[i])) : 0;
+      return Number.isFinite(v) && v > 0 ? v : 0;
+    });
+    let sum = out.reduce((s, c) => s + c, 0);
+    while (sum > N) {
+      let maxIdx = 0;
+      for (let i = 1; i < bayCount; i++) if (out[i] > out[maxIdx]) maxIdx = i;
+      out[maxIdx] -= 1;
+      sum -= 1;
+    }
+    while (sum < N) {
+      let idx = out.findIndex((c) => c > 0);
+      if (idx < 0) idx = Math.floor((bayCount - 1) / 2);
+      out[idx] += 1;
+      sum += 1;
+    }
+    return out;
+  }
+
+  function resizeCountsForBays(prevCounts, nextBayCount) {
+    const out = Array(nextBayCount).fill(0);
+    for (let i = 0; i < prevCounts.length; i++) {
+      out[Math.min(i, nextBayCount - 1)] += prevCounts[i];
+    }
+    return out;
+  }
+
+  function adjustCountsForSize(prevCounts, nextN) {
+    const out = [...prevCounts];
+    let sum = out.reduce((s, c) => s + c, 0);
+    while (sum < nextN) {
+      let idx = out.findIndex((c) => c > 0);
+      if (idx < 0) idx = Math.floor((out.length - 1) / 2);
+      out[idx] += 1;
+      sum += 1;
+    }
+    while (sum > nextN) {
+      let maxIdx = 0;
+      for (let i = 1; i < out.length; i++) if (out[i] > out[maxIdx]) maxIdx = i;
+      out[maxIdx] -= 1;
+      sum -= 1;
+    }
+    return out;
+  }
+
+  function formatTopoLabel(counts) {
+    if (!Array.isArray(counts) || !counts.length) return '';
+    if (counts.length <= 6) return counts.join('-');
+    const active = [];
+    counts.forEach((c, i) => { if (c > 0) active.push(`B${i + 1}:${c}`); });
+    if (active.length <= 4) return active.join(' ');
+    return `${active.length}U / ${counts.length}B`;
   }
 
   function assignUnitsByCounts(counts, prevTri) {
-    const units = [[], [], []];
+    const R = counts.length;
+    const units = Array.from({ length: R }, () => []);
     const used = new Set();
     if (prevTri && prevTri.units) {
-      for (let r = 0; r < 3; r++) {
+      const keepBays = Math.min(R, prevTri.units.length);
+      for (let r = 0; r < keepBays; r++) {
         const keep = Math.min(counts[r], prevTri.units[r].length);
         for (let k = 0; k < keep; k++) {
           const nid = prevTri.units[r][k];
@@ -360,12 +452,13 @@
         }
       }
     }
+    const total = counts.reduce((s, c) => s + c, 0);
     const free = [];
-    for (let id = 1; id <= counts[0] + counts[1] + counts[2]; id++) {
+    for (let id = 1; id <= total; id++) {
       if (!used.has(id)) free.push(id);
     }
     let ptr = 0;
-    for (let r = 0; r < 3; r++) {
+    for (let r = 0; r < R; r++) {
       while (units[r].length < counts[r]) units[r].push(free[ptr++]);
     }
     return units;
@@ -379,6 +472,7 @@
   }
 
   function buildTriangulation(counts, unitsInput) {
+    const R = counts.length;
     const units = unitsInput || assignUnitsByCounts(counts, null);
     const positions = new Map();
     const parents = new Map();
@@ -389,24 +483,28 @@
     const mobileIds = [];
     const topoOrder = [];
 
-    for (let r = 0; r < 3; r++) {
+    for (let r = 0; r < R; r++) {
       const list = units[r];
-      if (!list.length) continue;
+      if (!list.length || r + 1 >= BEACONS.length) continue;
       const x0 = BEACON_XS[r];
       const span = BEACON_XS[r + 1] - x0;
-      const scale = span / 400; // 1.625 at 650m span
+      const scale = span / 400; // 1.625 at 650 m span
       const bLeft = BEACONS[r].id;
       const bRight = BEACONS[r + 1].id;
       const chain = [bLeft, bRight, ...list];
+      const rDecay = 0.25;
+      const y1 = 225 * scale;
+      const rawTop = (225 + 165 * ((list.length - 1) - 0.32 * (1 - Math.pow(rDecay, list.length - 1)) / (1 - rDecay))) * scale;
+      const stepFactor = rawTop > 2360 ? (2360 - y1) / Math.max(1, rawTop - y1) : 1;
 
       for (let j = 1; j <= list.length; j++) {
         const nid = list[j - 1];
-        const rDecay = 0.25;
         const rj = Math.pow(rDecay, j - 1);
         const alt = j % 2 === 0 ? 1 : -1;
         const dx400 = 200 + alt * 190 * (1 - rj);
         const y400 = 225 + 165 * ((j - 1) - 0.32 * (1 - rj) / (1 - rDecay));
-        positions.set(nid, { x: x0 + dx400 * scale, y: y400 * scale });
+        const yScaled = y1 + (y400 * scale - y1) * stepFactor;
+        positions.set(nid, { x: x0 + dx400 * scale, y: yScaled });
         parents.set(nid, [chain[j - 1], chain[j]]);
         unitOf.set(nid, r);
         hopOf.set(nid, j);
@@ -454,23 +552,6 @@
     return { valid: order.length === mobileIds.length, order, children };
   }
 
-  function descendantsOf(nid, mobileIds, parentMap) {
-    const desc = new Set();
-    const queue = [nid];
-    while (queue.length) {
-      const cur = queue.shift();
-      for (const cand of mobileIds) {
-        if (cand === cur || desc.has(cand)) continue;
-        const ps = parentMap.get(cand) || [];
-        if (ps.includes(cur)) {
-          desc.add(cand);
-          queue.push(cand);
-        }
-      }
-    }
-    return desc;
-  }
-
   function circumcenter(a, b, c) {
     const d = 2 * (a.x * (b.y - c.y) + b.x * (c.y - a.y) + c.x * (a.y - b.y));
     if (Math.abs(d) < 1e-6 || !isStrictlyAcute(a, b, c)) {
@@ -487,7 +568,7 @@
 
   function closestBeacons(pt) {
     const arr = BEACONS.map((b) => ({ id: b.id, d: dist(pt.x, pt.y, b.x, b.y) })).sort((a, b) => a.d - b.d);
-    return { parents: [arr[0].id, arr[1].id], aux: arr[2].id };
+    return { parents: [arr[0].id, arr[1].id], aux: arr[2] ? arr[2].id : null };
   }
 
   function dualWithdrawalLegs(tri, nid, berthPos) {
@@ -574,12 +655,16 @@
     const movingIds = srcTri.mobileIds.filter((id) => !prefix.has(id));
     if (!movingIds.length) return { prefix, moves: [], srcTri, dstTri };
 
-    const berthCenter = 1400;
-    const berthStart = berthCenter - 0.5 * (movingIds.length - 1) * BERTH_SPACING;
+    const minBx = BEACON_XS[0];
+    const maxBx = BEACON_XS[BEACON_XS.length - 1];
+    const coastSpan = Math.max(400, maxBx - minBx);
+    const spacing = Math.min(BERTH_SPACING, Math.max(52, (coastSpan + 120) / Math.max(1, movingIds.length)));
+    const berthCenter = 0.5 * (minBx + maxBx);
+    const berthStart = berthCenter - 0.5 * (movingIds.length - 1) * spacing;
     const berthPosMap = new Map();
     const berthParMap = new Map();
     movingIds.forEach((nid, i) => {
-      const bp = { x: clamp(berthStart + i * BERTH_SPACING, 480, 2320), y: H_BERTH };
+      const bp = { x: clamp(berthStart + i * spacing, Math.max(200, minBx - 60), Math.min(2600, maxBx + 60)), y: H_BERTH };
       berthPosMap.set(nid, bp);
       berthParMap.set(nid, closestBeacons(bp));
     });
@@ -722,75 +807,13 @@
     return { ok, types: [...types], badNodes, badEdges, badPairs };
   }
 
-  function autoWireDagFromPositions(keepCurrentOrder = false) {
-    if (!state) return;
-    const ids = [...state.tri.mobileIds];
-    // Sort by altitude y ascending so nodes closer to shoreline anchor higher nodes
-    ids.sort((a, b) => state.pos.get(a).y - state.pos.get(b).y || a - b);
-    const anchored = [...BEACONS.map((b) => ({ id: b.id, x: b.x, y: b.y }))];
-    const newParents = new Map();
-
-    for (const nid of ids) {
-      const u = state.pos.get(nid);
-      let bestPair = [anchored[0].id, anchored[1].id];
-      let bestCost = Infinity;
-      for (let i = 0; i < anchored.length; i++) {
-        for (let j = i + 1; j < anchored.length; j++) {
-          const p1 = anchored[i];
-          const p2 = anchored[j];
-          const d1 = dist(u.x, u.y, p1.x, p1.y);
-          const d2 = dist(u.x, u.y, p2.x, p2.y);
-          const maxD = Math.max(d1, d2);
-          const sinT = Math.abs(cross(u.x, u.y, p1.x, p1.y, p2.x, p2.y)) / Math.max(1, d1 * d2);
-          const rangePen = maxD > MAX_LINK_M ? (maxD - MAX_LINK_M) * 14 + 2500 : 0;
-          const colPen = sinT < 0.2 ? (0.25 - sinT) * 1800 : 0;
-          const cost = d1 + d2 + rangePen + colPen + Math.max(p1.y, p2.y) * 0.12;
-          if (cost < bestCost) {
-            bestCost = cost;
-            bestPair = [p1.id, p2.id];
-          }
-        }
-      }
-      newParents.set(nid, bestPair);
-      anchored.push({ id: nid, x: u.x, y: Math.max(Y_MIN_SEA, u.y) });
-    }
-
-    state.activeParents = newParents;
-    state.tri.parents = new Map([...newParents.entries()].map(([k, v]) => [k, [...v]]));
-    state.tri.topoOrder = computeTopoFromParents(state.tri.mobileIds, state.activeParents).order;
-    state.tri.canDirectTransfer = false;
-    state.customDag = true;
-    recomputeUncertainties();
-    const diag = validateFeasibility();
-    state.violations = diag.ok ? null : diag;
-    if (state.phase === 'INVALID' && diag.ok) state.phase = 'READY';
-    else if (!diag.ok && !keepCurrentOrder) state.phase = 'INVALID';
-    updateHudDom(true);
-    draw();
-  }
-
-  function autoFixPositionsPreservingDag() {
+  function autoFixPositionsPreservingLadder() {
     if (!state) return;
     const ids = state.tri.mobileIds;
-    let topoCheck = computeTopoFromParents(ids, state.activeParents);
-    const hasValidDagShape = topoCheck.valid && ids.every((id) => {
-      const ps = state.activeParents.get(id) || [];
-      return ps.length === 2 && ps[0] !== ps[1] &&
-        (state.pos.has(ps[0]) || BEACON_MAP.has(ps[0])) &&
-        (state.pos.has(ps[1]) || BEACON_MAP.has(ps[1]));
-    });
-
-    // Preserve user DAG whenever it is a valid acyclic 2-parent graph; only repair missing/cyclic edges
-    if (!hasValidDagShape) {
-      autoWireDagFromPositions(true);
-      topoCheck = computeTopoFromParents(ids, state.activeParents);
-    }
-
-    const topo = topoCheck.order;
+    const topoCheck = computeTopoFromParents(ids, state.activeParents);
+    const topo = topoCheck.valid ? topoCheck.order : state.tri.topoOrder;
     const safeCap = 785;
 
-    // Iteratively relax mobile parents together when their child's parents are > 2*safeCap apart,
-    // then solve child coordinates strictly inside the intersection of its 2 preserved parent disks.
     for (let outer = 0; outer < 14; outer++) {
       for (const nid of topo) {
         const ps = state.activeParents.get(nid);
@@ -850,7 +873,6 @@
       }
     }
 
-    // Gentle separation while preserving each UAV's fixed parent disks
     for (let pass = 0; pass < 4; pass++) {
       for (let i = 0; i < topo.length; i++) {
         for (let j = i + 1; j < topo.length; j++) {
@@ -874,14 +896,6 @@
       state.phase = 'READY';
       addSpark(1400, 320, '#169CF0', 10);
     } else {
-      // Check if an impossible pair of fixed coastal beacons exceeds 2 * MAX_LINK_M
-      diag.impossibleFixedPair = ids.some((id) => {
-        const ps = state.activeParents.get(id) || [];
-        if (ps.length !== 2 || !BEACON_MAP.has(ps[0]) || !BEACON_MAP.has(ps[1])) return false;
-        const b1 = BEACON_MAP.get(ps[0]);
-        const b2 = BEACON_MAP.get(ps[1]);
-        return dist(b1.x, b1.y, b2.x, b2.y) > MAX_LINK_M * 1.98;
-      });
       state.violations = diag;
       state.phase = 'INVALID';
     }
@@ -953,19 +967,23 @@
     gridCtx.putImageData(gridImgData, 0, 0);
   }
 
-  // --- Reachability & Adaptive Target Selection ---
+  // --- Reachability & Anti-Thrashing Adaptive Target Selection ---
   function unitMaxReachY(k) {
     if (k <= 0) return 0;
+    const span = BEACON_XS.length >= 2 ? BEACON_XS[1] - BEACON_XS[0] : 650;
+    if (k === 1) {
+      return Math.min(795, Math.sqrt(Math.max(0, SAFE_LINK_M * SAFE_LINK_M - (0.5 * span) ** 2))) + config.rangeM;
+    }
+    const scale = Math.max(1.25, span / 400);
     const rj = Math.pow(0.25, k - 1);
-    const nomY = (225 + 165 * ((k - 1) - 0.32 * (1 - rj) / 0.75)) * 1.625;
-    // Physically bounded by 835m link disks across hops + active sensor range
-    const hardMax = k === 1 ? 765 : Math.min(nomY * 1.15 + 180, 825 + Math.max(0, k - 2) * 320);
+    const nomY = (225 + 165 * ((k - 1) - 0.32 * (1 - rj) / 0.75)) * scale;
+    const hardMax = Math.min(nomY * 1.15 + 180, 825 + Math.max(0, k - 2) * 320);
     return hardMax + config.rangeM;
   }
 
   function unitXBand(r, k) {
-    if (k <= 0) return [99999, -99999];
-    const pad = 260 + Math.min(260, k * 35);
+    if (k <= 0 || r + 1 >= BEACON_XS.length) return [99999, -99999];
+    const pad = 260 + Math.min(340, k * 42);
     return [BEACON_XS[r] - pad, BEACON_XS[r + 1] + pad];
   }
 
@@ -973,11 +991,13 @@
     let reachable = 0;
     let totalUns = 0;
     let activeCols = 0;
-    for (let r = 0; r < 3; r++) if (counts[r] > 0) activeCols++;
-    const bands = [0, 1, 2].map((r) => ({
-      k: counts[r],
-      band: unitXBand(r, counts[r]),
-      maxY: unitMaxReachY(counts[r])
+    let unsXSum = 0;
+    const R = counts.length;
+    for (let r = 0; r < R; r++) if (counts[r] > 0) activeCols++;
+    const bands = counts.map((k, r) => ({
+      k,
+      band: unitXBand(r, k),
+      maxY: unitMaxReachY(k)
     }));
     const st = updateCoverageStat() >= 94 ? 1 : 2;
     for (let iy = 0; iy < NY; iy += st) {
@@ -986,34 +1006,83 @@
         const idx = iy * NX + ix;
         if (!cellValid[idx] || cellLit[idx]) continue;
         totalUns += 1;
+        const cx = GRID_X0 + (ix + 0.5) * CELL_SIZE;
+        unsXSum += cx;
         for (const b of bands) {
-          if (b.k > 0 && cy <= b.maxY && (GRID_X0 + (ix + 0.5) * CELL_SIZE) >= b.band[0] && (GRID_X0 + (ix + 0.5) * CELL_SIZE) <= b.band[1]) {
+          if (b.k > 0 && cy <= b.maxY && cx >= b.band[0] && cx <= b.band[1]) {
             reachable += 1;
             break;
           }
         }
       }
     }
-    return { reachable, totalUns, activeCols };
+    const unsearchedCentroidX = totalUns > 0 ? unsXSum / totalUns : 1400;
+    return { reachable, totalUns, activeCols, st, unsearchedCentroidX };
   }
 
-  function candidatePartitions(N) {
-    const out = [
-      [N, 0, 0],
-      [0, N, 0],
-      [0, 0, N],
-      getPartitionCounts(N, 'split'),
-      getPartitionCounts(N, 'balanced')
-    ];
-    if (N >= 6) {
-      out.push([Math.ceil(N * 0.65), Math.floor(N * 0.35), 0]);
-      out.push([0, Math.floor(N * 0.35), Math.ceil(N * 0.65)]);
+  function candidatePartitions(N, R, centroidX) {
+    if (R <= 1) return [[N]];
+    const out = [];
+    for (let r = 0; r < R; r++) {
+      const single = Array(R).fill(0);
+      single[r] = N;
+      out.push(single);
     }
+    out.push(makePresetCounts(N, R, 'split'));
+    out.push(makePresetCounts(N, R, 'spread'));
+
+    if (R >= 3) {
+      const mid = Math.floor((R - 1) / 2);
+      const a = Math.floor(N / 3);
+      const rem = N - a * 3;
+      const triSplit = Array(R).fill(0);
+      triSplit[0] += a + (rem > 1 ? 1 : 0);
+      triSplit[mid] += a + (rem > 0 ? 1 : 0);
+      triSplit[R - 1] += a;
+      out.push(triSplit);
+
+      if (N >= 4) {
+        const big = Math.ceil(N * 0.65);
+        const small = N - big;
+        const leftMid = Array(R).fill(0);
+        leftMid[0] = big;
+        leftMid[mid] += small;
+        out.push(leftMid);
+
+        const rightMid = Array(R).fill(0);
+        rightMid[mid] = small;
+        rightMid[R - 1] += big;
+        out.push(rightMid);
+      }
+    }
+
+    if (N >= 4 && Number.isFinite(centroidX)) {
+      let cBay = 0;
+      let bestMidDist = Infinity;
+      for (let r = 0; r < R; r++) {
+        const bx = 0.5 * (BEACON_XS[r] + BEACON_XS[r + 1]);
+        if (Math.abs(centroidX - bx) < bestMidDist) { bestMidDist = Math.abs(centroidX - bx); cBay = r; }
+      }
+      if (cBay > 0) {
+        const pairL = Array(R).fill(0);
+        pairL[cBay] = Math.ceil(N * 0.65);
+        pairL[cBay - 1] = N - pairL[cBay];
+        out.push(pairL);
+      }
+      if (cBay + 1 < R) {
+        const pairR = Array(R).fill(0);
+        pairR[cBay] = Math.ceil(N * 0.65);
+        pairR[cBay + 1] = N - pairR[cBay];
+        out.push(pairR);
+      }
+    }
+
     const unique = [];
     const seen = new Set();
     for (const c of out) {
+      if (c.length !== R || c.reduce((s, v) => s + v, 0) !== N) continue;
       const key = c.join('-');
-      if (!seen.has(key) && c[0] + c[1] + c[2] === N) {
+      if (!seen.has(key)) {
         seen.add(key);
         unique.push(c);
       }
@@ -1021,34 +1090,55 @@
     return unique;
   }
 
-  function chooseAdaptiveTarget(curTri) {
+  function chooseAdaptiveTarget(curTri, isStalled = false) {
     const N = curTri.mobileIds.length;
-    const curCounts = curTri.counts || [0, N, 0];
+    const R = Math.max(1, BEACON_XS.length - 1);
+    if (R <= 1) return null;
+    const curCounts = curTri.counts && curTri.counts.length === R ? curTri.counts : config.counts;
+    const curKey = curCounts.join('-');
     const curEval = countReachableUnsearched(curCounts);
     if (curEval.totalUns < 1) return null;
     const curRatio = curEval.reachable / curEval.totalUns;
+    const covNow = updateCoverageStat();
+
+    // Normalize sweep time in physical seconds so reconfiguration overhead is weighted accurately
+    const cellArea = (curEval.st * CELL_SIZE) ** 2;
+    const unsearchedArea = curEval.totalUns * cellArea;
+    const SWEEP_RATE_PER_COL = 52000;
+    const curTimeEst = unsearchedArea / Math.max(1, curEval.activeCols * SWEEP_RATE_PER_COL);
 
     let best = null;
     let bestScore = -1e9;
-    for (const cand of candidatePartitions(N)) {
-      if (curTri.counts && cand.join('-') === curCounts.join('-')) continue;
+    for (const cand of candidatePartitions(N, R, curEval.unsearchedCentroidX)) {
+      const candKey = cand.join('-');
+      if (candKey === curKey) continue;
+
+      // Prevent ping-ponging back to a recently vacated formation unless physically stalled
+      const lastSeen = state?.topoHistory?.get(candKey);
+      if (!isStalled && lastSeen !== undefined && state.time - lastSeen < 48) continue;
+
       const ev = countReachableUnsearched(cand);
       const ratio = ev.reachable / curEval.totalUns;
-      if (ev.reachable < curEval.reachable && ratio < 0.94) continue;
+      if (ev.reachable < curEval.reachable && ratio < 0.96) continue;
 
       const fakeDst = buildTriangulation(cand, assignUnitsByCounts(cand, curTri.counts ? curTri : null));
       const prefix = computeSharedPrefix(curTri, fakeDst);
       const movers = N - prefix.size;
-      const curTimeEst = curEval.totalUns / Math.max(0.7, curEval.activeCols * 1.15) + (1 - curRatio) * 180;
-      const candTimeEst = curEval.totalUns / Math.max(0.7, ev.activeCols * 1.15) + (1 - ratio) * 180 + movers * 3.8;
+      const xferSec = 6 + movers * 3.8;
+      const candTimeEst = unsearchedArea / Math.max(1, ev.activeCols * SWEEP_RATE_PER_COL) + xferSec;
 
-      const unlocksArea = (ratio - curRatio >= 0.04 && ev.reachable - curEval.reachable >= 2) ||
-        (curRatio < 0.99 && ratio > curRatio + 0.01 && curEval.totalUns <= 160) ||
-        (curTri.canDirectTransfer === false && ev.reachable >= curEval.reachable);
-      const bigSpeedup = curRatio >= 0.9 && ratio >= 0.93 && (curTimeEst - candTimeEst) / curTimeEst >= 0.22;
+      const unlocksArea = isStalled
+        ? (ev.reachable > curEval.reachable)
+        : ((curRatio < 0.72 || curEval.reachable <= 40) && ratio - curRatio >= 0.12 && ev.reachable - curEval.reachable >= 8);
+      const bigSpeedup = !isStalled && covNow < 78 && curRatio >= 0.96 &&
+        ratio >= curRatio - 0.005 && ratio >= 0.985 &&
+        ev.activeCols > curEval.activeCols &&
+        candTimeEst <= curTimeEst * 0.72 &&
+        curTimeEst - candTimeEst >= 14;
       if (!unlocksArea && !bigSpeedup) continue;
 
-      const score = (ratio - curRatio) * 1000 + (curTimeEst - candTimeEst);
+      const revisitPenalty = lastSeen !== undefined ? 60 : 0;
+      const score = (ratio - curRatio) * 800 + (curTimeEst - candTimeEst) - revisitPenalty;
       if (score > bestScore) {
         bestScore = score;
         best = fakeDst;
@@ -1074,14 +1164,13 @@
     if (!state) return null;
     return {
       swarmSize: config.swarmSize,
-      formationKey: config.formationKey,
+      beaconCount: config.beaconCount,
+      counts: [...config.counts],
       customPositions: Boolean(state.customPositions),
-      customDag: Boolean(state.customDag),
       uavs: state.tri.mobileIds.map((id) => {
         const p = state.pos.get(id) || { x: 1400, y: 300 };
         return [id, p.x, p.y, state.yaw.get(id) ?? Math.PI * 0.5];
-      }),
-      parents: state.tri.mobileIds.map((id) => [id, [...(state.activeParents.get(id) || [])]])
+      })
     };
   }
 
@@ -1092,11 +1181,10 @@
     return {
       ...(form || {
         swarmSize: config.swarmSize,
-        formationKey: config.formationKey,
+        beaconCount: config.beaconCount,
+        counts: [...config.counts],
         customPositions: false,
-        customDag: false,
-        uavs: [],
-        parents: []
+        uavs: []
       }),
       preset: config.preset,
       mode: config.mode,
@@ -1120,13 +1208,66 @@
     updateUndoButton();
   }
 
+  function renderBayControls() {
+    const grid = document.getElementById('gf-bays-grid');
+    const meta = document.getElementById('gf-bays-meta');
+    if (!grid) return;
+    const displayCounts = (state?.tri?.counts && state.tri.counts.length === config.beaconCount - 1 && (running || state.time > 0))
+      ? state.tri.counts
+      : config.counts;
+    const bayCount = displayCounts.length;
+    const activeUnits = displayCounts.filter((c) => c > 0).length;
+    if (meta) meta.textContent = I18N[lang].unitsSummary(activeUnits, bayCount);
+
+    const html = displayCounts.map((c, idx) => {
+      const a = idx + 1;
+      const b = idx + 2;
+      const pct = config.swarmSize > 0 ? Math.round((c / config.swarmSize) * 100) : 0;
+      const canDec = bayCount > 1 && c > 0;
+      const canInc = bayCount > 1 && c < config.swarmSize;
+      const focusTitle = I18N[lang].focusBay(a, b);
+      return `<div class="bay-card${c > 0 ? ' is-active' : ''}" data-bay="${idx}">
+        <div class="bay-row">
+          <button type="button" class="bay-label-btn" data-bay-focus="${idx}" title="${focusTitle}">B${a}-B${b}</button>
+          <div class="bay-stepper">
+            <button type="button" class="bay-btn" data-bay-adj="${idx}" data-delta="-1" aria-label="Remove UAV from B${a}-B${b}"${canDec ? '' : ' disabled'}>−</button>
+            <span class="bay-count">${c}</span>
+            <button type="button" class="bay-btn" data-bay-adj="${idx}" data-delta="1" aria-label="Add UAV to B${a}-B${b}"${canInc ? '' : ' disabled'}>+</button>
+          </div>
+        </div>
+        <div class="bay-bar"><div class="bay-bar-fill" style="width:${pct}%"></div></div>
+      </div>`;
+    }).join('');
+    grid.innerHTML = html;
+  }
+
   function syncToolbarDom() {
     document.querySelectorAll('[data-gf-preset]').forEach((b) => b.classList.toggle('is-active', b.dataset.gfPreset === config.preset));
-    document.querySelectorAll('[data-gf-size]').forEach((b) => b.classList.toggle('is-active', Number(b.dataset.gfSize) === config.swarmSize));
-    document.querySelectorAll('[data-gf-form]').forEach((b) => b.classList.toggle('is-active', b.dataset.gfForm === config.formationKey));
-    document.querySelectorAll('[data-gf-edit]').forEach((b) => b.classList.toggle('is-active', b.dataset.gfEdit === config.editMode));
     document.querySelectorAll('[data-gf-mode]').forEach((b) => b.classList.toggle('is-active', b.dataset.gfMode === config.mode));
     document.querySelectorAll('[data-gf-speed]').forEach((b) => b.classList.toggle('is-active', Number(b.dataset.gfSpeed) === config.speed));
+
+    const bayCount = config.beaconCount - 1;
+    const activeKey = config.counts.join('-');
+    document.querySelectorAll('[data-gf-layout]').forEach((b) => {
+      const k = b.dataset.gfLayout;
+      const matches = makePresetCounts(config.swarmSize, bayCount, k).join('-') === activeKey;
+      b.classList.toggle('is-active', matches);
+    });
+
+    const suavVal = document.getElementById('gf-suav-val');
+    const suavDec = document.getElementById('gf-suav-dec');
+    const suavInc = document.getElementById('gf-suav-inc');
+    if (suavVal) suavVal.textContent = String(config.swarmSize);
+    if (suavDec) suavDec.disabled = config.swarmSize <= 2;
+    if (suavInc) suavInc.disabled = config.swarmSize >= 12;
+
+    const baseVal = document.getElementById('gf-base-val');
+    const baseDec = document.getElementById('gf-base-dec');
+    const baseInc = document.getElementById('gf-base-inc');
+    if (baseVal) baseVal.textContent = String(config.beaconCount);
+    if (baseDec) baseDec.disabled = config.beaconCount <= 2;
+    if (baseInc) baseInc.disabled = config.beaconCount >= config.swarmSize + 1;
+
     const rangeSlider = document.getElementById('gf-range-slider');
     const rangeOut = document.getElementById('gf-range-val');
     if (rangeSlider) rangeSlider.value = String(config.rangeM);
@@ -1135,6 +1276,8 @@
     const fovOut = document.getElementById('gf-fov-val');
     if (fovSlider) fovSlider.value = String(config.fovDeg);
     if (fovOut) fovOut.textContent = `${config.fovDeg}°`;
+
+    renderBayControls();
     updateUndoButton();
   }
 
@@ -1146,15 +1289,22 @@
     running = false;
     recentFlashes = [];
 
-    const validSize = [6, 9, 12].includes(Number(formSnap.swarmSize)) ? Number(formSnap.swarmSize) : 6;
-    const validForm = ['split', 'deep', 'balanced'].includes(formSnap.formationKey) ? formSnap.formationKey : 'split';
+    const rawN = Math.round(Number(formSnap.swarmSize));
+    const validSize = Number.isFinite(rawN) ? clamp(rawN, 2, 12) : 6;
+    const rawM = Math.round(Number(formSnap.beaconCount));
+    const validBeacons = Number.isFinite(rawM) ? clamp(rawM, 2, validSize + 1) : 4;
     config.swarmSize = validSize;
-    config.formationKey = validForm;
+    config.beaconCount = validBeacons;
+    rebuildBeacons(config.beaconCount);
+
+    const bayCount = config.beaconCount - 1;
+    config.counts = Array.isArray(formSnap.counts) && formSnap.counts.length === bayCount
+      ? normalizeCounts(formSnap.counts, config.swarmSize, bayCount)
+      : makePresetCounts(config.swarmSize, bayCount, 'split');
 
     rebuildCells(false);
 
-    const counts = getPartitionCounts(config.swarmSize, config.formationKey);
-    const tri = buildTriangulation(counts, null);
+    const tri = buildTriangulation(config.counts, null);
     const idSet = new Set(tri.mobileIds);
 
     const uavMap = new Map();
@@ -1168,38 +1318,25 @@
       }
     }
 
-    const parentMap = new Map();
-    if (Array.isArray(formSnap.parents)) {
-      for (const entry of formSnap.parents) {
-        if (!Array.isArray(entry) || entry.length < 2 || !Array.isArray(entry[1])) continue;
-        const [id, ps] = entry;
-        if (idSet.has(id) && ps.every((pid) => BEACON_MAP.has(pid) || idSet.has(pid))) {
-          parentMap.set(id, [...ps]);
-        }
-      }
-    }
-
-    if (uavMap.size !== tri.mobileIds.length || parentMap.size !== tri.mobileIds.length) {
+    if (formSnap.customPositions && uavMap.size !== tri.mobileIds.length) {
       resetSimulation(triggerWave);
       return false;
     }
 
     const pos = new Map();
     const yaw = new Map();
-    const activeParents = new Map();
-    const triParents = new Map();
     for (const id of tri.mobileIds) {
-      const u = uavMap.get(id);
-      pos.set(id, { x: u.x, y: u.y });
-      yaw.set(id, u.yaw);
-      const ps = [...parentMap.get(id)];
-      activeParents.set(id, ps);
-      triParents.set(id, [...ps]);
+      if (formSnap.customPositions && uavMap.has(id)) {
+        const u = uavMap.get(id);
+        pos.set(id, { x: u.x, y: u.y });
+        yaw.set(id, u.yaw);
+      } else {
+        const p = tri.positions.get(id);
+        pos.set(id, { ...p });
+        yaw.set(id, Math.PI * 0.5);
+      }
     }
-    tri.parents = triParents;
-    const tp = computeTopoFromParents(tri.mobileIds, activeParents);
-    if (tp.valid) tri.topoOrder = tp.order;
-    const isCustom = Boolean(formSnap.customPositions || formSnap.customDag);
+    const isCustom = Boolean(formSnap.customPositions);
     tri.canDirectTransfer = !isCustom;
 
     state = {
@@ -1208,25 +1345,25 @@
       tri,
       pos,
       yaw,
-      activeParents,
+      activeParents: new Map([...tri.parents.entries()].map(([id, ps]) => [id, [...ps]])),
       activeAux: new Map(),
       sigma: new Map(),
       rEff: new Map(),
       handovers: 0,
+      reconfigCount: 0,
+      topoHistory: new Map([[config.counts.join('-'), 0]]),
       lastCheckTime: 0,
       cooldownUntil: 6.5,
       lastLitCount: 0,
       lastProgressTime: 0,
       lastProgressCov: 0,
-      unitTargets: [null, null, null],
+      unitTargets: Array(tri.units.length).fill(null),
       transfer: null,
-      customDag: Boolean(formSnap.customDag),
-      customPositions: Boolean(formSnap.customPositions),
+      customPositions: isCustom,
       violations: null,
       history: [{ t: 0, cov: 0, reconfig: false }]
     };
 
-    pointer.selectedUav = -1;
     recomputeUncertainties();
     const diag = validateFeasibility();
     state.violations = diag.ok ? null : diag;
@@ -1277,11 +1414,7 @@
       const parsed = JSON.parse(raw);
       if (!parsed || typeof parsed !== 'object') return false;
       const ok = applySetupSnapshot(parsed, { keepPolicy: false, triggerWave: false });
-      if (ok && (parsed.customPositions || parsed.customDag)) {
-        savedRunStart = captureFormationSnapshot();
-      } else {
-        savedRunStart = null;
-      }
+      savedRunStart = ok && parsed.customPositions ? captureFormationSnapshot() : null;
       syncToolbarDom();
       return ok;
     } catch {
@@ -1293,10 +1426,12 @@
   function resetSimulation(triggerWave = false) {
     running = false;
     recentFlashes = [];
+    config.beaconCount = clamp(config.beaconCount, 2, config.swarmSize + 1);
+    rebuildBeacons(config.beaconCount);
+    config.counts = normalizeCounts(config.counts, config.swarmSize, config.beaconCount - 1);
     rebuildCells(false);
 
-    const counts = getPartitionCounts(config.swarmSize, config.formationKey);
-    const tri = buildTriangulation(counts, null);
+    const tri = buildTriangulation(config.counts, null);
     tri.canDirectTransfer = true;
     const pos = new Map();
     const yaw = new Map();
@@ -1316,20 +1451,22 @@
       sigma: new Map(),
       rEff: new Map(),
       handovers: 0,
+      reconfigCount: 0,
+      topoHistory: new Map([[config.counts.join('-'), 0]]),
       lastCheckTime: 0,
       cooldownUntil: 6.5,
+      lastLitCount: 0,
       lastProgressTime: 0,
       lastProgressCov: 0,
-      unitTargets: [null, null, null],
+      unitTargets: Array(tri.units.length).fill(null),
       transfer: null,
-      customDag: false,
       customPositions: false,
       violations: null,
       history: [{ t: 0, cov: 0, reconfig: false }]
     };
-    pointer.selectedUav = -1;
     recomputeUncertainties();
     if (triggerWave && !motionPaused) scanWave = { active: true, start: performance.now(), duration: 920 };
+    syncToolbarDom();
     updateHudDom(true);
     draw();
   }
@@ -1337,7 +1474,7 @@
   function recomputeUncertainties() {
     if (!state) return;
     const { tri, pos, activeParents, activeAux, sigma, rEff } = state;
-    const loops = state.transfer || state.customDag ? 8 : 1;
+    const loops = state.transfer ? 8 : 1;
     const order = loops > 1 ? tri.mobileIds : tri.topoOrder;
     for (let pass = 0; pass < loops; pass++) {
       for (const nid of order) {
@@ -1543,17 +1680,21 @@
       }
 
       if (tr.moves.every((m) => m.status === 'done')) {
+        state.topoHistory.set(tr.srcTri.counts.join('-'), state.time);
+        state.topoHistory.set(tr.dstTri.counts.join('-'), state.time);
+        state.reconfigCount += 1;
         state.tri = tr.dstTri;
         state.tri.canDirectTransfer = true;
         state.transfer = null;
-        state.customDag = false;
+        state.customPositions = false;
         state.activeAux.clear();
         state.activeParents = new Map([...state.tri.parents.entries()].map(([id, ps]) => [id, [...ps]]));
-        state.unitTargets = [null, null, null];
+        state.unitTargets = Array(state.tri.units.length).fill(null);
         state.phase = 'SEARCHING';
-        state.cooldownUntil = state.time + 10;
+        state.cooldownUntil = state.time + 16;
         state.lastProgressTime = state.time;
         state.lastProgressCov = updateCoverageStat();
+        renderBayControls();
         triggerTopoDecrypt();
       }
     }
@@ -1565,8 +1706,8 @@
     }
 
     const tri = state.tri;
-    if (!state.customDag && tri.units) {
-      for (let r = 0; r < 3; r++) {
+    if (tri.units) {
+      for (let r = 0; r < tri.units.length; r++) {
         const list = tri.units[r];
         if (!list.length) continue;
         const tipId = list[list.length - 1];
@@ -1579,13 +1720,11 @@
           tipPos.x, tipPos.y
         );
         if (!tgt) {
-          // Cross-corridor cleanup within reachable offshore band
           tgt = pickFrontierTarget((cx, cy) => cy <= maxY + 140, tipPos.x, tipPos.y);
         }
         state.unitTargets[r] = tgt;
         if (!tgt) continue;
 
-        // Drive the closest/best-altitude member toward the remaining frontier target
         let refIdx = list.length - 1;
         let bestRefD = Infinity;
         for (let k = 0; k < list.length; k++) {
@@ -1613,7 +1752,6 @@
           const proj = projectToParentConstraints(cur.x + vx * dt, cur.y + vy * dt, tri.parents.get(nid));
           state.pos.set(nid, proj);
 
-          // Aim heading toward closest unsearched 15 m pixel in range so narrow cones clear every edge cell
           const nearSpot = pickClosestUnsearchedNear(proj.x, proj.y, (state.rEff.get(nid) || config.rangeM) * 1.15);
           let aim = state.yaw.get(nid) || Math.PI * 0.5;
           if (nearSpot) aim = Math.atan2(nearSpot.cy - proj.y, nearSpot.cx - proj.x);
@@ -1621,23 +1759,6 @@
           else aim = Math.atan2(tgt.cy - proj.y, tgt.cx - proj.x);
           state.yaw.set(nid, steerYaw(state.yaw.get(nid) || aim, aim, dt, 2.8));
         }
-      }
-    } else {
-      // General centralized sweep along user-custom DAG in topological order
-      const topo = computeTopoFromParents(tri.mobileIds, state.activeParents).order;
-      for (const nid of topo) {
-        if (movingNow.has(nid)) continue;
-        const cur = state.pos.get(nid);
-        const ps = state.activeParents.get(nid) || [];
-        const tgt = pickFrontierTarget(null, cur.x, cur.y);
-        if (!tgt) continue;
-        const vx = clamp((tgt.cx - cur.x) * 0.85, -42, 42);
-        const vy = clamp((tgt.cy - cur.y) * 0.85, -42, 42);
-        const proj = projectToParentConstraints(cur.x + vx * dt, cur.y + vy * dt, ps);
-        state.pos.set(nid, proj);
-        const nearSpot = pickClosestUnsearchedNear(proj.x, proj.y, (state.rEff.get(nid) || config.rangeM) * 1.12);
-        const aim = nearSpot ? Math.atan2(nearSpot.cy - proj.y, nearSpot.cx - proj.x) : Math.atan2(tgt.cy - cur.y, tgt.cx - cur.x);
-        state.yaw.set(nid, steerYaw(state.yaw.get(nid) || aim, aim, dt, 2.2));
       }
     }
 
@@ -1703,14 +1824,15 @@
       config.mode === 'adaptive' &&
       state.phase === 'SEARCHING' &&
       state.time >= state.cooldownUntil &&
-      state.time - state.lastCheckTime >= 2.2
+      state.time - state.lastCheckTime >= 2.5
     ) {
       state.lastCheckTime = state.time;
-      const targetTri = chooseAdaptiveTarget(state.tri);
+      const targetTri = chooseAdaptiveTarget(state.tri, false);
       if (targetTri) {
         state.transfer = buildTransferPlan(state.pos, state.tri, targetTri);
         if (state.transfer.moves.length) {
           state.phase = 'RECONFIGURING';
+          renderBayControls();
           triggerTopoDecrypt();
         }
       }
@@ -1738,17 +1860,18 @@
       return;
     }
 
-    if (state.phase === 'SEARCHING' && state.time - state.lastProgressTime >= 6.5 && state.time > 9) {
+    if (state.phase === 'SEARCHING' && state.time - state.lastProgressTime >= 5.5 && state.time > 8) {
       if (config.mode === 'fixed' && !allCovered) {
         state.phase = 'REACH_LIMIT';
         running = false;
         updateHudDom(true);
       } else if (config.mode === 'adaptive' && !allCovered) {
-        const targetTri = chooseAdaptiveTarget(state.tri);
+        const targetTri = chooseAdaptiveTarget(state.tri, true);
         if (targetTri) {
           state.transfer = buildTransferPlan(state.pos, state.tri, targetTri);
           if (state.transfer.moves.length) {
             state.phase = 'RECONFIGURING';
+            renderBayControls();
             triggerTopoDecrypt();
           } else {
             state.phase = 'REACH_LIMIT';
@@ -1979,8 +2102,6 @@
     // Forward FOV Sensor Cones + Uncertainty Ellipses
     const halfFov = ((config.fovDeg >= 355 ? 360 : config.fovDeg) * Math.PI) / 360;
     const isOmni = config.fovDeg >= 355;
-    const selUav = pointer.selectedUav;
-    const descSet = selUav > 0 ? descendantsOf(selUav, state.tri.mobileIds, state.activeParents) : new Set();
 
     state.tri.mobileIds.forEach((nid) => {
       const u = state.pos.get(nid);
@@ -1991,9 +2112,8 @@
       const yw = state.yaw.get(nid) || Math.PI * 0.5;
       const isBad = state.violations?.badNodes.has(nid);
       const isHovered = pointer.hoverUav === nid;
-      const dim = selUav > 0 && selUav !== nid && !(state.activeParents.get(selUav) || []).includes(nid);
 
-      if (!dim) {
+      {
         const grad = ctx.createRadialGradient(sx, sy, 2, sx, sy, radPx);
         grad.addColorStop(0, isHovered ? 'rgba(22, 156, 240, 0.24)' : 'rgba(22, 156, 240, 0.11)');
         grad.addColorStop(1, 'rgba(22, 156, 240, 0.01)');
@@ -2018,35 +2138,22 @@
       const sigPx = clamp((10 + sig * 1.9) * T.scale, 7, 34);
       ctx.strokeStyle = isBad
         ? 'rgba(255, 90, 110, 0.72)'
-        : state.activeAux.has(nid) ? 'rgba(251, 226, 106, 0.72)' : `rgba(212, 237, 255, ${dim ? 0.12 : 0.34})`;
+        : state.activeAux.has(nid) ? 'rgba(251, 226, 106, 0.72)' : 'rgba(212, 237, 255, 0.34)';
       ctx.lineWidth = isBad ? 1.4 : 0.9;
       ctx.beginPath();
       ctx.ellipse(sx, sy, sigPx * 1.15, sigPx * 0.85, -yw, 0, Math.PI * 2);
       ctx.stroke();
     });
 
-    // Ranging Dependency DAG Edges + Soft-Red Diagnostics + 850m Selection Ring
+    // Ranging Ladder Dependency Edges + Soft-Red Diagnostics
     const badEdgeSet = new Set((state.violations?.badEdges || []).map((e) => `${e.u}:${e.p}`));
     const pulseT = motionPaused ? 0 : (now * 0.0011) % 1;
-
-    if (selUav > 0 && state.pos.has(selUav)) {
-      const su = state.pos.get(selUav);
-      ctx.save();
-      ctx.strokeStyle = 'rgba(212, 237, 255, 0.42)';
-      ctx.lineWidth = 1.2;
-      ctx.setLineDash([6, 5]);
-      ctx.beginPath();
-      ctx.arc(T.toSx(su.x), T.toSy(su.y), MAX_LINK_M * T.scale, 0, Math.PI * 2);
-      ctx.stroke();
-      ctx.restore();
-    }
 
     state.tri.mobileIds.forEach((nid) => {
       const u = state.pos.get(nid);
       const ps = state.activeParents.get(nid) || [];
       const aux = state.activeAux.get(nid);
-      const isHovered = pointer.hoverUav === nid || selUav === nid;
-      const dimmed = selUav > 0 && selUav !== nid;
+      const isHovered = pointer.hoverUav === nid;
 
       ps.forEach((pid, pIdx) => {
         const p = state.pos.get(pid) || BEACON_MAP.get(pid);
@@ -2084,14 +2191,14 @@
             ? 'rgba(255, 255, 255, 0.94)'
             : aux
               ? 'rgba(22, 156, 240, 0.74)'
-              : `rgba(22, 156, 240, ${dimmed ? 0.14 : 0.45})`;
+              : 'rgba(22, 156, 240, 0.45)';
           ctx.lineWidth = isHovered ? 1.8 : 1.1;
           ctx.beginPath();
           ctx.moveTo(ax, ay);
           ctx.lineTo(bx, by);
           ctx.stroke();
 
-          if (!motionPaused && !dimmed && (running || isHovered || aux)) {
+          if (!motionPaused && (running || isHovered || aux)) {
             const frac = (pulseT + (nid * 0.17 + pIdx * 0.5)) % 1;
             ctx.fillStyle = isHovered ? '#FFFFFF' : '#7FD0FF';
             ctx.beginPath();
@@ -2134,37 +2241,10 @@
       ctx.stroke();
     });
 
-    // Active drag-to-link preview line in Link DAG mode
-    if (pointer.dragKind === 'link' && selUav > 0 && state.pos.has(selUav)) {
-      const su = state.pos.get(selUav);
-      const tx = pointer.hoverUav > 0 ? state.pos.get(pointer.hoverUav).x : pointer.hoverBeacon > 0 ? BEACON_MAP.get(pointer.hoverBeacon).x : pointer.wx;
-      const ty = pointer.hoverUav > 0 ? state.pos.get(pointer.hoverUav).y : pointer.hoverBeacon > 0 ? BEACON_MAP.get(pointer.hoverBeacon).y : pointer.wy;
-      const overRange = dist(su.x, su.y, tx, ty) > MAX_LINK_M;
-      const blocked = pointer.hoverUav > 0 && (descSet.has(pointer.hoverUav) || pointer.hoverUav === selUav);
-      ctx.save();
-      ctx.strokeStyle = blocked ? 'rgba(255, 90, 110, 0.85)' : overRange ? '#FF8F6B' : '#FFFFFF';
-      ctx.lineWidth = 1.8;
-      ctx.setLineDash([5, 4]);
-      ctx.beginPath();
-      ctx.moveTo(T.toSx(su.x), T.toSy(su.y));
-      ctx.lineTo(T.toSx(tx), T.toSy(ty));
-      ctx.stroke();
-      ctx.restore();
-    }
-
     // Coastal Beacons (bUAVs)
     BEACONS.forEach((b) => {
       const sx = T.toSx(b.x);
       const sy = T.toSy(b.y);
-      const isCand = selUav > 0;
-      const inRange = isCand && state.pos.has(selUav) && dist(state.pos.get(selUav).x, state.pos.get(selUav).y, b.x, b.y) <= MAX_LINK_M;
-      if (isCand) {
-        ctx.strokeStyle = inRange ? 'rgba(212, 237, 255, 0.72)' : 'rgba(255, 90, 110, 0.35)';
-        ctx.lineWidth = pointer.hoverBeacon === b.id ? 2 : 1.1;
-        ctx.beginPath();
-        ctx.arc(sx, sy, 14, 0, Math.PI * 2);
-        ctx.stroke();
-      }
       ctx.fillStyle = '#080B0E';
       ctx.strokeStyle = '#FFFFFF';
       ctx.lineWidth = 1.8;
@@ -2177,7 +2257,7 @@
       ctx.stroke();
 
       ctx.fillStyle = 'rgba(212, 237, 255, 0.72)';
-      ctx.font = '500 10px "JetBrains Mono", monospace';
+      ctx.font = BEACONS.length >= 10 ? '500 9px "JetBrains Mono", monospace' : '500 10px "JetBrains Mono", monospace';
       ctx.textAlign = 'center';
       ctx.fillText(`b${b.id - 99}`, sx, sy + 20);
     });
@@ -2192,9 +2272,7 @@
       const yw = state.yaw.get(nid) || Math.PI * 0.5;
       const moving = state.activeAux.has(nid) || (state.transfer && state.transfer.moves.some((m) => m.id === nid && m.status === 'active'));
       const isBad = state.violations?.badNodes.has(nid);
-      const isSel = selUav === nid;
       const isHovered = pointer.hoverUav === nid;
-      const isDesc = selUav > 0 && descSet.has(nid);
 
       if (isBad) {
         ctx.fillStyle = `rgba(255, 90, 110, ${0.14 + breath * 0.16})`;
@@ -2202,30 +2280,13 @@
         ctx.arc(sx, sy, 16 + breath * 4, 0, Math.PI * 2);
         ctx.fill();
       }
-      if (selUav > 0 && selUav !== nid) {
-        const su = state.pos.get(selUav);
-        const inR = su && dist(su.x, su.y, u.x, u.y) <= MAX_LINK_M;
-        ctx.strokeStyle = isDesc ? 'rgba(148, 166, 184, 0.22)' : inR ? 'rgba(212, 237, 255, 0.7)' : 'rgba(255, 90, 110, 0.35)';
-        ctx.lineWidth = isHovered ? 2 : 1;
-        ctx.beginPath();
-        ctx.arc(sx, sy, 13, 0, Math.PI * 2);
-        ctx.stroke();
-      }
-      if (isSel) {
-        ctx.strokeStyle = '#FFFFFF';
-        ctx.lineWidth = 1.6;
-        ctx.beginPath();
-        ctx.arc(sx, sy, 14, 0, Math.PI * 2);
-        ctx.stroke();
-      }
 
       // Aerospace arrow aligned to -yaw (0 rad = right, pi/2 = up/offshore)
       ctx.save();
       ctx.translate(sx, sy);
       ctx.rotate(-yw);
-      const s = isHovered || isSel ? 1.25 : 1.0;
-      ctx.fillStyle = isBad ? '#FF5A6E' : moving ? '#FBE26A' : (isHovered || isSel ? '#FFFFFF' : '#169CF0');
-      ctx.globalAlpha = selUav > 0 && isDesc ? 0.35 : 1;
+      const s = isHovered ? 1.25 : 1.0;
+      ctx.fillStyle = isBad ? '#FF5A6E' : moving ? '#FBE26A' : (isHovered ? '#FFFFFF' : '#169CF0');
       ctx.beginPath();
       ctx.moveTo(8 * s, 0);
       ctx.lineTo(-6 * s, -5.2 * s);
@@ -2239,7 +2300,7 @@
       ctx.restore();
     });
 
-    // Polygon Handles (only when not Link DAG focused or when hovered)
+    // Polygon Handles
     vertices.forEach((v, idx) => {
       const sx = T.toSx(v[0]);
       const sy = T.toSy(v[1]);
@@ -2261,7 +2322,7 @@
     });
 
     // Polygon Add Vertex (+) midpoint cue on offshore edges
-    if (pointer.hoverEdgeIdx >= 1 && pointer.hoverEdgePt && vertices.length < 8 && pointer.dragKind === null && config.editMode === 'move') {
+    if (pointer.hoverEdgeIdx >= 1 && pointer.hoverEdgePt && vertices.length < 8 && pointer.dragKind === null) {
       const sx = T.toSx(pointer.hoverEdgePt[0]);
       const sy = T.toSy(pointer.hoverEdgePt[1]);
       ctx.fillStyle = 'rgba(8, 11, 14, 0.9)';
@@ -2338,20 +2399,15 @@
 
       const dict = I18N[lang];
       let tag = `X ${Math.round(pointer.wx)}m  Y ${Math.round(pointer.wy)}m`;
-      if (pointer.hoverEdgeIdx >= 1 && config.editMode === 'move') tag = dict.addVertex;
+      if (pointer.hoverEdgeIdx >= 1) tag = dict.addVertex;
       else if (pointer.hoverVertex >= 0) tag = pointer.hoverVertex < 2 ? `${dict.shoreHint}  X ${Math.round(vertices[pointer.hoverVertex][0])}m` : dict.dragVertex;
       else if (pointer.hoverUav > 0) {
-        if (selUav > 0 && descSet.has(pointer.hoverUav)) tag = `${dict.uav} #${pointer.hoverUav}  ${dict.cycleBlocked}`;
-        else {
-          const sig = (state.sigma.get(pointer.hoverUav) || 0).toFixed(1);
-          const hop = state.tri.hopOf?.get(pointer.hoverUav) || '-';
-          tag = config.editMode === 'move' && !running
-            ? `${dict.uav} #${pointer.hoverUav}  σ ${sig}m  ${dict.dragUav}`
-            : `${dict.uav} #${pointer.hoverUav}  ${hop} ${dict.hops}  σ ${sig}m`;
-          if (state.activeAux.has(pointer.hoverUav)) tag += `  [${dict.auxRef}]`;
-        }
-      } else if (config.editMode === 'dag' && selUav < 0) {
-        tag = dict.linkHint;
+        const sig = (state.sigma.get(pointer.hoverUav) || 0).toFixed(1);
+        const hop = state.tri.hopOf?.get(pointer.hoverUav) || '-';
+        tag = !running
+          ? `${dict.uav} #${pointer.hoverUav}  σ ${sig}m  ${dict.dragUav}`
+          : `${dict.uav} #${pointer.hoverUav}  ${hop} ${dict.hops}  σ ${sig}m`;
+        if (state.activeAux.has(pointer.hoverUav)) tag += `  [${dict.auxRef}]`;
       }
 
       ctx.font = '500 11px "JetBrains Mono", monospace';
@@ -2406,11 +2462,9 @@
   function triggerTopoDecrypt(overrideTarget) {
     const el = document.getElementById('gf-hud-topo');
     if (!el || !state) return;
-    const target = overrideTarget || (state.customDag
-      ? (lang === 'zh' ? '自定义' : 'CUSTOM')
-      : state.transfer
-        ? `${state.tri.counts.join('-')} -> ${state.transfer.dstTri.counts.join('-')}`
-        : state.tri.counts.join('-'));
+    const target = overrideTarget || (state.transfer
+      ? `${formatTopoLabel(state.tri.counts)} -> ${formatTopoLabel(state.transfer.dstTri.counts)}`
+      : formatTopoLabel(state.tri.counts));
     if (topoDecryptFrame) cancelAnimationFrame(topoDecryptFrame);
     if (motionPaused) { el.textContent = target; return; }
     const start = performance.now();
@@ -2418,7 +2472,7 @@
     function step(now) {
       const p = Math.min(1, (now - start) / 320);
       const locked = Math.floor(p * chars.length);
-      el.textContent = chars.map((c, idx) => (idx < locked || c === '-' || c === ' ' || c === '>' || c.charCodeAt(0) > 127 ? c : GLYPHS[Math.floor(Math.random() * 10)])).join('');
+      el.textContent = chars.map((c, idx) => (idx < locked || c === '-' || c === ' ' || c === '>' || c === ':' || c === '/' || c.charCodeAt(0) > 127 ? c : GLYPHS[Math.floor(Math.random() * 10)])).join('');
       if (p < 1) topoDecryptFrame = requestAnimationFrame(step);
       else el.textContent = target;
     }
@@ -2446,11 +2500,9 @@
     if (covEl) covEl.textContent = `${cov.toFixed(1)}%`;
     if (timeEl) timeEl.textContent = `${state.time.toFixed(1)} s`;
 
-    const topoStr = state.customDag
-      ? (lang === 'zh' ? '自定义' : 'CUSTOM')
-      : state.transfer
-        ? `${state.tri.counts.join('-')} -> ${state.transfer.dstTri.counts.join('-')}`
-        : state.tri.counts.join('-');
+    const topoStr = state.transfer
+      ? `${formatTopoLabel(state.tri.counts)} -> ${formatTopoLabel(state.transfer.dstTri.counts)}`
+      : formatTopoLabel(state.tri.counts);
     if (topoEl && (force || topoStr !== lastTopoText)) {
       lastTopoText = topoStr;
       if (force) topoEl.textContent = topoStr;
@@ -2472,22 +2524,17 @@
       if (state.phase === 'INVALID' && state.violations) {
         banner.hidden = false;
         banner.dataset.kind = 'error';
-        if (state.violations.impossibleFixedPair) {
-          bannerText.textContent = dict.errFixedPair;
-          if (fixBtn) fixBtn.hidden = true;
-        } else {
-          const labels = {
-            shore: dict.errShore,
-            collision: dict.errCollision,
-            dag: dict.errDag,
-            range: dict.errRange,
-            collinear: dict.errCollinear
-          };
-          const firstMsg = labels[state.violations.types[0]] || dict.errRange;
-          const extra = state.violations.types.length > 1 ? ` (+${state.violations.types.length - 1} ${dict.errAndMore})` : '';
-          bannerText.textContent = `${firstMsg}${extra}`;
-          if (fixBtn) fixBtn.hidden = false;
-        }
+        const labels = {
+          shore: dict.errShore,
+          collision: dict.errCollision,
+          dag: dict.errDag,
+          range: dict.errRange,
+          collinear: dict.errCollinear
+        };
+        const firstMsg = labels[state.violations.types[0]] || dict.errRange;
+        const extra = state.violations.types.length > 1 ? ` (+${state.violations.types.length - 1} ${dict.errAndMore})` : '';
+        bannerText.textContent = `${firstMsg}${extra}`;
+        if (fixBtn) fixBtn.hidden = false;
       } else if (state.phase === 'REACH_LIMIT') {
         banner.hidden = false;
         banner.dataset.kind = 'warn';
@@ -2540,10 +2587,10 @@
     const wx = T.toWx(sx);
     const wy = T.toWy(sy);
 
-    // Priority 1: polygon midpoint (+) handle when in move mode
+    // Priority 1: polygon midpoint (+) handle
     let hoverEdgeIdx = -1;
     let hoverEdgePt = null;
-    if (config.editMode === 'move' && vertices.length < 8) {
+    if (vertices.length < 8) {
       let minE = 18;
       for (let i = 1; i < vertices.length; i++) {
         const a = vertices[i];
@@ -2571,19 +2618,9 @@
       });
     }
 
-    // Priority 3: Beacons (for Link DAG)
-    let hoverBeacon = -1;
-    if (config.editMode === 'dag' || pointer.dragKind === 'link') {
-      let minB = 20;
-      BEACONS.forEach((b) => {
-        const d = dist(sx, sy, T.toSx(b.x), T.toSy(b.y));
-        if (d < minB) { minB = d; hoverBeacon = b.id; }
-      });
-    }
-
-    // Priority 4: Polygon vertices (only if not overlapping a UAV in Link DAG)
+    // Priority 3: Polygon vertices
     let hoverVertex = -1;
-    if (hoverUav < 0 && config.editMode === 'move') {
+    if (hoverUav < 0) {
       let minV = 18;
       vertices.forEach((v, idx) => {
         const d = dist(sx, sy, T.toSx(v[0]), T.toSy(v[1]));
@@ -2591,38 +2628,7 @@
       });
     }
 
-    return { wx, wy, hoverVertex, hoverEdgeIdx, hoverEdgePt, hoverUav, hoverBeacon };
-  }
-
-  function applyParentRewire(childId, parentId) {
-    if (!state || childId <= 0 || parentId <= 0 || childId === parentId) return false;
-    const desc = descendantsOf(childId, state.tri.mobileIds, state.activeParents);
-    if (desc.has(parentId)) {
-      addSpark(state.pos.get(parentId)?.x || 0, state.pos.get(parentId)?.y || 0, '#FF5A6E', 6);
-      return false;
-    }
-    const curPs = [...(state.activeParents.get(childId) || [])];
-    if (curPs.includes(parentId)) return true;
-    pushUndo();
-    const nextPs = curPs.length >= 2 ? [curPs[1], parentId] : [...curPs, parentId];
-    state.activeParents.set(childId, nextPs);
-    state.tri.parents.set(childId, [...nextPs]);
-    state.tri.canDirectTransfer = false;
-    state.customDag = true;
-    const tp = computeTopoFromParents(state.tri.mobileIds, state.activeParents);
-    if (tp.valid) state.tri.topoOrder = tp.order;
-    recomputeUncertainties();
-    const diag = validateFeasibility();
-    state.violations = diag.ok ? null : diag;
-    if (state.phase === 'INVALID' && diag.ok) state.phase = 'READY';
-    else if (!diag.ok) state.phase = 'INVALID';
-    if (state.time === 0) savedRunStart = null;
-    saveDraft();
-    const targetCoord = state.pos.get(parentId) || BEACON_MAP.get(parentId);
-    if (targetCoord) addSpark(targetCoord.x, targetCoord.y, diag.ok ? '#169CF0' : '#FF5A6E', 7);
-    updateHudDom(true);
-    ensureAnimLoop();
-    return true;
+    return { wx, wy, hoverVertex, hoverEdgeIdx, hoverEdgePt, hoverUav };
   }
 
   canvas.addEventListener('pointerdown', (e) => {
@@ -2639,32 +2645,8 @@
     pointer.hoverEdgeIdx = hit.hoverEdgeIdx;
     pointer.hoverEdgePt = hit.hoverEdgePt;
     pointer.hoverUav = hit.hoverUav;
-    pointer.hoverBeacon = hit.hoverBeacon;
 
-    const dagModeActive = config.editMode === 'dag' || e.shiftKey;
-
-    if (dagModeActive) {
-      if (running) { running = false; updateRunButton(); }
-      const targetCand = hit.hoverUav > 0 ? hit.hoverUav : (hit.hoverBeacon > 0 ? hit.hoverBeacon : -1);
-      if (pointer.selectedUav > 0 && targetCand > 0 && targetCand !== pointer.selectedUav) {
-        applyParentRewire(pointer.selectedUav, targetCand);
-        pointer.dragKind = 'link';
-        canvas.setPointerCapture(e.pointerId);
-        return;
-      }
-      if (hit.hoverUav > 0) {
-        pointer.selectedUav = hit.hoverUav;
-        pointer.dragKind = 'link';
-        canvas.setPointerCapture(e.pointerId);
-        ensureAnimLoop();
-        return;
-      }
-      pointer.selectedUav = -1;
-      draw();
-      return;
-    }
-
-    // Move mode: insert edge vertex (+)
+    // Insert edge vertex (+)
     if (hit.hoverEdgeIdx >= 1) {
       const preSnap = captureSetupSnapshot(true);
       const addedIdx = tryInsertPolygonVertex(hit.hoverEdgeIdx);
@@ -2683,7 +2665,7 @@
       return;
     }
 
-    // Move mode: drag polygon vertex
+    // Drag polygon vertex
     if (hit.hoverVertex >= 0) {
       pendingDrag = {
         snapshot: captureSetupSnapshot(true),
@@ -2701,7 +2683,7 @@
       return;
     }
 
-    // Move mode: freely drag UAV initial position (pauses cleanly if active)
+    // Freely drag UAV initial position (pauses cleanly if active)
     if (hit.hoverUav > 0 && state.phase !== 'RECONFIGURING') {
       if (running) { running = false; updateRunButton(); }
       const uPos = state.pos.get(hit.hoverUav);
@@ -2777,7 +2759,6 @@
     pointer.hoverEdgeIdx = hit.hoverEdgeIdx;
     pointer.hoverEdgePt = hit.hoverEdgePt;
     pointer.hoverUav = hit.hoverUav;
-    pointer.hoverBeacon = hit.hoverBeacon;
     canvas.style.cursor = hit.hoverVertex >= 0 || hit.hoverUav > 0 ? 'grab' : (hit.hoverEdgeIdx >= 1 ? 'copy' : 'crosshair');
     draw();
   });
@@ -2814,14 +2795,6 @@
       addSpark(vertices[idx][0], vertices[idx][1], '#169CF0', 8);
       if (!motionPaused) scanWave = { active: true, start: performance.now(), duration: 760 };
       ensureAnimLoop();
-    } else if (kind === 'link' && pointer.selectedUav > 0) {
-      const rect = canvas.getBoundingClientRect();
-      const hit = hitTest(e.clientX - rect.left, e.clientY - rect.top);
-      const targetCand = hit.hoverUav > 0 ? hit.hoverUav : (hit.hoverBeacon > 0 ? hit.hoverBeacon : -1);
-      if (targetCand > 0 && targetCand !== pointer.selectedUav) {
-        applyParentRewire(pointer.selectedUav, targetCand);
-      }
-      draw();
     } else if (kind === 'pan' && !panMoved && !running) {
       addSpark(pointer.wx, pointer.wy, '#169CF0', 5);
       ensureAnimLoop();
@@ -2836,7 +2809,6 @@
       pointer.hoverEdgeIdx = -1;
       pointer.hoverEdgePt = null;
       pointer.hoverUav = -1;
-      pointer.hoverBeacon = -1;
       draw();
     }
   });
@@ -2910,7 +2882,7 @@
     config.preset = preset;
     vertices = PRESETS[preset].map((v) => [...v]);
     cam = { zoom: 1, panX: 0, panY: 0 };
-    const hasCustom = Boolean(state?.customPositions || state?.customDag || (savedRunStart && (savedRunStart.customPositions || savedRunStart.customDag)));
+    const hasCustom = Boolean(state?.customPositions || (savedRunStart && savedRunStart.customPositions));
     if (hasCustom) {
       if (state.time > 0 && savedRunStart) {
         restoreFormationSnapshot(savedRunStart, true);
@@ -2934,28 +2906,116 @@
     ensureAnimLoop();
   });
 
-  bindChipGroup('[data-gf-size]', 'gfSize', (val) => {
-    const nextSize = Number(val) || 6;
-    if (nextSize === config.swarmSize && !state?.customPositions && !state?.customDag) return;
+  function setSwarmSize(nextN) {
+    const clampedN = clamp(Math.round(nextN), 2, 12);
+    if (clampedN === config.swarmSize) return;
     pushUndo();
-    config.swarmSize = nextSize;
+    config.swarmSize = clampedN;
+    if (config.beaconCount > clampedN + 1) {
+      config.beaconCount = clampedN + 1;
+      rebuildBeacons(config.beaconCount);
+      config.counts = resizeCountsForBays(config.counts, config.beaconCount - 1);
+    }
+    config.counts = adjustCountsForSize(config.counts, config.swarmSize);
     savedRunStart = null;
     resetSimulation(false);
     saveDraft();
-  });
+  }
 
-  bindChipGroup('[data-gf-form]', 'gfForm', (val) => {
+  function setBeaconCount(nextM) {
+    const clampedM = clamp(Math.round(nextM), 2, config.swarmSize + 1);
+    if (clampedM === config.beaconCount) return;
     pushUndo();
-    config.formationKey = val || 'split';
+    config.beaconCount = clampedM;
+    rebuildBeacons(config.beaconCount);
+    config.counts = resizeCountsForBays(config.counts, config.beaconCount - 1);
     savedRunStart = null;
     resetSimulation(false);
     saveDraft();
+  }
+
+  function adjustBayCount(bayIdx, delta) {
+    const bayCount = config.beaconCount - 1;
+    if (bayCount <= 1 || bayIdx < 0 || bayIdx >= bayCount) return;
+    const baseCounts = (state?.tri?.counts && state.tri.counts.length === bayCount && (running || state.time > 0))
+      ? [...state.tri.counts]
+      : [...config.counts];
+    if (delta > 0) {
+      if (baseCounts[bayIdx] >= config.swarmSize) return;
+      let donor = -1;
+      let donorVal = 0;
+      let donorDist = Infinity;
+      for (let i = 0; i < bayCount; i++) {
+        if (i === bayIdx || baseCounts[i] <= 0) continue;
+        const d = Math.abs(i - bayIdx);
+        if (baseCounts[i] > donorVal || (baseCounts[i] === donorVal && d < donorDist)) {
+          donorVal = baseCounts[i];
+          donorDist = d;
+          donor = i;
+        }
+      }
+      if (donor < 0) return;
+      pushUndo();
+      baseCounts[donor] -= 1;
+      baseCounts[bayIdx] += 1;
+    } else {
+      if (baseCounts[bayIdx] <= 0) return;
+      let recipient = -1;
+      let minDist = Infinity;
+      for (let i = 0; i < bayCount; i++) {
+        if (i === bayIdx || baseCounts[i] <= 0) continue;
+        const d = Math.abs(i - bayIdx);
+        if (d < minDist) { minDist = d; recipient = i; }
+      }
+      if (recipient < 0) recipient = bayIdx + 1 < bayCount ? bayIdx + 1 : bayIdx - 1;
+      pushUndo();
+      baseCounts[bayIdx] -= 1;
+      baseCounts[recipient] += 1;
+    }
+    config.counts = baseCounts;
+    savedRunStart = null;
+    resetSimulation(false);
+    saveDraft();
+  }
+
+  function focusBay(bayIdx) {
+    const bayCount = config.beaconCount - 1;
+    if (bayIdx < 0 || bayIdx >= bayCount) return;
+    const cur = (state?.tri?.counts && (running || state.time > 0)) ? state.tri.counts : config.counts;
+    if (cur[bayIdx] === config.swarmSize && !state?.customPositions && state.time === 0) return;
+    pushUndo();
+    config.counts = Array.from({ length: bayCount }, (_, i) => (i === bayIdx ? config.swarmSize : 0));
+    savedRunStart = null;
+    resetSimulation(false);
+    saveDraft();
+  }
+
+  document.getElementById('gf-suav-dec')?.addEventListener('click', () => setSwarmSize(config.swarmSize - 1));
+  document.getElementById('gf-suav-inc')?.addEventListener('click', () => setSwarmSize(config.swarmSize + 1));
+  document.getElementById('gf-base-dec')?.addEventListener('click', () => setBeaconCount(config.beaconCount - 1));
+  document.getElementById('gf-base-inc')?.addEventListener('click', () => setBeaconCount(config.beaconCount + 1));
+
+  document.querySelectorAll('[data-gf-layout]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      pushUndo();
+      const key = btn.dataset.gfLayout || 'split';
+      config.counts = makePresetCounts(config.swarmSize, config.beaconCount - 1, key);
+      savedRunStart = null;
+      resetSimulation(false);
+      saveDraft();
+    });
   });
 
-  bindChipGroup('[data-gf-edit]', 'gfEdit', (val) => {
-    config.editMode = val === 'dag' ? 'dag' : 'move';
-    if (config.editMode === 'move') pointer.selectedUav = -1;
-    draw();
+  document.getElementById('gf-bays-grid')?.addEventListener('click', (e) => {
+    const adjBtn = e.target.closest('[data-bay-adj]');
+    if (adjBtn) {
+      adjustBayCount(Number(adjBtn.dataset.bayAdj), Number(adjBtn.dataset.delta));
+      return;
+    }
+    const focusBtn = e.target.closest('[data-bay-focus]');
+    if (focusBtn) {
+      focusBay(Number(focusBtn.dataset.bayFocus));
+    }
   });
 
   bindChipGroup('[data-gf-mode]', 'gfMode', (val) => {
@@ -2996,19 +3056,9 @@
     draw();
   });
 
-  document.getElementById('gf-autodag-btn')?.addEventListener('click', () => {
-    pushUndo();
-    if (running) { running = false; updateRunButton(); }
-    autoWireDagFromPositions(false);
-    if (state.time === 0) savedRunStart = null;
-    saveDraft();
-    addSpark(1400, 320, '#169CF0', 8);
-    ensureAnimLoop();
-  });
-
   document.getElementById('gf-autofix-btn')?.addEventListener('click', () => {
     pushUndo();
-    autoFixPositionsPreservingDag();
+    autoFixPositionsPreservingLadder();
     if (state.time === 0) savedRunStart = null;
     saveDraft();
     ensureAnimLoop();
@@ -3047,7 +3097,6 @@
         saveDraft();
       }
       state.violations = null;
-      pointer.selectedUav = -1;
       running = true;
       if (state.phase === 'READY' || state.phase === 'INVALID') {
         state.phase = 'SEARCHING';
@@ -3067,7 +3116,7 @@
     if (!undoStack.length) return;
     const snap = undoStack.pop();
     applySetupSnapshot(snap, { keepPolicy: true, triggerWave: false });
-    savedRunStart = (snap.customPositions || snap.customDag) ? captureFormationSnapshot() : null;
+    savedRunStart = snap.customPositions ? captureFormationSnapshot() : null;
     saveDraft();
     ensureAnimLoop();
   }
@@ -3094,7 +3143,7 @@
       if (savedRunStart) restoreFormationSnapshot(savedRunStart, true);
       else resetSimulation(true);
     } else {
-      const isCustomized = state.customPositions || state.customDag || !verticesEqual(vertices, PRESETS[config.preset]);
+      const isCustomized = state.customPositions || !verticesEqual(vertices, PRESETS[config.preset]);
       if (isCustomized) pushUndo();
       savedRunStart = null;
       vertices = PRESETS[config.preset].map((v) => [...v]);
@@ -3107,6 +3156,7 @@
 
   window.addEventListener('sy:language', (e) => {
     lang = e.detail?.language === 'zh' ? 'zh' : 'en';
+    renderBayControls();
     updateHudDom(true);
     draw();
   });

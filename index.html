@@ -222,7 +222,7 @@
         <div class="sandbox-header">
           <div>
             <h2 id="sandbox-title" data-i18n="sandboxTitle">Try for yourself.</h2>
-            <p class="sandbox-sub" data-i18n="sandboxSub">Edit coastal polygon edges, drag initial UAV positions or wire a 2-parent DAG, adjust heading FOV, and run.</p>
+            <p class="sandbox-sub" data-i18n="sandboxSub">Edit coastal polygon edges, tune SUAVs, coastal bases, and Ladder units per bay, drag initial positions, adjust heading FOV, and run.</p>
           </div>
           <div class="sandbox-actions">
             <div class="star-border-btn" id="gf-run-btn" data-state="READY">
@@ -246,27 +246,27 @@
             </div>
           </div>
           <div class="sandbox-ctrl">
-            <span class="ctrl-label" data-i18n="ctrlSwarm">Swarm</span>
-            <div class="ctrl-chips">
-              <button type="button" class="ctrl-chip is-active" data-gf-size="6">6</button>
-              <button type="button" class="ctrl-chip" data-gf-size="9">9</button>
-              <button type="button" class="ctrl-chip" data-gf-size="12">12</button>
+            <span class="ctrl-label" data-i18n="ctrlSuavs">SUAVs</span>
+            <div class="ctrl-stepper" role="group" aria-label="Searching UAV count">
+              <button type="button" class="stepper-btn" id="gf-suav-dec" aria-label="Decrease SUAVs">−</button>
+              <span class="stepper-val" id="gf-suav-val">6</span>
+              <button type="button" class="stepper-btn" id="gf-suav-inc" aria-label="Increase SUAVs">+</button>
             </div>
           </div>
           <div class="sandbox-ctrl">
-            <span class="ctrl-label" data-i18n="ctrlInit">Initial</span>
-            <div class="ctrl-chips">
-              <button type="button" class="ctrl-chip is-active" data-gf-form="split" data-i18n="formSplit">Split</button>
-              <button type="button" class="ctrl-chip" data-gf-form="deep" data-i18n="formDeep">Deep Spine</button>
-              <button type="button" class="ctrl-chip" data-gf-form="balanced" data-i18n="formCol">3-Col</button>
+            <span class="ctrl-label" data-i18n="ctrlBases">Bases</span>
+            <div class="ctrl-stepper" role="group" aria-label="Coastal base station count">
+              <button type="button" class="stepper-btn" id="gf-base-dec" aria-label="Decrease bases">−</button>
+              <span class="stepper-val" id="gf-base-val">4</span>
+              <button type="button" class="stepper-btn" id="gf-base-inc" aria-label="Increase bases">+</button>
             </div>
           </div>
           <div class="sandbox-ctrl">
-            <span class="ctrl-label" data-i18n="ctrlEdit">Interact</span>
+            <span class="ctrl-label" data-i18n="ctrlLayout">Layout</span>
             <div class="ctrl-chips">
-              <button type="button" class="ctrl-chip is-active" data-gf-edit="move" data-i18n="editMove">Move</button>
-              <button type="button" class="ctrl-chip" data-gf-edit="dag" data-i18n="editDag">Link DAG</button>
-              <button type="button" class="ctrl-chip ctrl-chip-util" id="gf-autodag-btn" data-i18n="btnAutoDag">Auto-DAG</button>
+              <button type="button" class="ctrl-chip is-active" data-gf-layout="split" data-i18n="layoutSplit">Split</button>
+              <button type="button" class="ctrl-chip" data-gf-layout="deep" data-i18n="layoutSingle">Single</button>
+              <button type="button" class="ctrl-chip" data-gf-layout="spread" data-i18n="layoutSpread">Spread</button>
             </div>
           </div>
           <div class="sandbox-ctrl">
@@ -318,6 +318,13 @@
               <button id="gf-zoom-out" type="button" aria-label="Zoom out">−</button>
               <button id="gf-zoom-fit" type="button" data-i18n="zoomFit">Fit</button>
             </div>
+          </div>
+          <div class="sandbox-bays" aria-label="Ladder units per consecutive coastal base pair">
+            <div class="bays-head">
+              <span class="bays-title" data-i18n="baysTitle">Ladder Units per Base Pair</span>
+              <span class="bays-meta" id="gf-bays-meta">2 UNITS / 3 BAYS</span>
+            </div>
+            <div class="bays-grid" id="gf-bays-grid"></div>
           </div>
         </div>
 
