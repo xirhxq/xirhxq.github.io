@@ -21,7 +21,7 @@
   const PX_PER_CELL = 3; // Offscreen ImageData resolution: 570 x 516
 
   const MAX_LINK_M = 850;
-  const SAFE_LINK_M = 825;
+  const SAFE_LINK_M = 835;
   const D_SAFE_M = 44;
   const Y_MIN_SEA = 85;
   const H_BERTH = 120;
@@ -31,8 +31,8 @@
 
   const PRESETS = {
     narrow_deep: [[960, 0], [1840, 0], [1800, 1120], [1400, 2240], [1000, 1120]],
-    wide_coastal: [[200, 0], [2600, 0], [2520, 1040], [1400, 1220], [280, 1040]],
-    oblique_bay: [[320, 0], [2380, 0], [2540, 960], [1840, 2400], [520, 1340]]
+    wide_coastal: [[200, 0], [2600, 0], [2520, 900], [1400, 1080], [280, 900]],
+    oblique_bay: [[320, 0], [2380, 0], [2540, 960], [1840, 2320], [520, 1340]]
   };
 
   const I18N = {
@@ -61,6 +61,7 @@
       errDag: 'Invalid 2-parent DAG or cycle detected',
       errRange: 'Link exceeds 850 m ranging limit',
       errCollinear: 'Near-collinear triangulation parents',
+      errFixedPair: 'Fixed coastal beacons > 1700 m apart; rewire DAG or click Auto-DAG',
       errAndMore: 'more'
     },
     zh: {
@@ -88,6 +89,7 @@
       errDag: '依赖图缺少双父锚定或存在环路',
       errRange: '测距依赖边超出 850 m 上限',
       errCollinear: '双父与子机接近共线（定位退化）',
+      errFixedPair: '所选固定信标间距超过 1700 m，该拓扑下无可行解（请调整连线或点“自动 DAG”）',
       errAndMore: '项'
     }
   };
@@ -761,68 +763,122 @@
     draw();
   }
 
-  function autoFixPositionsAndDag() {
+  function autoFixPositionsPreservingDag() {
     if (!state) return;
-    // Step 1: ensure acyclic 2-parent DAG anchored from coast outward
-    autoWireDagFromPositions(true);
-    const topo = computeTopoFromParents(state.tri.mobileIds, state.activeParents).order;
+    const ids = state.tri.mobileIds;
+    let topoCheck = computeTopoFromParents(ids, state.activeParents);
+    const hasValidDagShape = topoCheck.valid && ids.every((id) => {
+      const ps = state.activeParents.get(id) || [];
+      return ps.length === 2 && ps[0] !== ps[1] &&
+        (state.pos.has(ps[0]) || BEACON_MAP.has(ps[0])) &&
+        (state.pos.has(ps[1]) || BEACON_MAP.has(ps[1]));
+    });
 
-    // Step 2: pull any UAV onto feasible sea half-plane, <= 780m parent disks, non-collinear, separated
-    for (const nid of topo) {
-      const cur = state.pos.get(nid);
-      let x = clamp(cur.x, 120, 2680);
-      let y = clamp(cur.y, 130, 2400);
-      const ps = state.activeParents.get(nid);
-      const p1 = state.pos.get(ps[0]) || BEACON_MAP.get(ps[0]);
-      const p2 = state.pos.get(ps[1]) || BEACON_MAP.get(ps[1]);
-
-      for (let iter = 0; iter < 8; iter++) {
-        for (const p of [p1, p2]) {
-          const d = dist(x, y, p.x, p.y);
-          if (d > 780) {
-            x = p.x + ((x - p.x) / d) * 760;
-            y = p.y + ((y - p.y) / d) * 760;
-          }
-        }
-        // Nudge off collinear line p1 -> p2 while keeping above coastline
-        const baseLen = Math.max(1, dist(p1.x, p1.y, p2.x, p2.y));
-        const sinT = Math.abs(cross(x, y, p1.x, p1.y, p2.x, p2.y)) / Math.max(1, dist(x, y, p1.x, p1.y) * dist(x, y, p2.x, p2.y));
-        if (sinT < 0.25) {
-          const nx = -(p2.y - p1.y) / baseLen;
-          const ny = (p2.x - p1.x) / baseLen;
-          const sign = ny >= 0 ? 1 : -1;
-          x += nx * sign * 110;
-          y += ny * sign * 110;
-        }
-        y = Math.max(120, y);
-      }
-      state.pos.set(nid, { x, y });
+    // Preserve user DAG whenever it is a valid acyclic 2-parent graph; only repair missing/cyclic edges
+    if (!hasValidDagShape) {
+      autoWireDagFromPositions(true);
+      topoCheck = computeTopoFromParents(ids, state.activeParents);
     }
 
-    // Step 3: resolve close collisions gently inside parent disks
+    const topo = topoCheck.order;
+    const safeCap = 785;
+
+    // Iteratively relax mobile parents together when their child's parents are > 2*safeCap apart,
+    // then solve child coordinates strictly inside the intersection of its 2 preserved parent disks.
+    for (let outer = 0; outer < 14; outer++) {
+      for (const nid of topo) {
+        const ps = state.activeParents.get(nid);
+        const p1 = state.pos.get(ps[0]) || BEACON_MAP.get(ps[0]);
+        const p2 = state.pos.get(ps[1]) || BEACON_MAP.get(ps[1]);
+        const d12 = dist(p1.x, p1.y, p2.x, p2.y);
+        if (d12 > safeCap * 1.88) {
+          const midX = 0.5 * (p1.x + p2.x);
+          const midY = Math.max(120, 0.5 * (p1.y + p2.y));
+          if (!BEACON_MAP.has(ps[0])) {
+            const c1 = state.pos.get(ps[0]);
+            state.pos.set(ps[0], { x: c1.x + (midX - c1.x) * 0.45, y: Math.max(120, c1.y + (midY - c1.y) * 0.45) });
+          }
+          if (!BEACON_MAP.has(ps[1])) {
+            const c2 = state.pos.get(ps[1]);
+            state.pos.set(ps[1], { x: c2.x + (midX - c2.x) * 0.45, y: Math.max(120, c2.y + (midY - c2.y) * 0.45) });
+          }
+        }
+      }
+
+      for (const nid of topo) {
+        const cur = state.pos.get(nid);
+        const ps = state.activeParents.get(nid);
+        const p1 = state.pos.get(ps[0]) || BEACON_MAP.get(ps[0]);
+        const p2 = state.pos.get(ps[1]) || BEACON_MAP.get(ps[1]);
+        const d12 = dist(p1.x, p1.y, p2.x, p2.y);
+        let x = clamp(cur.x, 100, 2700);
+        let y = clamp(cur.y, 120, 2460);
+
+        for (let iter = 0; iter < 8; iter++) {
+          for (const p of [p1, p2]) {
+            const d = dist(x, y, p.x, p.y);
+            if (d > safeCap) {
+              x = p.x + ((x - p.x) / d) * (safeCap - 6);
+              y = p.y + ((y - p.y) / d) * (safeCap - 6);
+            }
+          }
+          y = Math.max(120, y);
+        }
+
+        const d1 = Math.max(1, dist(x, y, p1.x, p1.y));
+        const d2 = Math.max(1, dist(x, y, p2.x, p2.y));
+        const sinT = Math.abs(cross(x, y, p1.x, p1.y, p2.x, p2.y)) / (d1 * d2);
+        if (d12 <= safeCap * 1.96 && (d1 > safeCap + 4 || d2 > safeCap + 4 || sinT < 0.22 || y < 120)) {
+          const midX = 0.5 * (p1.x + p2.x);
+          const midY = 0.5 * (p1.y + p2.y);
+          const len = Math.max(1, d12);
+          let nx = -(p2.y - p1.y) / len;
+          let ny = (p2.x - p1.x) / len;
+          if (ny < 0) { nx = -nx; ny = -ny; }
+          const hMax = Math.sqrt(Math.max(0, safeCap * safeCap - (0.5 * d12) ** 2));
+          const offset = clamp(hMax * 0.58, 120, Math.max(120, hMax * 0.85));
+          x = clamp(midX + nx * offset, 100, 2700);
+          y = Math.max(120, midY + ny * offset);
+        }
+        state.pos.set(nid, { x, y });
+      }
+    }
+
+    // Gentle separation while preserving each UAV's fixed parent disks
     for (let pass = 0; pass < 4; pass++) {
       for (let i = 0; i < topo.length; i++) {
         for (let j = i + 1; j < topo.length; j++) {
           const a = state.pos.get(topo[i]);
           const b = state.pos.get(topo[j]);
           const d = dist(a.x, a.y, b.x, b.y);
-          if (d < D_SAFE_M + 12) {
-            const ang = d > 1e-3 ? Math.atan2(b.y - a.y, b.x - a.x) : 0;
-            const push = (D_SAFE_M + 14 - d) * 0.55;
-            b.x += Math.cos(ang) * push;
-            b.y = Math.max(120, b.y + Math.sin(ang) * push);
-            const proj = projectToParentConstraints(b.x, b.y, state.activeParents.get(topo[j]));
+          if (d < D_SAFE_M + 14) {
+            const ang = d > 1e-3 ? Math.atan2(b.y - a.y, b.x - a.x) : 0.4;
+            const push = (D_SAFE_M + 16 - d) * 0.55;
+            const proj = projectToParentConstraints(b.x + Math.cos(ang) * push, Math.max(120, b.y + Math.sin(ang) * push), state.activeParents.get(topo[j]));
             state.pos.set(topo[j], proj);
           }
         }
       }
     }
 
-    // Step 4: re-wire optimal DAG after clamping & verify
-    autoWireDagFromPositions(true);
-    state.violations = null;
-    state.phase = 'READY';
-    addSpark(1400, 320, '#169CF0', 10);
+    recomputeUncertainties();
+    const diag = validateFeasibility();
+    if (diag.ok) {
+      state.violations = null;
+      state.phase = 'READY';
+      addSpark(1400, 320, '#169CF0', 10);
+    } else {
+      // Check if an impossible pair of fixed coastal beacons exceeds 2 * MAX_LINK_M
+      diag.impossibleFixedPair = ids.some((id) => {
+        const ps = state.activeParents.get(id) || [];
+        if (ps.length !== 2 || !BEACON_MAP.has(ps[0]) || !BEACON_MAP.has(ps[1])) return false;
+        const b1 = BEACON_MAP.get(ps[0]);
+        const b2 = BEACON_MAP.get(ps[1]);
+        return dist(b1.x, b1.y, b2.x, b2.y) > MAX_LINK_M * 1.98;
+      });
+      state.violations = diag;
+      state.phase = 'INVALID';
+    }
     updateHudDom(true);
     draw();
   }
@@ -917,10 +973,10 @@
       band: unitXBand(r, counts[r]),
       maxY: unitMaxReachY(counts[r])
     }));
-    // Step by 2 cells for super fast decision estimation
-    for (let iy = 0; iy < NY; iy += 2) {
+    const st = updateCoverageStat() >= 94 ? 1 : 2;
+    for (let iy = 0; iy < NY; iy += st) {
       const cy = GRID_Y0 + (iy + 0.5) * CELL_SIZE;
-      for (let ix = 0; ix < NX; ix += 2) {
+      for (let ix = 0; ix < NX; ix += st) {
         const idx = iy * NX + ix;
         if (!cellValid[idx] || cellLit[idx]) continue;
         totalUns += 1;
@@ -963,7 +1019,7 @@
     const N = curTri.mobileIds.length;
     const curCounts = curTri.counts || [0, N, 0];
     const curEval = countReachableUnsearched(curCounts);
-    if (curEval.totalUns < 12) return null;
+    if (curEval.totalUns < 1) return null;
     const curRatio = curEval.reachable / curEval.totalUns;
 
     let best = null;
@@ -980,7 +1036,9 @@
       const curTimeEst = curEval.totalUns / Math.max(0.7, curEval.activeCols * 1.15) + (1 - curRatio) * 180;
       const candTimeEst = curEval.totalUns / Math.max(0.7, ev.activeCols * 1.15) + (1 - ratio) * 180 + movers * 3.8;
 
-      const unlocksArea = (ratio - curRatio >= 0.06 && ev.reachable - curEval.reachable >= 8) || (curTri.canDirectTransfer === false && ev.reachable >= curEval.reachable);
+      const unlocksArea = (ratio - curRatio >= 0.04 && ev.reachable - curEval.reachable >= 2) ||
+        (curRatio < 0.99 && ratio > curRatio + 0.01 && curEval.totalUns <= 160) ||
+        (curTri.canDirectTransfer === false && ev.reachable >= curEval.reachable);
       const bigSpeedup = curRatio >= 0.9 && ratio >= 0.93 && (curTimeEst - candTimeEst) / curTimeEst >= 0.22;
       if (!unlocksArea && !bigSpeedup) continue;
 
@@ -1094,24 +1152,28 @@
 
   // Centralized implicit frontier target selector across 15m grid
   function pickFrontierTarget(filterFn, anchorX, anchorY) {
-    let best = null;
-    let bestScore = Infinity;
-    for (let iy = 0; iy < NY; iy += 3) {
-      const cy = GRID_Y0 + (iy + 0.5) * CELL_SIZE;
-      for (let ix = 0; ix < NX; ix += 3) {
-        const idx = iy * NX + ix;
-        if (!cellValid[idx] || cellLit[idx]) continue;
-        const cx = GRID_X0 + (ix + 0.5) * CELL_SIZE;
-        if (filterFn && !filterFn(cx, cy)) continue;
-        const d = dist(anchorX, anchorY, cx, cy);
-        const score = d + cy * 0.08;
-        if (score < bestScore) {
-          bestScore = score;
-          best = { cx, cy };
+    const stride = updateCoverageStat() >= 86 ? 1 : 3;
+    const find = (st, fn) => {
+      let best = null;
+      let bestScore = Infinity;
+      for (let iy = 0; iy < NY; iy += st) {
+        const cy = GRID_Y0 + (iy + 0.5) * CELL_SIZE;
+        for (let ix = 0; ix < NX; ix += st) {
+          const idx = iy * NX + ix;
+          if (!cellValid[idx] || cellLit[idx]) continue;
+          const cx = GRID_X0 + (ix + 0.5) * CELL_SIZE;
+          if (fn && !fn(cx, cy)) continue;
+          const d = dist(anchorX, anchorY, cx, cy);
+          const score = d + cy * 0.06;
+          if (score < bestScore) {
+            bestScore = score;
+            best = { cx, cy };
+          }
         }
       }
-    }
-    return best;
+      return best;
+    };
+    return find(stride, filterFn) || (stride > 1 ? find(1, filterFn) : null);
   }
 
   function pickClosestUnsearchedNear(ux, uy, maxRad) {
@@ -1121,9 +1183,9 @@
     const iyMax = clamp(Math.floor((uy + maxRad - GRID_Y0) / CELL_SIZE), 0, NY - 1);
     let best = null;
     let bestD = Infinity;
-    for (let iy = iyMin; iy <= iyMax; iy += 2) {
+    for (let iy = iyMin; iy <= iyMax; iy += 1) {
       const cy = GRID_Y0 + (iy + 0.5) * CELL_SIZE;
-      for (let ix = ixMin; ix <= ixMax; ix += 2) {
+      for (let ix = ixMin; ix <= ixMax; ix += 1) {
         const idx = iy * NX + ix;
         if (!cellValid[idx] || cellLit[idx]) continue;
         const cx = GRID_X0 + (ix + 0.5) * CELL_SIZE;
@@ -1274,12 +1336,29 @@
         const tipPos = state.pos.get(tipId);
         const [xmin, xmax] = unitXBand(r, list.length);
         const maxY = unitMaxReachY(list.length);
-        const tgt = pickFrontierTarget(
-          (cx, cy) => cx >= xmin - 120 && cx <= xmax + 120 && cy <= maxY + 120,
+        let tgt = pickFrontierTarget(
+          (cx, cy) => cx >= xmin - 140 && cx <= xmax + 140 && cy <= maxY + 140,
           tipPos.x, tipPos.y
         );
+        if (!tgt) {
+          // Cross-corridor cleanup within reachable offshore band
+          tgt = pickFrontierTarget((cx, cy) => cy <= maxY + 140, tipPos.x, tipPos.y);
+        }
         state.unitTargets[r] = tgt;
         if (!tgt) continue;
+
+        // Drive the closest/best-altitude member toward the remaining frontier target
+        let refIdx = list.length - 1;
+        let bestRefD = Infinity;
+        for (let k = 0; k < list.length; k++) {
+          const p = state.pos.get(list[k]);
+          const d = dist(p.x, p.y, tgt.cx, tgt.cy);
+          if (d < bestRefD) { bestRefD = d; refIdx = k; }
+        }
+        const refNom = tri.positions.get(list[refIdx]);
+        const refW = 0.25 + 0.75 * ((refIdx + 1) / list.length);
+        const shiftX = (tgt.cx - refNom.x) / refW;
+        const shiftY = (tgt.cy - refNom.y) / refW;
 
         for (let j = 0; j < list.length; j++) {
           const nid = list[j];
@@ -1287,22 +1366,22 @@
           const cur = state.pos.get(nid);
           const nom = tri.positions.get(nid);
           const w = 0.25 + 0.75 * ((j + 1) / list.length);
-          const rawX = nom.x + (tgt.cx - tri.positions.get(tipId).x) * w * 0.94;
-          const rawY = nom.y + (tgt.cy - tri.positions.get(tipId).y) * w * 0.94;
+          const rawX = nom.x + shiftX * w;
+          const rawY = nom.y + shiftY * w;
           const clamped = projectToParentConstraints(rawX, rawY, tri.parents.get(nid));
 
-          const vx = clamp((clamped.x - cur.x) * 1.15, -48, 48);
-          const vy = clamp((clamped.y - cur.y) * 1.15, -48, 48);
+          const vx = clamp((clamped.x - cur.x) * 1.25, -52, 52);
+          const vy = clamp((clamped.y - cur.y) * 1.25, -52, 52);
           const proj = projectToParentConstraints(cur.x + vx * dt, cur.y + vy * dt, tri.parents.get(nid));
           state.pos.set(nid, proj);
 
-          // Aim heading toward nearby unsearched pocket in range, else toward velocity / formation frontier
-          const nearSpot = pickClosestUnsearchedNear(proj.x, proj.y, (state.rEff.get(nid) || config.rangeM) * 1.12);
+          // Aim heading toward closest unsearched 15 m pixel in range so narrow cones clear every edge cell
+          const nearSpot = pickClosestUnsearchedNear(proj.x, proj.y, (state.rEff.get(nid) || config.rangeM) * 1.15);
           let aim = state.yaw.get(nid) || Math.PI * 0.5;
           if (nearSpot) aim = Math.atan2(nearSpot.cy - proj.y, nearSpot.cx - proj.x);
           else if (Math.hypot(vx, vy) > 4) aim = Math.atan2(vy, vx);
           else aim = Math.atan2(tgt.cy - proj.y, tgt.cx - proj.x);
-          state.yaw.set(nid, steerYaw(state.yaw.get(nid) || aim, aim, dt, 2.2));
+          state.yaw.set(nid, steerYaw(state.yaw.get(nid) || aim, aim, dt, 2.8));
         }
       }
     } else {
@@ -1400,7 +1479,8 @@
     }
 
     const cov = updateCoverageStat();
-    if (cov - state.lastProgressCov >= 0.5) {
+    if (litCount > (state.lastLitCount || 0)) {
+      state.lastLitCount = litCount;
       state.lastProgressCov = cov;
       state.lastProgressTime = state.time;
     }
@@ -1410,21 +1490,22 @@
       state.history.push({ t: state.time, cov, reconfig: state.phase === 'RECONFIGURING' });
     }
 
-    // 5. Explicit termination: COMPLETE vs REACH_LIMIT
-    if ((cov >= 99.0 && state.phase !== 'RECONFIGURING') || state.time >= 260) {
-      state.phase = cov >= 98.5 ? 'COMPLETE' : 'REACH_LIMIT';
+    // 5. Explicit termination: true 100% COMPLETE vs REACH_LIMIT
+    const allCovered = validCount > 0 && litCount >= validCount;
+    if ((allCovered && state.phase !== 'RECONFIGURING') || state.time >= 260) {
+      state.phase = allCovered ? 'COMPLETE' : 'REACH_LIMIT';
       running = false;
       addSpark(1400, 1100, state.phase === 'COMPLETE' ? '#FBE26A' : '#FF5A6E', 12);
       updateHudDom(true);
       return;
     }
 
-    if (state.phase === 'SEARCHING' && state.time - state.lastProgressTime >= 6.0 && state.time > 9) {
-      if (config.mode === 'fixed' && cov < 98.5) {
+    if (state.phase === 'SEARCHING' && state.time - state.lastProgressTime >= 6.5 && state.time > 9) {
+      if (config.mode === 'fixed' && !allCovered) {
         state.phase = 'REACH_LIMIT';
         running = false;
         updateHudDom(true);
-      } else if (config.mode === 'adaptive' && cov < 98.5) {
+      } else if (config.mode === 'adaptive' && !allCovered) {
         const targetTri = chooseAdaptiveTarget(state.tri);
         if (targetTri) {
           state.transfer = buildTransferPlan(state.pos, state.tri, targetTri);
@@ -2153,17 +2234,22 @@
       if (state.phase === 'INVALID' && state.violations) {
         banner.hidden = false;
         banner.dataset.kind = 'error';
-        const labels = {
-          shore: dict.errShore,
-          collision: dict.errCollision,
-          dag: dict.errDag,
-          range: dict.errRange,
-          collinear: dict.errCollinear
-        };
-        const firstMsg = labels[state.violations.types[0]] || dict.errRange;
-        const extra = state.violations.types.length > 1 ? ` (+${state.violations.types.length - 1} ${dict.errAndMore})` : '';
-        bannerText.textContent = `${firstMsg}${extra}`;
-        if (fixBtn) fixBtn.hidden = false;
+        if (state.violations.impossibleFixedPair) {
+          bannerText.textContent = dict.errFixedPair;
+          if (fixBtn) fixBtn.hidden = true;
+        } else {
+          const labels = {
+            shore: dict.errShore,
+            collision: dict.errCollision,
+            dag: dict.errDag,
+            range: dict.errRange,
+            collinear: dict.errCollinear
+          };
+          const firstMsg = labels[state.violations.types[0]] || dict.errRange;
+          const extra = state.violations.types.length > 1 ? ` (+${state.violations.types.length - 1} ${dict.errAndMore})` : '';
+          bannerText.textContent = `${firstMsg}${extra}`;
+          if (fixBtn) fixBtn.hidden = false;
+        }
       } else if (state.phase === 'REACH_LIMIT') {
         banner.hidden = false;
         banner.dataset.kind = 'warn';
@@ -2601,7 +2687,7 @@
   });
 
   document.getElementById('gf-autofix-btn')?.addEventListener('click', () => {
-    autoFixPositionsAndDag();
+    autoFixPositionsPreservingDag();
     ensureAnimLoop();
   });
 
