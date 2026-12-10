@@ -32,10 +32,11 @@ for (const file of ['index.html', '404.html']) {
 for (const match of read('style.css').matchAll(/url\(\s*(?:"([^"]*)"|'([^']*)'|([^'"\)\s][^\)]*))\s*\)/g)) {
   checkRef(match[1] ?? match[2] ?? match[3], 'style.css');
 }
-for (const file of ['app.js', 'content.js']) execFileSync(process.execPath, ['--check', path.join(root, file)]);
+for (const file of ['app.js', 'content.js', 'gf-sandbox.js']) execFileSync(process.execPath, ['--check', path.join(root, file)]);
 
 // Editorial discipline checks: zero middle dots and zero internal codenames/versions.
-for (const [name, source] of [['index.html', html], ['content.js', contentSource]]) {
+const sandboxSource = fs.existsSync(path.join(root, 'gf-sandbox.js')) ? read('gf-sandbox.js') : '';
+for (const [name, source] of [['index.html', html], ['content.js', contentSource], ['gf-sandbox.js', sandboxSource]]) {
   if (source.includes('·')) errors.push(`${name}: forbidden middle dot (·) found`);
   for (const term of ['v5.0', '011725', 'OctDemo', 'Stage A', 'Stage B', 'Stage C', 'Stage D', '720p', 'SRATC']) {
     if (source.includes(term)) errors.push(`${name}: forbidden internal term "${term}" found`);

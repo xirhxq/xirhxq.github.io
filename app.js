@@ -266,6 +266,7 @@
     updateMotionLabel();
     updateHeroVideoControls();
     initVariableProximity();
+    window.dispatchEvent(new CustomEvent('sy:language', { detail: { language: next } }));
     try { localStorage.setItem('sy-language', next); } catch { /* Optional */ }
   }
 
@@ -598,6 +599,7 @@
   function updateMotionLabel() {
     document.documentElement.classList.toggle('motion-paused', paused);
     document.documentElement.classList.toggle('motion-ready', !paused && !reducedMotion.matches);
+    window.dispatchEvent(new CustomEvent('sy:motion', { detail: { paused } }));
     const toggle = $('.motion-toggle');
     if (toggle) {
       toggle.setAttribute('aria-pressed', String(paused));

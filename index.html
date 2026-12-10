@@ -16,6 +16,7 @@
   <link rel="preload" href="assets/fonts/Inter-variable.woff" as="font" type="font/woff" crossorigin>
   <link rel="stylesheet" href="style.css">
   <script src="content.js" defer></script>
+  <script src="gf-sandbox.js" defer></script>
   <script src="app.js" defer></script>
 </head>
 <body>
@@ -212,6 +213,116 @@
       </div>
     </article></div></div>
 <!-- content:stages:end --></div>
+      </div>
+    </section>
+
+    <!-- Movement 3B: Interactive Swarm Search Sandbox -->
+    <section class="sandbox" id="sandbox" aria-labelledby="sandbox-title">
+      <div class="section-shell">
+        <div class="sandbox-header">
+          <div>
+            <h2 id="sandbox-title" data-i18n="sandboxTitle">Try for yourself.</h2>
+            <p class="sandbox-sub" data-i18n="sandboxSub">Drag shoreline or offshore vertices, pick initial conditions, and watch the swarm search and reconfigure live.</p>
+          </div>
+          <div class="sandbox-actions">
+            <div class="star-border-btn" id="gf-run-btn" data-state="READY">
+              <button type="button" class="gf-action-primary">
+                <span class="gf-run-dot" aria-hidden="true"></span>
+                <span id="gf-run-label">Run</span>
+              </button>
+            </div>
+            <button id="gf-reset-btn" class="gf-action-secondary" type="button" data-i18n="sandboxReset">Reset</button>
+          </div>
+        </div>
+
+        <div class="sandbox-toolbar" role="group" aria-label="Simulation controls">
+          <div class="sandbox-ctrl">
+            <span class="ctrl-label" data-i18n="ctrlDomain">Domain</span>
+            <div class="ctrl-chips">
+              <button type="button" class="ctrl-chip is-active" data-gf-preset="narrow_deep" data-i18n="presetDeep">Deep Offshore</button>
+              <button type="button" class="ctrl-chip" data-gf-preset="wide_coastal" data-i18n="presetWide">Wide Coastal</button>
+              <button type="button" class="ctrl-chip" data-gf-preset="oblique_bay" data-i18n="presetBay">Asymmetric Bay</button>
+            </div>
+          </div>
+          <div class="sandbox-ctrl">
+            <span class="ctrl-label" data-i18n="ctrlSwarm">Swarm</span>
+            <div class="ctrl-chips">
+              <button type="button" class="ctrl-chip is-active" data-gf-size="6">6</button>
+              <button type="button" class="ctrl-chip" data-gf-size="9">9</button>
+              <button type="button" class="ctrl-chip" data-gf-size="12">12</button>
+            </div>
+          </div>
+          <div class="sandbox-ctrl">
+            <span class="ctrl-label" data-i18n="ctrlInit">Initial</span>
+            <div class="ctrl-chips">
+              <button type="button" class="ctrl-chip is-active" data-gf-form="split" data-i18n="formSplit">Split</button>
+              <button type="button" class="ctrl-chip" data-gf-form="deep" data-i18n="formDeep">Deep Spine</button>
+              <button type="button" class="ctrl-chip" data-gf-form="balanced" data-i18n="formCol">3-Col</button>
+            </div>
+          </div>
+          <div class="sandbox-ctrl">
+            <span class="ctrl-label"><span data-i18n="ctrlShift">Start Shift</span> <strong id="gf-offset-val">0 m</strong></span>
+            <input id="gf-offset-slider" class="ctrl-range" type="range" min="-90" max="90" step="10" value="0" aria-label="Initial lateral shift">
+          </div>
+          <div class="sandbox-ctrl">
+            <span class="ctrl-label" data-i18n="ctrlPolicy">Policy</span>
+            <div class="ctrl-chips">
+              <button type="button" class="ctrl-chip is-active" data-gf-mode="adaptive" data-i18n="modeAdaptive">Adaptive</button>
+              <button type="button" class="ctrl-chip" data-gf-mode="fixed" data-i18n="modeFixed">Fixed</button>
+            </div>
+          </div>
+          <div class="sandbox-ctrl">
+            <span class="ctrl-label" data-i18n="ctrlSpeed">Speed</span>
+            <div class="ctrl-chips">
+              <button type="button" class="ctrl-chip" data-gf-speed="1">1×</button>
+              <button type="button" class="ctrl-chip is-active" data-gf-speed="3">3×</button>
+              <button type="button" class="ctrl-chip" data-gf-speed="6">6×</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="sandbox-stage">
+          <div class="sandbox-stage-top">
+            <span class="sandbox-status" id="gf-status-chip" data-state="READY">
+              <span class="status-dot" aria-hidden="true"></span>
+              <span id="gf-status-text">READY</span>
+            </span>
+            <div class="sandbox-legend" aria-hidden="true">
+              <span><i class="lg-beacon"></i><em data-i18n="lgBeacon">Coast Beacon</em></span>
+              <span><i class="lg-uav"></i><em data-i18n="lgUav">Search UAV</em></span>
+              <span><i class="lg-aux"></i><em data-i18n="lgAux">3rd Ref</em></span>
+              <span><i class="lg-grid"></i><em data-i18n="lgGrid">Lit Grid</em></span>
+            </div>
+          </div>
+          <canvas id="gf-canvas" role="img" aria-label="Interactive convex coastal search and dynamic swarm reconfiguration simulator"></canvas>
+        </div>
+
+        <div class="sandbox-hud">
+          <div class="hud-metric">
+            <span class="hud-k" data-i18n="hudCov">COVERAGE</span>
+            <span class="hud-v" id="gf-hud-cov">0.0%</span>
+          </div>
+          <div class="hud-metric">
+            <span class="hud-k" data-i18n="hudTime">ELAPSED</span>
+            <span class="hud-v" id="gf-hud-time">0.0 s</span>
+          </div>
+          <div class="hud-metric">
+            <span class="hud-k" data-i18n="hudTopo">TOPOLOGY</span>
+            <span class="hud-v" id="gf-hud-topo">3-0-3</span>
+          </div>
+          <div class="hud-metric">
+            <span class="hud-k" data-i18n="hudSigma">MAX ERROR</span>
+            <span class="hud-v" id="gf-hud-sigma">0.0 m</span>
+          </div>
+          <div class="hud-metric">
+            <span class="hud-k" data-i18n="hudHandover">HANDOVERS</span>
+            <span class="hud-v" id="gf-hud-handovers">0</span>
+          </div>
+          <div class="hud-curve-wrap">
+            <span class="hud-k" data-i18n="hudCurve">COVERAGE CURVE</span>
+            <canvas id="gf-curve" aria-hidden="true"></canvas>
+          </div>
+        </div>
       </div>
     </section>
 

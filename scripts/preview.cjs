@@ -19,7 +19,7 @@ const types = {
   '.txt': 'text/plain; charset=utf-8',
   '.xml': 'application/xml; charset=utf-8'
 };
-const allowedRootFiles = new Set(['index.html', 'style.css', 'content.js', 'app.js', '404.html', 'robots.txt', 'sitemap.xml', 'AMICRO-LICENSE.txt']);
+const allowedRootFiles = new Set(['index.html', 'style.css', 'content.js', 'gf-sandbox.js', 'app.js', '404.html', 'robots.txt', 'sitemap.xml', 'AMICRO-LICENSE.txt']);
 
 http.createServer((req, res) => {
   let pathname;
