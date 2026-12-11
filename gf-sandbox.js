@@ -1129,16 +1129,20 @@
 
       const unlocksArea = isStalled
         ? (ev.reachable > curEval.reachable)
-        : ((curRatio < 0.72 || curEval.reachable <= 40) && ratio - curRatio >= 0.12 && ev.reachable - curEval.reachable >= 8);
-      const bigSpeedup = !isStalled && covNow < 78 && curRatio >= 0.96 &&
-        ratio >= curRatio - 0.005 && ratio >= 0.985 &&
+        : (
+          (curRatio < 0.85 && ratio >= 0.985 && ratio - curRatio >= 0.10 && ev.reachable - curEval.reachable >= 10) ||
+          ((curRatio < 0.12 || curEval.reachable <= 25) && ratio - curRatio >= 0.15 && ev.reachable - curEval.reachable >= 12)
+        );
+      const bigSpeedup = !isStalled && (state?.reconfigCount || 0) === 0 && covNow < 72 && curRatio >= 0.98 &&
+        ratio >= 0.99 &&
         ev.activeCols > curEval.activeCols &&
-        candTimeEst <= curTimeEst * 0.72 &&
-        curTimeEst - candTimeEst >= 14;
+        candTimeEst <= curTimeEst * 0.68 &&
+        curTimeEst - candTimeEst >= 16;
       if (!unlocksArea && !bigSpeedup) continue;
 
       const revisitPenalty = lastSeen !== undefined ? 60 : 0;
-      const score = (ratio - curRatio) * 800 + (curTimeEst - candTimeEst) - revisitPenalty;
+      const fullBonus = ratio >= 0.985 ? 250 : 0;
+      const score = (ratio - curRatio) * 800 + (curTimeEst - candTimeEst) + fullBonus - revisitPenalty;
       if (score > bestScore) {
         bestScore = score;
         best = fakeDst;
@@ -1508,7 +1512,7 @@
   function projectToParentConstraints(x, y, ps) {
     let px = clamp(x, 60, 2740);
     let py = clamp(y, Y_MIN_SEA, 2500);
-    for (let iter = 0; iter < 3; iter++) {
+    for (let iter = 0; iter < 8; iter++) {
       for (const pid of ps) {
         const anchor = state.pos.get(pid) || BEACON_MAP.get(pid);
         if (!anchor) continue;
@@ -1580,138 +1584,211 @@
     return wrapAngle(curYaw + clamp(diff, -maxStep, maxStep));
   }
 
+  function startReconfiguration(targetTri) {
+    if (!state || !targetTri) return false;
+    const srcTri = state.tri;
+    const alreadyAligned = srcTri.mobileIds.every((id) => {
+      const cur = state.pos.get(id);
+      const nom = srcTri.positions.get(id);
+      return cur && nom && dist(cur.x, cur.y, nom.x, nom.y) <= 6;
+    });
+    if (alreadyAligned) {
+      srcTri.mobileIds.forEach((id) => state.pos.set(id, { ...srcTri.positions.get(id) }));
+      srcTri.canDirectTransfer = true;
+      const plan = buildTransferPlan(state.pos, srcTri, targetTri);
+      if (!plan.moves.length) return false;
+      state.transfer = { stage: 'TRANSFER', homeElapsed: 0, ...plan };
+    } else {
+      state.transfer = { stage: 'HOMING', homeElapsed: 0, srcTri, dstTri: targetTri, prefix: new Set(), moves: [] };
+    }
+    state.phase = 'RECONFIGURING';
+    state.activeAux.clear();
+    renderBayControls();
+    triggerTopoDecrypt();
+    return true;
+  }
+
   function stepSimulation(dt) {
     if (!state || state.phase === 'COMPLETE' || state.phase === 'REACH_LIMIT' || state.phase === 'INVALID') return;
     state.time += dt;
 
-    // 1. Pipelined 3-Ref Reconfiguration Transfer
+    // 1. Two-Stage Stationary-Parent Reconfiguration (HOMING -> Pipelined TRANSFER)
     if (state.phase === 'RECONFIGURING' && state.transfer) {
       const tr = state.transfer;
-      const doneSet = new Set();
-      tr.moves.forEach((m) => { if (m.status === 'done') doneSet.add(`${m.phase}:${m.id}`); });
-
-      for (let i = 0; i < tr.moves.length; i++) {
-        const m = tr.moves[i];
-        if (m.status !== 'pending') continue;
-        if (m.phase === 'W') {
-          const childrenCleared = tr.moves
-            .filter((o) => o.phase === 'W' && tr.srcTri.parents.get(o.id)?.includes(m.id))
-            .every((o) => {
-              if (o.status === 'done') return true;
-              if (o.status !== 'active' || o.totalMoved < 95) return false;
-              const aps = state.activeParents.get(o.id) || [];
-              return !aps.includes(m.id);
-            });
-          if (!childrenCleared) continue;
-          const prevSame = tr.moves.slice(0, i).reverse().find((o) => o.phase === 'W' && o.unit === m.unit);
-          if (prevSame && prevSame.status === 'active' && prevSame.totalMoved < 110) continue;
-          m.status = 'active';
-          m.legIdx = 0;
-          m.legDist = 0;
-          if (m.legs[0]?.aux) {
-            state.handovers += 1;
-            const p = state.pos.get(m.id);
-            if (p) addSpark(p.x, p.y, '#FBE26A', 7);
+      if (tr.stage === 'HOMING') {
+        const homeSpeed = 165;
+        tr.homeElapsed = (tr.homeElapsed || 0) + dt;
+        let maxErr = 0;
+        for (const nid of tr.srcTri.topoOrder) {
+          const cur = state.pos.get(nid);
+          const nom = tr.srcTri.positions.get(nid);
+          const dx = nom.x - cur.x;
+          const dy = nom.y - cur.y;
+          const rem = Math.hypot(dx, dy);
+          if (rem > 1e-3) {
+            const step = Math.min(rem, homeSpeed * dt);
+            const proj = projectToParentConstraints(cur.x + (dx / rem) * step, cur.y + (dy / rem) * step, tr.srcTri.parents.get(nid) || []);
+            state.pos.set(nid, proj);
+            const heading = Math.atan2(dy, dx);
+            state.yaw.set(nid, steerYaw(state.yaw.get(nid) || heading, heading, dt, 3.4));
+            maxErr = Math.max(maxErr, dist(proj.x, proj.y, nom.x, nom.y));
           }
-        } else {
-          const wMove = tr.moves.find((o) => o.phase === 'W' && o.id === m.id);
-          if (wMove && wMove.status !== 'done') continue;
-          const tgtPs = tr.dstTri.parents.get(m.id);
-          const parentsReady = tgtPs.every((pid) => BEACON_MAP.has(pid) || tr.prefix.has(pid) || doneSet.has(`I:${pid}`));
-          if (!parentsReady) continue;
-          const prevSame = tr.moves.slice(0, i).reverse().find((o) => o.phase === 'I' && o.unit === m.unit);
-          if (prevSame && prevSame.status === 'active' && prevSame.totalMoved < 110) continue;
-          m.status = 'active';
-          m.legIdx = 0;
-          m.legDist = 0;
         }
-      }
-
-      const xferSpeed = 165;
-      for (const m of tr.moves) {
-        if (m.status !== 'active') continue;
-        let rem = xferSpeed * dt;
-        while (rem > 0 && m.legIdx < m.legs.length) {
-          const leg = m.legs[m.legIdx];
-          const len = Math.max(1e-3, dist(leg.start.x, leg.start.y, leg.end.x, leg.end.y));
-          const left = len - m.legDist;
-          const heading = Math.atan2(leg.end.y - leg.start.y, leg.end.x - leg.start.x);
-          state.yaw.set(m.id, steerYaw(state.yaw.get(m.id) || heading, heading, dt, 3.2));
-          if (rem >= left) {
-            rem -= left;
-            m.legDist = len;
-            m.totalMoved += left;
-            state.pos.set(m.id, { ...leg.end });
-            if (leg.aux && m.legs[m.legIdx + 1] && m.legs[m.legIdx + 1].aux !== leg.aux) {
-              state.handovers += 1;
-              addSpark(leg.end.x, leg.end.y, '#FBE26A', 6);
-            }
-            m.legIdx += 1;
-            m.legDist = 0;
+        if (maxErr <= 6 || tr.homeElapsed > 12) {
+          tr.srcTri.mobileIds.forEach((id) => state.pos.set(id, { ...tr.srcTri.positions.get(id) }));
+          tr.srcTri.canDirectTransfer = true;
+          const plan = buildTransferPlan(state.pos, tr.srcTri, tr.dstTri);
+          if (plan.moves.length) {
+            state.transfer = { stage: 'TRANSFER', homeElapsed: 0, ...plan };
           } else {
-            m.legDist += rem;
-            m.totalMoved += rem;
-            const frac = m.legDist / len;
-            state.pos.set(m.id, {
-              x: leg.start.x + (leg.end.x - leg.start.x) * frac,
-              y: leg.start.y + (leg.end.y - leg.start.y) * frac
-            });
-            state.activeParents.set(m.id, [...leg.parents]);
-            if (leg.aux) state.activeAux.set(m.id, leg.aux);
-            else state.activeAux.delete(m.id);
-            rem = 0;
+            state.topoHistory.set(tr.srcTri.counts.join('-'), state.time);
+            state.topoHistory.set(tr.dstTri.counts.join('-'), state.time);
+            state.reconfigCount += 1;
+            state.tri = tr.dstTri;
+            state.tri.canDirectTransfer = true;
+            state.transfer = null;
+            state.customPositions = false;
+            state.activeAux.clear();
+            state.activeParents = new Map([...state.tri.parents.entries()].map(([id, ps]) => [id, [...ps]]));
+            state.unitTargets = Array(state.tri.units.length).fill(null);
+            state.phase = 'SEARCHING';
+            state.cooldownUntil = state.time + 16;
+            state.lastProgressTime = state.time;
+            state.lastProgressCov = updateCoverageStat();
+            renderBayControls();
+            triggerTopoDecrypt();
           }
         }
-        if (m.legIdx >= m.legs.length) {
-          m.status = 'done';
-          state.activeAux.delete(m.id);
-          if (m.phase === 'W') state.activeParents.set(m.id, [...m.berthParents.parents]);
-          else {
-            state.activeParents.set(m.id, [...tr.dstTri.parents.get(m.id)]);
-            const p = state.pos.get(m.id);
-            if (p) addSpark(p.x, p.y, '#169CF0', 8);
-          }
-        } else {
-          const curLeg = m.legs[m.legIdx];
-          state.activeParents.set(m.id, [...curLeg.parents]);
-          if (curLeg.aux) state.activeAux.set(m.id, curLeg.aux);
-          else state.activeAux.delete(m.id);
-        }
-      }
+      } else {
+        const doneSet = new Set();
+        tr.moves.forEach((m) => { if (m.status === 'done') doneSet.add(`${m.phase}:${m.id}`); });
 
-      if (tr.moves.every((m) => m.status === 'done')) {
-        state.topoHistory.set(tr.srcTri.counts.join('-'), state.time);
-        state.topoHistory.set(tr.dstTri.counts.join('-'), state.time);
-        state.reconfigCount += 1;
-        state.tri = tr.dstTri;
-        state.tri.canDirectTransfer = true;
-        state.transfer = null;
-        state.customPositions = false;
-        state.activeAux.clear();
-        state.activeParents = new Map([...state.tri.parents.entries()].map(([id, ps]) => [id, [...ps]]));
-        state.unitTargets = Array(state.tri.units.length).fill(null);
-        state.phase = 'SEARCHING';
-        state.cooldownUntil = state.time + 16;
-        state.lastProgressTime = state.time;
-        state.lastProgressCov = updateCoverageStat();
-        renderBayControls();
-        triggerTopoDecrypt();
+        for (let i = 0; i < tr.moves.length; i++) {
+          const m = tr.moves[i];
+          if (m.status !== 'pending') continue;
+          if (m.phase === 'W') {
+            const childrenCleared = tr.moves
+              .filter((o) => o.phase === 'W' && tr.srcTri.parents.get(o.id)?.includes(m.id))
+              .every((o) => {
+                if (o.status === 'done') return true;
+                if (o.status !== 'active' || o.totalMoved < 95) return false;
+                const aps = state.activeParents.get(o.id) || [];
+                return !aps.includes(m.id);
+              });
+            if (!childrenCleared) continue;
+            const prevSame = tr.moves.slice(0, i).reverse().find((o) => o.phase === 'W' && o.unit === m.unit);
+            if (prevSame && prevSame.status === 'active' && prevSame.totalMoved < 110) continue;
+            m.status = 'active';
+            m.legIdx = 0;
+            m.legDist = 0;
+            if (m.legs[0]?.aux) {
+              state.handovers += 1;
+              const p = state.pos.get(m.id);
+              if (p) addSpark(p.x, p.y, '#FBE26A', 7);
+            }
+          } else {
+            const wMove = tr.moves.find((o) => o.phase === 'W' && o.id === m.id);
+            if (wMove && wMove.status !== 'done') continue;
+            const tgtPs = tr.dstTri.parents.get(m.id);
+            const parentsReady = tgtPs.every((pid) => BEACON_MAP.has(pid) || tr.prefix.has(pid) || doneSet.has(`I:${pid}`));
+            if (!parentsReady) continue;
+            const prevSame = tr.moves.slice(0, i).reverse().find((o) => o.phase === 'I' && o.unit === m.unit);
+            if (prevSame && prevSame.status === 'active' && prevSame.totalMoved < 110) continue;
+            m.status = 'active';
+            m.legIdx = 0;
+            m.legDist = 0;
+          }
+        }
+
+        const xferSpeed = 165;
+        for (const m of tr.moves) {
+          if (m.status !== 'active') continue;
+          let rem = xferSpeed * dt;
+          while (rem > 0 && m.legIdx < m.legs.length) {
+            const leg = m.legs[m.legIdx];
+            const len = Math.max(1e-3, dist(leg.start.x, leg.start.y, leg.end.x, leg.end.y));
+            const left = len - m.legDist;
+            const heading = Math.atan2(leg.end.y - leg.start.y, leg.end.x - leg.start.x);
+            state.yaw.set(m.id, steerYaw(state.yaw.get(m.id) || heading, heading, dt, 3.2));
+            if (rem >= left) {
+              rem -= left;
+              m.legDist = len;
+              m.totalMoved += left;
+              state.pos.set(m.id, { ...leg.end });
+              if (leg.aux && m.legs[m.legIdx + 1] && m.legs[m.legIdx + 1].aux !== leg.aux) {
+                state.handovers += 1;
+                addSpark(leg.end.x, leg.end.y, '#FBE26A', 6);
+              }
+              m.legIdx += 1;
+              m.legDist = 0;
+            } else {
+              m.legDist += rem;
+              m.totalMoved += rem;
+              const frac = m.legDist / len;
+              state.pos.set(m.id, {
+                x: leg.start.x + (leg.end.x - leg.start.x) * frac,
+                y: leg.start.y + (leg.end.y - leg.start.y) * frac
+              });
+              state.activeParents.set(m.id, [...leg.parents]);
+              if (leg.aux) state.activeAux.set(m.id, leg.aux);
+              else state.activeAux.delete(m.id);
+              rem = 0;
+            }
+          }
+          if (m.legIdx >= m.legs.length) {
+            m.status = 'done';
+            state.activeAux.delete(m.id);
+            if (m.phase === 'W') state.activeParents.set(m.id, [...m.berthParents.parents]);
+            else {
+              state.activeParents.set(m.id, [...tr.dstTri.parents.get(m.id)]);
+              const p = state.pos.get(m.id);
+              if (p) addSpark(p.x, p.y, '#169CF0', 8);
+            }
+          } else {
+            const curLeg = m.legs[m.legIdx];
+            state.activeParents.set(m.id, [...curLeg.parents]);
+            if (curLeg.aux) state.activeAux.set(m.id, curLeg.aux);
+            else state.activeAux.delete(m.id);
+          }
+        }
+
+        if (tr.moves.every((m) => m.status === 'done')) {
+          state.topoHistory.set(tr.srcTri.counts.join('-'), state.time);
+          state.topoHistory.set(tr.dstTri.counts.join('-'), state.time);
+          state.reconfigCount += 1;
+          state.tri = tr.dstTri;
+          state.tri.canDirectTransfer = true;
+          state.transfer = null;
+          state.customPositions = false;
+          state.activeAux.clear();
+          state.activeParents = new Map([...state.tri.parents.entries()].map(([id, ps]) => [id, [...ps]]));
+          state.unitTargets = Array(state.tri.units.length).fill(null);
+          state.phase = 'SEARCHING';
+          state.cooldownUntil = state.time + 16;
+          state.lastProgressTime = state.time;
+          state.lastProgressCov = updateCoverageStat();
+          renderBayControls();
+          triggerTopoDecrypt();
+        }
       }
     }
 
-    // 2. Implicit Centralized Frontier Sweep & Heading Yaw Control
+    // 2. Implicit Centralized Frontier Sweep & Heading Yaw Control (frozen during RECONFIGURING so stationary parents stay exact)
     const movingNow = new Set();
     if (state.transfer) {
-      state.transfer.moves.forEach((m) => { if (m.status !== 'done') movingNow.add(m.id); });
+      if (state.transfer.stage === 'HOMING') {
+        state.tri.mobileIds.forEach((id) => movingNow.add(id));
+      } else {
+        state.transfer.moves.forEach((m) => { if (m.status !== 'done') movingNow.add(m.id); });
+      }
     }
 
     const tri = state.tri;
-    if (tri.units) {
+    if (state.phase === 'SEARCHING' && tri.units) {
       for (let r = 0; r < tri.units.length; r++) {
         const list = tri.units[r];
         if (!list.length) continue;
         const tipId = list[list.length - 1];
-        if (movingNow.has(tipId)) continue;
         const tipPos = state.pos.get(tipId);
         const [xmin, xmax] = unitXBand(r, list.length);
         const maxY = unitMaxReachY(list.length);
@@ -1739,7 +1816,6 @@
 
         for (let j = 0; j < list.length; j++) {
           const nid = list[j];
-          if (movingNow.has(nid)) continue;
           const cur = state.pos.get(nid);
           const nom = tri.positions.get(nid);
           const w = 0.25 + 0.75 * ((j + 1) / list.length);
@@ -1760,22 +1836,26 @@
           state.yaw.set(nid, steerYaw(state.yaw.get(nid) || aim, aim, dt, 2.8));
         }
       }
-    }
 
-    // Gentle inter-UAV separation
-    const freeIds = tri.mobileIds.filter((id) => !movingNow.has(id));
-    for (let i = 0; i < freeIds.length; i++) {
-      for (let k = i + 1; k < freeIds.length; k++) {
-        const a = state.pos.get(freeIds[i]);
-        const b = state.pos.get(freeIds[k]);
-        const d = dist(a.x, a.y, b.x, b.y);
-        if (d > 1e-3 && d < D_SAFE_M + 10) {
-          const push = (D_SAFE_M + 10 - d) * 0.5;
-          const ux = (b.x - a.x) / d;
-          const uy = (b.y - a.y) / d;
-          state.pos.set(freeIds[i], projectToParentConstraints(a.x - ux * push, a.y - uy * push, state.activeParents.get(freeIds[i]) || []));
-          state.pos.set(freeIds[k], projectToParentConstraints(b.x + ux * push, b.y + uy * push, state.activeParents.get(freeIds[k]) || []));
+      // Gentle inter-UAV separation followed by strict bottom-up ranging clamp
+      const freeIds = tri.mobileIds;
+      for (let i = 0; i < freeIds.length; i++) {
+        for (let k = i + 1; k < freeIds.length; k++) {
+          const a = state.pos.get(freeIds[i]);
+          const b = state.pos.get(freeIds[k]);
+          const d = dist(a.x, a.y, b.x, b.y);
+          if (d > 1e-3 && d < D_SAFE_M + 10) {
+            const push = (D_SAFE_M + 10 - d) * 0.5;
+            const ux = (b.x - a.x) / d;
+            const uy = (b.y - a.y) / d;
+            state.pos.set(freeIds[i], projectToParentConstraints(a.x - ux * push, a.y - uy * push, state.activeParents.get(freeIds[i]) || []));
+            state.pos.set(freeIds[k], projectToParentConstraints(b.x + ux * push, b.y + uy * push, state.activeParents.get(freeIds[k]) || []));
+          }
         }
+      }
+      for (const nid of tri.topoOrder) {
+        const p = state.pos.get(nid);
+        state.pos.set(nid, projectToParentConstraints(p.x, p.y, state.activeParents.get(nid) || []));
       }
     }
 
@@ -1828,14 +1908,7 @@
     ) {
       state.lastCheckTime = state.time;
       const targetTri = chooseAdaptiveTarget(state.tri, false);
-      if (targetTri) {
-        state.transfer = buildTransferPlan(state.pos, state.tri, targetTri);
-        if (state.transfer.moves.length) {
-          state.phase = 'RECONFIGURING';
-          renderBayControls();
-          triggerTopoDecrypt();
-        }
-      }
+      if (targetTri) startReconfiguration(targetTri);
     }
 
     const cov = updateCoverageStat();
@@ -1867,17 +1940,7 @@
         updateHudDom(true);
       } else if (config.mode === 'adaptive' && !allCovered) {
         const targetTri = chooseAdaptiveTarget(state.tri, true);
-        if (targetTri) {
-          state.transfer = buildTransferPlan(state.pos, state.tri, targetTri);
-          if (state.transfer.moves.length) {
-            state.phase = 'RECONFIGURING';
-            renderBayControls();
-            triggerTopoDecrypt();
-          } else {
-            state.phase = 'REACH_LIMIT';
-            running = false;
-          }
-        } else {
+        if (!targetTri || !startReconfiguration(targetTri)) {
           state.phase = 'REACH_LIMIT';
           running = false;
         }
@@ -2081,22 +2144,39 @@
       }
     }
 
-    // Reconfiguration planned bisector spines
+    // Reconfiguration planned alignment (HOMING) & bisector spines (TRANSFER)
     if (state.transfer) {
-      state.transfer.moves.forEach((m) => {
-        if (m.status !== 'active') return;
-        ctx.save();
-        ctx.strokeStyle = 'rgba(251, 226, 106, 0.36)';
-        ctx.lineWidth = 1.2;
-        ctx.setLineDash([4, 4]);
-        ctx.beginPath();
-        m.legs.forEach((l, li) => {
-          if (li === 0) ctx.moveTo(T.toSx(l.start.x), T.toSy(l.start.y));
-          ctx.lineTo(T.toSx(l.end.x), T.toSy(l.end.y));
+      if (state.transfer.stage === 'HOMING') {
+        state.transfer.srcTri.mobileIds.forEach((nid) => {
+          const cur = state.pos.get(nid);
+          const nom = state.transfer.srcTri.positions.get(nid);
+          if (!cur || !nom || dist(cur.x, cur.y, nom.x, nom.y) <= 2) return;
+          ctx.save();
+          ctx.strokeStyle = 'rgba(251, 226, 106, 0.32)';
+          ctx.lineWidth = 1.1;
+          ctx.setLineDash([3, 4]);
+          ctx.beginPath();
+          ctx.moveTo(T.toSx(cur.x), T.toSy(cur.y));
+          ctx.lineTo(T.toSx(nom.x), T.toSy(nom.y));
+          ctx.stroke();
+          ctx.restore();
         });
-        ctx.stroke();
-        ctx.restore();
-      });
+      } else {
+        state.transfer.moves.forEach((m) => {
+          if (m.status !== 'active') return;
+          ctx.save();
+          ctx.strokeStyle = 'rgba(251, 226, 106, 0.36)';
+          ctx.lineWidth = 1.2;
+          ctx.setLineDash([4, 4]);
+          ctx.beginPath();
+          m.legs.forEach((l, li) => {
+            if (li === 0) ctx.moveTo(T.toSx(l.start.x), T.toSy(l.start.y));
+            ctx.lineTo(T.toSx(l.end.x), T.toSy(l.end.y));
+          });
+          ctx.stroke();
+          ctx.restore();
+        });
+      }
     }
 
     // Forward FOV Sensor Cones + Uncertainty Ellipses
