@@ -222,7 +222,7 @@
         <div class="sandbox-header">
           <div>
             <h2 id="sandbox-title" data-i18n="sandboxTitle">Try for yourself.</h2>
-            <p class="sandbox-sub" data-i18n="sandboxSub">Edit coastal polygon edges, tune SUAVs, coastal bases, and Ladder units per bay, drag initial positions, adjust heading FOV, and run.</p>
+            <p class="sandbox-sub" data-i18n="sandboxSub">Drag coastal polygon edges or add/delete corners, set coastal bases and Ladder units per bay, drag initial UAV positions, and run.</p>
           </div>
           <div class="sandbox-actions">
             <div class="star-border-btn" id="gf-run-btn" data-state="READY">
@@ -237,22 +237,6 @@
         </div>
 
         <div class="sandbox-toolbar" role="group" aria-label="Simulation controls">
-          <div class="sandbox-ctrl">
-            <span class="ctrl-label" data-i18n="ctrlDomain">Domain</span>
-            <div class="ctrl-chips">
-              <button type="button" class="ctrl-chip is-active" data-gf-preset="narrow_deep" data-i18n="presetDeep">Deep Offshore</button>
-              <button type="button" class="ctrl-chip" data-gf-preset="wide_coastal" data-i18n="presetWide">Wide Coastal</button>
-              <button type="button" class="ctrl-chip" data-gf-preset="oblique_bay" data-i18n="presetBay">Asymmetric Bay</button>
-            </div>
-          </div>
-          <div class="sandbox-ctrl">
-            <span class="ctrl-label" data-i18n="ctrlSuavs">SUAVs</span>
-            <div class="ctrl-stepper" role="group" aria-label="Searching UAV count">
-              <button type="button" class="stepper-btn" id="gf-suav-dec" aria-label="Decrease SUAVs">−</button>
-              <span class="stepper-val" id="gf-suav-val">6</span>
-              <button type="button" class="stepper-btn" id="gf-suav-inc" aria-label="Increase SUAVs">+</button>
-            </div>
-          </div>
           <div class="sandbox-ctrl">
             <span class="ctrl-label" data-i18n="ctrlBases">Bases</span>
             <div class="ctrl-stepper" role="group" aria-label="Coastal base station count">
@@ -322,7 +306,7 @@
           <div class="sandbox-bays" aria-label="Ladder units per consecutive coastal base pair">
             <div class="bays-head">
               <span class="bays-title" data-i18n="baysTitle">Ladder Units per Base Pair</span>
-              <span class="bays-meta" id="gf-bays-meta">2 UNITS / 3 BAYS</span>
+              <span class="bays-meta" id="gf-bays-meta">6 SUAVS / 2 UNITS / 3 BAYS</span>
             </div>
             <div class="bays-grid" id="gf-bays-grid"></div>
           </div>

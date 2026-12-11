@@ -30,11 +30,11 @@
   const BERTH_SPACING = 88;
   const GLYPHS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789+-/.';
 
-  const PRESETS = {
-    narrow_deep: [[960, 0], [1840, 0], [1800, 1120], [1400, 2240], [1000, 1120]],
-    wide_coastal: [[200, 0], [2600, 0], [2520, 900], [1400, 1080], [280, 900]],
-    oblique_bay: [[320, 0], [2380, 0], [2540, 960], [1840, 2320], [520, 1340]]
-  };
+  const DEFAULT_VERTICES = [[960, 0], [1840, 0], [1800, 1120], [1400, 2240], [1000, 1120]];
+  const MIN_SUAVS = 2;
+  const MAX_SUAVS = 12;
+  const MIN_BASES = 2;
+  const MAX_BASES = 13;
 
   const I18N = {
     en: {
@@ -55,13 +55,17 @@
       hops: 'hops',
       auxRef: '3rd Ref',
       diagReach: 'Fixed topology reached its physical offshore envelope; switch Policy to Adaptive to merge and cover the remaining zone.',
+      errMinSuavs: 'Add at least 2 SUAVs across coastal bays to run',
+      errTooManyBases: (n, maxM) => `${n} SUAVs support at most ${maxM} coastal bases; add SUAVs or trim bases`,
       errShore: 'UAV too close to coastline (< 85 m)',
       errCollision: 'UAV collision clearance (< 44 m)',
       errDag: 'Invalid Ladder parent structure detected',
       errRange: 'Link exceeds 850 m ranging limit',
       errCollinear: 'Near-collinear triangulation parents',
       errAndMore: 'more',
-      unitsSummary: (u, b) => `${u} ${u === 1 ? 'UNIT' : 'UNITS'} / ${b} ${b === 1 ? 'BAY' : 'BAYS'}`,
+      btnAutoFix: 'Auto-Fix',
+      btnTrimBases: 'Trim Bases',
+      unitsSummary: (n, u, b) => `${n} SUAVS / ${u} ${u === 1 ? 'UNIT' : 'UNITS'} / ${b} ${b === 1 ? 'BAY' : 'BAYS'}`,
       focusBay: (a, b) => `Focus all SUAVs on B${a}-B${b}`
     },
     zh: {
@@ -82,13 +86,17 @@
       hops: '跳',
       auxRef: '第三参考',
       diagReach: '当前固定构型已触达物理最大离岸包络，切换策略为“自适应重构”即可合并编队覆盖剩余区域。',
+      errMinSuavs: '至少需要 2 架搜索机才可运行',
+      errTooManyBases: (n, maxM) => `当前 ${n} 架搜索机最多支持 ${maxM} 个岸基站，请补充搜索机或收紧基站`,
       errShore: '无人机过近或越过海岸线 (< 85 m)',
       errCollision: '机间距离小于安全间距 (< 44 m)',
       errDag: 'Ladder 梯队锚定结构异常',
       errRange: '测距依赖边超出 850 m 上限',
       errCollinear: '双父与子机接近共线（定位退化）',
       errAndMore: '项',
-      unitsSummary: (u, b) => `${u} 个梯队 / ${b} 个区间`,
+      btnAutoFix: '一键修正',
+      btnTrimBases: '收紧基站',
+      unitsSummary: (n, u, b) => `${n} 架搜索机 / ${u} 个梯队 / ${b} 个区间`,
       focusBay: (a, b) => `全部集中到 B${a}-B${b}`
     }
   };
@@ -99,8 +107,6 @@
   const finePointer = matchMedia('(hover: hover) and (pointer: fine)');
 
   const config = {
-    preset: 'narrow_deep',
-    swarmSize: 6,
     beaconCount: 4,
     counts: [3, 0, 3],
     rangeM: 400,
@@ -109,8 +115,12 @@
     speed: 3
   };
 
+  function getTotalSuavs(arr = config.counts) {
+    return Array.isArray(arr) ? arr.reduce((s, c) => s + (Number(c) || 0), 0) : 0;
+  }
+
   function rebuildBeacons(count) {
-    const m = clamp(Math.round(count), 2, config.swarmSize + 1);
+    const m = clamp(Math.round(count), MIN_BASES, MAX_BASES);
     const bayCount = m - 1;
     const span = Math.min(650, MAX_COAST_SPAN / bayCount);
     const totalWidth = span * bayCount;
@@ -121,7 +131,7 @@
   }
   rebuildBeacons(config.beaconCount);
 
-  let vertices = PRESETS.narrow_deep.map((v) => [...v]);
+  let vertices = DEFAULT_VERTICES.map((v) => [...v]);
   const cellValid = new Uint8Array(NX * NY);
   const cellLit = new Uint8Array(NX * NY);
   let validCount = 0;
@@ -142,7 +152,7 @@
   let lastFrameTime = 0;
   let topoDecryptFrame = 0;
 
-  const DRAFT_STORAGE_KEY = 'sy_gf_sandbox_draft_v2';
+  const DRAFT_STORAGE_KEY = 'sy_gf_sandbox_draft_v3';
   const MAX_UNDO = 25;
   let savedRunStart = null;
   let undoStack = [];
@@ -381,23 +391,17 @@
     return out;
   }
 
-  function normalizeCounts(raw, N, bayCount) {
+  function clampCountsToRange(raw, bayCount) {
     const out = Array.from({ length: bayCount }, (_, i) => {
       const v = Array.isArray(raw) ? Math.floor(Number(raw[i])) : 0;
       return Number.isFinite(v) && v > 0 ? v : 0;
     });
-    let sum = out.reduce((s, c) => s + c, 0);
-    while (sum > N) {
+    let sum = getTotalSuavs(out);
+    while (sum > MAX_SUAVS) {
       let maxIdx = 0;
       for (let i = 1; i < bayCount; i++) if (out[i] > out[maxIdx]) maxIdx = i;
       out[maxIdx] -= 1;
       sum -= 1;
-    }
-    while (sum < N) {
-      let idx = out.findIndex((c) => c > 0);
-      if (idx < 0) idx = Math.floor((bayCount - 1) / 2);
-      out[idx] += 1;
-      sum += 1;
     }
     return out;
   }
@@ -406,24 +410,6 @@
     const out = Array(nextBayCount).fill(0);
     for (let i = 0; i < prevCounts.length; i++) {
       out[Math.min(i, nextBayCount - 1)] += prevCounts[i];
-    }
-    return out;
-  }
-
-  function adjustCountsForSize(prevCounts, nextN) {
-    const out = [...prevCounts];
-    let sum = out.reduce((s, c) => s + c, 0);
-    while (sum < nextN) {
-      let idx = out.findIndex((c) => c > 0);
-      if (idx < 0) idx = Math.floor((out.length - 1) / 2);
-      out[idx] += 1;
-      sum += 1;
-    }
-    while (sum > nextN) {
-      let maxIdx = 0;
-      for (let i = 1; i < out.length; i++) if (out[i] > out[maxIdx]) maxIdx = i;
-      out[maxIdx] -= 1;
-      sum -= 1;
     }
     return out;
   }
@@ -731,13 +717,20 @@
 
   // --- Feasibility Check & Auto-Fix / Auto-DAG ---
   function validateFeasibility() {
-    if (!state) return { ok: true, issues: [], badNodes: new Set(), badEdges: [], badPairs: [] };
+    if (!state) return { ok: true, issues: [], badNodes: new Set(), badEdges: [], badPairs: [], types: [] };
     const { tri, pos, activeParents } = state;
     const issues = [];
     const badNodes = new Set();
     const badEdges = []; // { u, p, distM }
     const badPairs = []; // { u, v, distM }
     const types = new Set();
+
+    const totalN = tri.mobileIds.length;
+    if (totalN < MIN_SUAVS) {
+      types.add('minSuavs');
+    } else if (config.beaconCount > totalN + 1) {
+      types.add('tooManyBases');
+    }
 
     // 1. Topology acyclicity check
     const topoCheck = computeTopoFromParents(tri.mobileIds, activeParents);
@@ -1167,7 +1160,6 @@
   function captureFormationSnapshot() {
     if (!state) return null;
     return {
-      swarmSize: config.swarmSize,
       beaconCount: config.beaconCount,
       counts: [...config.counts],
       customPositions: Boolean(state.customPositions),
@@ -1184,13 +1176,11 @@
       : captureFormationSnapshot();
     return {
       ...(form || {
-        swarmSize: config.swarmSize,
         beaconCount: config.beaconCount,
         counts: [...config.counts],
         customPositions: false,
         uavs: []
       }),
-      preset: config.preset,
       mode: config.mode,
       speed: config.speed,
       rangeM: config.rangeM,
@@ -1220,15 +1210,16 @@
       ? state.tri.counts
       : config.counts;
     const bayCount = displayCounts.length;
+    const total = getTotalSuavs(displayCounts);
     const activeUnits = displayCounts.filter((c) => c > 0).length;
-    if (meta) meta.textContent = I18N[lang].unitsSummary(activeUnits, bayCount);
+    if (meta) meta.textContent = I18N[lang].unitsSummary(total, activeUnits, bayCount);
 
     const html = displayCounts.map((c, idx) => {
       const a = idx + 1;
       const b = idx + 2;
-      const pct = config.swarmSize > 0 ? Math.round((c / config.swarmSize) * 100) : 0;
-      const canDec = bayCount > 1 && c > 0;
-      const canInc = bayCount > 1 && c < config.swarmSize;
+      const pct = total > 0 ? Math.round((c / total) * 100) : 0;
+      const canDec = c > 0;
+      const canInc = total < MAX_SUAVS;
       const focusTitle = I18N[lang].focusBay(a, b);
       return `<div class="bay-card${c > 0 ? ' is-active' : ''}" data-bay="${idx}">
         <div class="bay-row">
@@ -1246,31 +1237,25 @@
   }
 
   function syncToolbarDom() {
-    document.querySelectorAll('[data-gf-preset]').forEach((b) => b.classList.toggle('is-active', b.dataset.gfPreset === config.preset));
     document.querySelectorAll('[data-gf-mode]').forEach((b) => b.classList.toggle('is-active', b.dataset.gfMode === config.mode));
     document.querySelectorAll('[data-gf-speed]').forEach((b) => b.classList.toggle('is-active', Number(b.dataset.gfSpeed) === config.speed));
 
+    const totalN = getTotalSuavs();
     const bayCount = config.beaconCount - 1;
     const activeKey = config.counts.join('-');
     document.querySelectorAll('[data-gf-layout]').forEach((b) => {
       const k = b.dataset.gfLayout;
-      const matches = makePresetCounts(config.swarmSize, bayCount, k).join('-') === activeKey;
+      const matches = totalN >= MIN_SUAVS && makePresetCounts(totalN, bayCount, k).join('-') === activeKey;
       b.classList.toggle('is-active', matches);
     });
 
-    const suavVal = document.getElementById('gf-suav-val');
-    const suavDec = document.getElementById('gf-suav-dec');
-    const suavInc = document.getElementById('gf-suav-inc');
-    if (suavVal) suavVal.textContent = String(config.swarmSize);
-    if (suavDec) suavDec.disabled = config.swarmSize <= 2;
-    if (suavInc) suavInc.disabled = config.swarmSize >= 12;
-
+    const maxAllowedM = clamp(totalN + 1, MIN_BASES, MAX_BASES);
     const baseVal = document.getElementById('gf-base-val');
     const baseDec = document.getElementById('gf-base-dec');
     const baseInc = document.getElementById('gf-base-inc');
     if (baseVal) baseVal.textContent = String(config.beaconCount);
-    if (baseDec) baseDec.disabled = config.beaconCount <= 2;
-    if (baseInc) baseInc.disabled = config.beaconCount >= config.swarmSize + 1;
+    if (baseDec) baseDec.disabled = config.beaconCount <= MIN_BASES;
+    if (baseInc) baseInc.disabled = config.beaconCount >= maxAllowedM;
 
     const rangeSlider = document.getElementById('gf-range-slider');
     const rangeOut = document.getElementById('gf-range-val');
@@ -1293,18 +1278,14 @@
     running = false;
     recentFlashes = [];
 
-    const rawN = Math.round(Number(formSnap.swarmSize));
-    const validSize = Number.isFinite(rawN) ? clamp(rawN, 2, 12) : 6;
     const rawM = Math.round(Number(formSnap.beaconCount));
-    const validBeacons = Number.isFinite(rawM) ? clamp(rawM, 2, validSize + 1) : 4;
-    config.swarmSize = validSize;
-    config.beaconCount = validBeacons;
+    config.beaconCount = Number.isFinite(rawM) ? clamp(rawM, MIN_BASES, MAX_BASES) : 4;
     rebuildBeacons(config.beaconCount);
 
     const bayCount = config.beaconCount - 1;
     config.counts = Array.isArray(formSnap.counts) && formSnap.counts.length === bayCount
-      ? normalizeCounts(formSnap.counts, config.swarmSize, bayCount)
-      : makePresetCounts(config.swarmSize, bayCount, 'split');
+      ? clampCountsToRange(formSnap.counts, bayCount)
+      : makePresetCounts(6, bayCount, 'split');
 
     rebuildCells(false);
 
@@ -1381,7 +1362,6 @@
 
   function applySetupSnapshot(snap, { keepPolicy = false, triggerWave = false } = {}) {
     if (!snap || typeof snap !== 'object') return false;
-    if (snap.preset && PRESETS[snap.preset]) config.preset = snap.preset;
     const validVerts = Array.isArray(snap.vertices) &&
       snap.vertices.length >= 3 &&
       snap.vertices.length <= 8 &&
@@ -1391,7 +1371,7 @@
       isStrictlyConvexCCW(snap.vertices);
     vertices = validVerts
       ? snap.vertices.map((v) => [v[0], v[1]])
-      : PRESETS[config.preset].map((v) => [...v]);
+      : DEFAULT_VERTICES.map((v) => [...v]);
 
     if (!keepPolicy) {
       config.mode = snap.mode === 'fixed' ? 'fixed' : 'adaptive';
@@ -1430,9 +1410,9 @@
   function resetSimulation(triggerWave = false) {
     running = false;
     recentFlashes = [];
-    config.beaconCount = clamp(config.beaconCount, 2, config.swarmSize + 1);
+    config.beaconCount = clamp(config.beaconCount, MIN_BASES, MAX_BASES);
     rebuildBeacons(config.beaconCount);
-    config.counts = normalizeCounts(config.counts, config.swarmSize, config.beaconCount - 1);
+    config.counts = clampCountsToRange(config.counts, config.beaconCount - 1);
     rebuildCells(false);
 
     const tri = buildTriangulation(config.counts, null);
@@ -1469,6 +1449,9 @@
       history: [{ t: 0, cov: 0, reconfig: false }]
     };
     recomputeUncertainties();
+    const diag = validateFeasibility();
+    state.violations = diag.ok ? null : diag;
+    state.phase = diag.ok ? 'READY' : 'INVALID';
     if (triggerWave && !motionPaused) scanWave = { active: true, start: performance.now(), duration: 920 };
     syncToolbarDom();
     updateHudDom(true);
@@ -2604,22 +2587,47 @@
       if (state.phase === 'INVALID' && state.violations) {
         banner.hidden = false;
         banner.dataset.kind = 'error';
-        const labels = {
-          shore: dict.errShore,
-          collision: dict.errCollision,
-          dag: dict.errDag,
-          range: dict.errRange,
-          collinear: dict.errCollinear
-        };
-        const firstMsg = labels[state.violations.types[0]] || dict.errRange;
-        const extra = state.violations.types.length > 1 ? ` (+${state.violations.types.length - 1} ${dict.errAndMore})` : '';
-        bannerText.textContent = `${firstMsg}${extra}`;
-        if (fixBtn) fixBtn.hidden = false;
+        const vTypes = state.violations.types;
+        const totalN = state.tri.mobileIds.length;
+        if (vTypes.includes('minSuavs')) {
+          bannerText.textContent = dict.errMinSuavs;
+          if (fixBtn) {
+            fixBtn.hidden = true;
+            fixBtn.dataset.action = '';
+          }
+        } else if (vTypes.length === 1 && vTypes[0] === 'tooManyBases') {
+          bannerText.textContent = dict.errTooManyBases(totalN, totalN + 1);
+          if (fixBtn) {
+            fixBtn.hidden = false;
+            fixBtn.textContent = dict.btnTrimBases;
+            fixBtn.dataset.action = 'trim-bases';
+          }
+        } else {
+          const labels = {
+            shore: dict.errShore,
+            collision: dict.errCollision,
+            dag: dict.errDag,
+            range: dict.errRange,
+            collinear: dict.errCollinear,
+            tooManyBases: dict.errTooManyBases(totalN, totalN + 1)
+          };
+          const firstMsg = labels[vTypes[0]] || dict.errRange;
+          const extra = vTypes.length > 1 ? ` (+${vTypes.length - 1} ${dict.errAndMore})` : '';
+          bannerText.textContent = `${firstMsg}${extra}`;
+          if (fixBtn) {
+            fixBtn.hidden = false;
+            fixBtn.textContent = vTypes.includes('tooManyBases') ? dict.btnTrimBases : dict.btnAutoFix;
+            fixBtn.dataset.action = vTypes.includes('tooManyBases') ? 'trim-bases' : 'fix-pos';
+          }
+        }
       } else if (state.phase === 'REACH_LIMIT') {
         banner.hidden = false;
         banner.dataset.kind = 'warn';
         bannerText.textContent = dict.diagReach;
-        if (fixBtn) fixBtn.hidden = true;
+        if (fixBtn) {
+          fixBtn.hidden = true;
+          fixBtn.dataset.action = '';
+        }
       } else {
         banner.hidden = true;
       }
@@ -2956,57 +2964,40 @@
     });
   }
 
-  bindChipGroup('[data-gf-preset]', 'gfPreset', (preset) => {
-    if (!PRESETS[preset]) return;
-    pushUndo();
-    config.preset = preset;
-    vertices = PRESETS[preset].map((v) => [...v]);
-    cam = { zoom: 1, panX: 0, panY: 0 };
-    const hasCustom = Boolean(state?.customPositions || (savedRunStart && savedRunStart.customPositions));
-    if (hasCustom) {
-      if (state.time > 0 && savedRunStart) {
-        restoreFormationSnapshot(savedRunStart, true);
+  function trimBasesToFitSuavs() {
+    const totalN = getTotalSuavs();
+    const targetM = clamp(totalN + 1, MIN_BASES, MAX_BASES);
+    const nextCounts = [...config.counts];
+    while (nextCounts.length > targetM - 1) {
+      if (nextCounts[nextCounts.length - 1] === 0) {
+        nextCounts.pop();
+      } else if (nextCounts[0] === 0) {
+        nextCounts.shift();
       } else {
-        running = false;
-        recentFlashes = [];
-        rebuildCells(false);
-        recomputeUncertainties();
-        const diag = validateFeasibility();
-        state.violations = diag.ok ? null : diag;
-        state.phase = diag.ok ? 'READY' : 'INVALID';
-        if (!motionPaused) scanWave = { active: true, start: performance.now(), duration: 920 };
-        updateHudDom(true);
-        draw();
+        const zeroIdx = nextCounts.indexOf(0);
+        if (zeroIdx >= 0) nextCounts.splice(zeroIdx, 1);
+        else {
+          nextCounts[nextCounts.length - 2] += nextCounts[nextCounts.length - 1];
+          nextCounts.pop();
+        }
       }
-    } else {
-      savedRunStart = null;
-      resetSimulation(true);
     }
-    saveDraft();
-    ensureAnimLoop();
-  });
-
-  function setSwarmSize(nextN) {
-    const clampedN = clamp(Math.round(nextN), 2, 12);
-    if (clampedN === config.swarmSize) return;
-    pushUndo();
-    config.swarmSize = clampedN;
-    if (config.beaconCount > clampedN + 1) {
-      config.beaconCount = clampedN + 1;
-      rebuildBeacons(config.beaconCount);
-      config.counts = resizeCountsForBays(config.counts, config.beaconCount - 1);
-    }
-    config.counts = adjustCountsForSize(config.counts, config.swarmSize);
+    config.beaconCount = nextCounts.length + 1;
+    rebuildBeacons(config.beaconCount);
+    config.counts = nextCounts;
     savedRunStart = null;
     resetSimulation(false);
     saveDraft();
   }
 
   function setBeaconCount(nextM) {
-    const clampedM = clamp(Math.round(nextM), 2, config.swarmSize + 1);
-    if (clampedM === config.beaconCount) return;
+    const maxAllowedM = clamp(getTotalSuavs() + 1, MIN_BASES, MAX_BASES);
+    const targetM = nextM < config.beaconCount
+      ? Math.max(MIN_BASES, Math.round(nextM))
+      : Math.min(maxAllowedM, Math.round(nextM));
+    if (targetM === config.beaconCount) return;
     pushUndo();
-    config.beaconCount = clampedM;
+    config.beaconCount = targetM;
     rebuildBeacons(config.beaconCount);
     config.counts = resizeCountsForBays(config.counts, config.beaconCount - 1);
     savedRunStart = null;
@@ -3016,41 +3007,19 @@
 
   function adjustBayCount(bayIdx, delta) {
     const bayCount = config.beaconCount - 1;
-    if (bayCount <= 1 || bayIdx < 0 || bayIdx >= bayCount) return;
+    if (bayIdx < 0 || bayIdx >= bayCount) return;
     const baseCounts = (state?.tri?.counts && state.tri.counts.length === bayCount && (running || state.time > 0))
       ? [...state.tri.counts]
       : [...config.counts];
+    const total = getTotalSuavs(baseCounts);
     if (delta > 0) {
-      if (baseCounts[bayIdx] >= config.swarmSize) return;
-      let donor = -1;
-      let donorVal = 0;
-      let donorDist = Infinity;
-      for (let i = 0; i < bayCount; i++) {
-        if (i === bayIdx || baseCounts[i] <= 0) continue;
-        const d = Math.abs(i - bayIdx);
-        if (baseCounts[i] > donorVal || (baseCounts[i] === donorVal && d < donorDist)) {
-          donorVal = baseCounts[i];
-          donorDist = d;
-          donor = i;
-        }
-      }
-      if (donor < 0) return;
+      if (total >= MAX_SUAVS) return;
       pushUndo();
-      baseCounts[donor] -= 1;
       baseCounts[bayIdx] += 1;
     } else {
       if (baseCounts[bayIdx] <= 0) return;
-      let recipient = -1;
-      let minDist = Infinity;
-      for (let i = 0; i < bayCount; i++) {
-        if (i === bayIdx || baseCounts[i] <= 0) continue;
-        const d = Math.abs(i - bayIdx);
-        if (d < minDist) { minDist = d; recipient = i; }
-      }
-      if (recipient < 0) recipient = bayIdx + 1 < bayCount ? bayIdx + 1 : bayIdx - 1;
       pushUndo();
       baseCounts[bayIdx] -= 1;
-      baseCounts[recipient] += 1;
     }
     config.counts = baseCounts;
     savedRunStart = null;
@@ -3061,17 +3030,16 @@
   function focusBay(bayIdx) {
     const bayCount = config.beaconCount - 1;
     if (bayIdx < 0 || bayIdx >= bayCount) return;
-    const cur = (state?.tri?.counts && (running || state.time > 0)) ? state.tri.counts : config.counts;
-    if (cur[bayIdx] === config.swarmSize && !state?.customPositions && state.time === 0) return;
+    const cur = (state?.tri?.counts && state.tri.counts.length === bayCount && (running || state.time > 0)) ? state.tri.counts : config.counts;
+    const targetN = clamp(getTotalSuavs(cur), MIN_SUAVS, MAX_SUAVS);
+    if (cur[bayIdx] === targetN && getTotalSuavs(cur) === targetN && !state?.customPositions && state.time === 0) return;
     pushUndo();
-    config.counts = Array.from({ length: bayCount }, (_, i) => (i === bayIdx ? config.swarmSize : 0));
+    config.counts = Array.from({ length: bayCount }, (_, i) => (i === bayIdx ? targetN : 0));
     savedRunStart = null;
     resetSimulation(false);
     saveDraft();
   }
 
-  document.getElementById('gf-suav-dec')?.addEventListener('click', () => setSwarmSize(config.swarmSize - 1));
-  document.getElementById('gf-suav-inc')?.addEventListener('click', () => setSwarmSize(config.swarmSize + 1));
   document.getElementById('gf-base-dec')?.addEventListener('click', () => setBeaconCount(config.beaconCount - 1));
   document.getElementById('gf-base-inc')?.addEventListener('click', () => setBeaconCount(config.beaconCount + 1));
 
@@ -3079,7 +3047,8 @@
     btn.addEventListener('click', () => {
       pushUndo();
       const key = btn.dataset.gfLayout || 'split';
-      config.counts = makePresetCounts(config.swarmSize, config.beaconCount - 1, key);
+      const targetN = clamp(getTotalSuavs(), MIN_SUAVS, MAX_SUAVS);
+      config.counts = makePresetCounts(targetN, config.beaconCount - 1, key);
       savedRunStart = null;
       resetSimulation(false);
       saveDraft();
@@ -3138,9 +3107,14 @@
 
   document.getElementById('gf-autofix-btn')?.addEventListener('click', () => {
     pushUndo();
-    autoFixPositionsPreservingLadder();
-    if (state.time === 0) savedRunStart = null;
-    saveDraft();
+    const fixBtnEl = document.getElementById('gf-autofix-btn');
+    if (fixBtnEl?.dataset.action === 'trim-bases' || state.violations?.types.includes('tooManyBases')) {
+      trimBasesToFitSuavs();
+    } else {
+      autoFixPositionsPreservingLadder();
+      if (state.time === 0) savedRunStart = null;
+      saveDraft();
+    }
     ensureAnimLoop();
   });
 
@@ -3223,10 +3197,15 @@
       if (savedRunStart) restoreFormationSnapshot(savedRunStart, true);
       else resetSimulation(true);
     } else {
-      const isCustomized = state.customPositions || !verticesEqual(vertices, PRESETS[config.preset]);
+      const isCustomized = state.customPositions ||
+        !verticesEqual(vertices, DEFAULT_VERTICES) ||
+        config.beaconCount !== 4 ||
+        config.counts.join('-') !== '3-0-3';
       if (isCustomized) pushUndo();
       savedRunStart = null;
-      vertices = PRESETS[config.preset].map((v) => [...v]);
+      vertices = DEFAULT_VERTICES.map((v) => [...v]);
+      config.beaconCount = 4;
+      config.counts = [3, 0, 3];
       cam = { zoom: 1, panX: 0, panY: 0 };
       resetSimulation(true);
       saveDraft();
