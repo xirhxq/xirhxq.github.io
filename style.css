@@ -678,6 +678,16 @@ h1, h2, h3, p, figure { margin: 0; }
   border-top: 1px solid rgba(255, 255, 255, 0.1);
 }
 
+.sandbox-standalone {
+  background: var(--obsidian);
+  min-height: 100vh;
+}
+
+.sandbox-standalone .sandbox {
+  border-top: 0;
+  padding: clamp(92px, 10vw, 112px) 0 clamp(44px, 5vw, 72px);
+}
+
 .sandbox-header {
   display: flex;
   flex-wrap: wrap;
@@ -688,6 +698,8 @@ h1, h2, h3, p, figure { margin: 0; }
   border-bottom: 1px solid rgba(255, 255, 255, 0.14);
 }
 
+.sandbox-header h1,
+.sandbox-header h1,
 .sandbox-header h2 {
   font-size: clamp(32px, 4.4vw, 56px);
   font-weight: 850;

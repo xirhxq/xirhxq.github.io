@@ -19,7 +19,7 @@ const types = {
   '.txt': 'text/plain; charset=utf-8',
   '.xml': 'application/xml; charset=utf-8'
 };
-const allowedRootFiles = new Set(['index.html', 'style.css', 'content.js', 'gf-sandbox.js', 'app.js', '404.html', 'robots.txt', 'sitemap.xml', 'AMICRO-LICENSE.txt']);
+const allowedRootFiles = new Set(['index.html', 'style.css', 'content.js', 'gf-sandbox.js', 'app.js', '404.html', 'robots.txt', 'sitemap.xml', 'AMICRO-LICENSE.txt', 'sandbox/index.html']);
 
 http.createServer((req, res) => {
   let pathname;
@@ -30,7 +30,11 @@ http.createServer((req, res) => {
     res.end();
     return;
   }
-  const relative = pathname === '/' ? 'index.html' : pathname.replace(/^\/+/, '');
+  const relative = pathname === '/'
+    ? 'index.html'
+    : (pathname === '/sandbox' || pathname === '/sandbox/')
+      ? 'sandbox/index.html'
+      : pathname.replace(/^\/+/, '');
   const file = path.resolve(root, relative);
   if (!file.startsWith(root + path.sep) || !(allowedRootFiles.has(relative) || relative.startsWith('assets/'))) {
     res.writeHead(404, { 'Content-Type': types['.html'] });

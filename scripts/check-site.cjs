@@ -19,13 +19,16 @@ function checkRef(ref, source) {
     return;
   }
   const [file, fragment] = ref.split('#');
-  const relative = file === '/' ? 'index.html' : file.replace(/^\/+/, '');
-  const target = path.resolve(root, relative);
-  if (!target.startsWith(root + path.sep) || !fs.existsSync(target)) errors.push(`${source}: missing ${ref}`);
+  const sourceDir = path.dirname(path.resolve(root, source));
+  let target = file === '/' ? path.join(root, 'index.html') : path.resolve(sourceDir, file.replace(/^\/+/, ''));
+  if (fs.existsSync(target) && fs.statSync(target).isDirectory() && fs.existsSync(path.join(target, 'index.html'))) {
+    target = path.join(target, 'index.html');
+  }
+  if ((target !== root && !target.startsWith(root + path.sep)) || !fs.existsSync(target)) errors.push(`${source}: missing ${ref}`);
   if (file.endsWith('icons.svg') && fragment && !symbols.has(fragment)) errors.push(`Missing icon ${fragment}`);
 }
 
-for (const file of ['index.html', '404.html']) {
+for (const file of ['index.html', '404.html', 'sandbox/index.html']) {
   const page = read(file);
   for (const ref of page.matchAll(/(?:href|src|poster|data-src-desktop|data-src-mobile)="([^"]+)"/g)) checkRef(ref[1], file);
 }
@@ -36,7 +39,8 @@ for (const file of ['app.js', 'content.js', 'gf-sandbox.js']) execFileSync(proce
 
 // Editorial discipline checks: zero middle dots and zero internal codenames/versions.
 const sandboxSource = fs.existsSync(path.join(root, 'gf-sandbox.js')) ? read('gf-sandbox.js') : '';
-for (const [name, source] of [['index.html', html], ['content.js', contentSource], ['gf-sandbox.js', sandboxSource]]) {
+const sandboxHtml = fs.existsSync(path.join(root, 'sandbox/index.html')) ? read('sandbox/index.html') : '';
+for (const [name, source] of [['index.html', html], ['sandbox/index.html', sandboxHtml], ['content.js', contentSource], ['gf-sandbox.js', sandboxSource]]) {
   if (source.includes('·')) errors.push(`${name}: forbidden middle dot (·) found`);
   for (const term of ['v5.0', '011725', 'OctDemo', 'Stage A', 'Stage B', 'Stage C', 'Stage D', '720p', 'SRATC']) {
     if (source.includes(term)) errors.push(`${name}: forbidden internal term "${term}" found`);
@@ -61,7 +65,7 @@ for (const paper of data.publications) {
     if (id !== paper.url.split('/').pop()) errors.push(`arXiv mismatch: ${paper.title}`);
   }
 }
-for (const key of [...html.matchAll(/data-i18n="([^"]+)"/g)].map(m => m[1])) {
+for (const key of [...html.matchAll(/data-i18n="([^"]+)"/g), ...sandboxHtml.matchAll(/data-i18n="([^"]+)"/g)].map(m => m[1])) {
   if (!data.zh[key]) errors.push(`Missing Chinese text: ${key}`);
 }
 for (const section of ['stages', 'field', 'craft', 'publications', 'education', 'experience', 'honors', 'practice']) {
