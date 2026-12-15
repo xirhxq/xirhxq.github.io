@@ -1415,19 +1415,31 @@ h1, h2, h3, p, figure { margin: 0; }
   padding: clamp(56px, 7vw, 96px) 0;
 }
 
+.film-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(28px, 3.2vw, 44px);
+  align-items: stretch;
+}
+
+.film-card {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
 .film-head {
   display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 16px;
-  margin-bottom: 24px;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 18px;
 }
 
 .film-head h3 {
-  font-size: clamp(24px, 3vw, 40px);
+  font-size: clamp(21px, 2.2vw, 30px);
   font-weight: 750;
-  letter-spacing: -0.035em;
+  letter-spacing: -0.03em;
+  line-height: 1.2;
 }
 
 .film-head p {
@@ -1436,9 +1448,16 @@ h1, h2, h3, p, figure { margin: 0; }
   color: var(--slate);
 }
 
+.film-frame {
+  margin-top: auto;
+  background: #000000;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
 .film-frame video {
   width: 100%;
   aspect-ratio: 16 / 9;
+  object-fit: contain;
   display: block;
   background: #000000;
 }
@@ -2074,6 +2093,7 @@ html[lang="zh-CN"] .contact h2 { line-height: 1.08; letter-spacing: -0.025em; }
   .spread-caption-row,
   .spread-diptych,
   .spread-offset,
+  .film-grid,
   .craft-grid,
   .cv-block {
     grid-template-columns: 1fr;

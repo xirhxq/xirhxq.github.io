@@ -47,6 +47,8 @@ window.siteContent = {
     "hudHandover": "参考交接",
     "hudCurve": "覆盖曲线",
     "fieldTitle": "真实外场。",
+    "filmUgdmsTitle": "海上集群能搜多远？",
+    "filmUgdmsCaption": "三维仿真短片，英文旁白，2 分 20 秒",
     "filmTitle": "通向安全集群的四步研究",
     "filmCaption": "全英文旁白研究短片，7 分钟",
     "craftHollow": "视觉表达与",

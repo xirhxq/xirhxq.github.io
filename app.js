@@ -589,6 +589,15 @@
     syncHeroVideoPlayback(true);
   });
 
+  const filmVideos = $$('.film-band video');
+  filmVideos.forEach((vid) => {
+    vid.addEventListener('play', () => {
+      filmVideos.forEach((other) => {
+        if (other !== vid && !other.paused) other.pause();
+      });
+    });
+  });
+
   if (!pageLoaded) {
     window.addEventListener('load', () => {
       pageLoaded = true;
