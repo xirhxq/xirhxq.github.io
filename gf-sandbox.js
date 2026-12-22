@@ -887,7 +887,7 @@
     if (diag.ok) {
       state.violations = null;
       state.phase = 'READY';
-      addSpark(1400, 320, '#169CF0', 10);
+      addSpark(1400, 320, '#2457D6', 10);
     } else {
       state.violations = diag;
       state.phase = 'INVALID';
@@ -943,15 +943,15 @@
             const isSeam = isSeamY || px === PX_PER_CELL - 1;
             const pIdx = ((rowBase + py) * W + (colBase + px)) * 4;
             if (lit) {
-              data[pIdx] = isSeam ? 110 : 22;
-              data[pIdx + 1] = isSeam ? 198 : 156;
-              data[pIdx + 2] = isSeam ? 255 : 240;
-              data[pIdx + 3] = isSeam ? 95 : 108;
+              data[pIdx] = isSeam ? 36 : 14;
+              data[pIdx + 1] = isSeam ? 87 : 138;
+              data[pIdx + 2] = isSeam ? 214 : 224;
+              data[pIdx + 3] = isSeam ? 52 : 72;
             } else {
               data[pIdx] = 148;
-              data[pIdx + 1] = 166;
+              data[pIdx + 1] = 163;
               data[pIdx + 2] = 184;
-              data[pIdx + 3] = isSeam ? 42 : 20;
+              data[pIdx + 3] = isSeam ? 48 : 26;
             }
           }
         }
@@ -1667,7 +1667,7 @@
             if (m.legs[0]?.aux) {
               state.handovers += 1;
               const p = state.pos.get(m.id);
-              if (p) addSpark(p.x, p.y, '#FBE26A', 7);
+              if (p) addSpark(p.x, p.y, '#D9822B', 7);
             }
           } else {
             const wMove = tr.moves.find((o) => o.phase === 'W' && o.id === m.id);
@@ -1700,7 +1700,7 @@
               state.pos.set(m.id, { ...leg.end });
               if (leg.aux && m.legs[m.legIdx + 1] && m.legs[m.legIdx + 1].aux !== leg.aux) {
                 state.handovers += 1;
-                addSpark(leg.end.x, leg.end.y, '#FBE26A', 6);
+                addSpark(leg.end.x, leg.end.y, '#D9822B', 6);
               }
               m.legIdx += 1;
               m.legDist = 0;
@@ -1725,7 +1725,7 @@
             else {
               state.activeParents.set(m.id, [...tr.dstTri.parents.get(m.id)]);
               const p = state.pos.get(m.id);
-              if (p) addSpark(p.x, p.y, '#169CF0', 8);
+              if (p) addSpark(p.x, p.y, '#2457D6', 8);
             }
           } else {
             const curLeg = m.legs[m.legIdx];
@@ -1911,7 +1911,7 @@
     if ((allCovered && state.phase !== 'RECONFIGURING') || state.time >= 260) {
       state.phase = allCovered ? 'COMPLETE' : 'REACH_LIMIT';
       running = false;
-      addSpark(1400, 1100, state.phase === 'COMPLETE' ? '#FBE26A' : '#FF5A6E', 12);
+      addSpark(1400, 1100, state.phase === 'COMPLETE' ? '#2FB599' : '#DC2626', 12);
       updateHudDom(true);
       return;
     }
@@ -1994,11 +1994,11 @@
     ctx.clearRect(0, 0, T.w, T.h);
 
     const coastY = T.toSy(0);
-    ctx.fillStyle = '#080B0E';
+    ctx.fillStyle = '#FAFBFD';
     ctx.fillRect(0, 0, T.w, T.h);
 
     // Subtle distance arcs centered on coastal midpoint (1400, 0)
-    ctx.strokeStyle = 'rgba(212, 237, 255, 0.045)';
+    ctx.strokeStyle = 'rgba(36, 87, 214, 0.075)';
     ctx.lineWidth = 1;
     [500, 1000, 1500, 2000, 2500].forEach((r) => {
       ctx.beginPath();
@@ -2007,7 +2007,7 @@
     });
 
     // Metric background grid every 500 m
-    ctx.strokeStyle = 'rgba(255, 255, 255, 0.032)';
+    ctx.strokeStyle = 'rgba(14, 20, 27, 0.045)';
     for (let x = 0; x <= 2800; x += 500) {
       const sx = T.toSx(x);
       ctx.beginPath(); ctx.moveTo(sx, 0); ctx.lineTo(sx, coastY); ctx.stroke();
@@ -2018,9 +2018,9 @@
     }
 
     // Coastal landmass band below y = 0
-    ctx.fillStyle = 'rgba(22, 156, 240, 0.055)';
+    ctx.fillStyle = '#F1F4F8';
     ctx.fillRect(0, coastY, T.w, Math.max(0, T.h - coastY));
-    ctx.strokeStyle = 'rgba(212, 237, 255, 0.13)';
+    ctx.strokeStyle = 'rgba(14, 20, 27, 0.08)';
     ctx.beginPath();
     for (let sx = -T.h; sx < T.w + T.h; sx += 18) {
       ctx.moveTo(sx, coastY);
@@ -2028,7 +2028,7 @@
     }
     ctx.stroke();
 
-    ctx.strokeStyle = 'rgba(212, 237, 255, 0.58)';
+    ctx.strokeStyle = '#475569';
     ctx.lineWidth = 1.5;
     ctx.beginPath();
     ctx.moveTo(0, coastY);
@@ -2065,7 +2065,7 @@
         const age = (now - fl.birth) / 420;
         if (age >= 1) continue;
         nextFlashes.push(fl);
-        ctx.fillStyle = `rgba(212, 237, 255, ${(1 - age) * 0.72})`;
+        ctx.fillStyle = `rgba(14, 138, 224, ${(1 - age) * 0.55})`;
         ctx.fillRect(T.toSx(fl.cx) - side * 0.5, T.toSy(fl.cy) - side * 0.5, side, side);
       }
       recentFlashes = nextFlashes;
@@ -2078,9 +2078,9 @@
       else {
         const wy = T.toSy(wp * 2550);
         const grad = ctx.createLinearGradient(0, wy - 36, 0, wy + 36);
-        grad.addColorStop(0, 'rgba(22, 156, 240, 0)');
-        grad.addColorStop(0.5, 'rgba(22, 156, 240, 0.52)');
-        grad.addColorStop(1, 'rgba(22, 156, 240, 0)');
+        grad.addColorStop(0, 'rgba(14, 138, 224, 0)');
+        grad.addColorStop(0.5, 'rgba(14, 138, 224, 0.28)');
+        grad.addColorStop(1, 'rgba(14, 138, 224, 0)');
         ctx.fillStyle = grad;
         ctx.fillRect(0, wy - 36, T.w, 72);
       }
@@ -2089,8 +2089,8 @@
 
     // Polygon boundary stroke
     ctx.strokeStyle = state.phase === 'RECONFIGURING'
-      ? 'rgba(251, 226, 106, 0.78)'
-      : state.phase === 'REACH_LIMIT' ? 'rgba(255, 130, 140, 0.72)' : 'rgba(212, 237, 255, 0.55)';
+      ? '#D9822B'
+      : state.phase === 'REACH_LIMIT' ? '#DC2626' : 'rgba(14, 20, 27, 0.42)';
     ctx.lineWidth = 1.6;
     ctx.beginPath();
     vertices.forEach((v, i) => {
@@ -2101,7 +2101,7 @@
     ctx.stroke();
 
     // Highlight coastline edge v0 -> v1
-    ctx.strokeStyle = '#169CF0';
+    ctx.strokeStyle = '#2457D6';
     ctx.lineWidth = 2.6;
     ctx.beginPath();
     ctx.moveTo(T.toSx(vertices[0][0]), T.toSy(vertices[0][1]));
@@ -2113,7 +2113,7 @@
       const fPoly = computeVertexFeasiblePoly(vertices, pointer.dragIdx);
       if (fPoly.length >= 3) {
         ctx.save();
-        ctx.strokeStyle = 'rgba(251, 226, 106, 0.35)';
+        ctx.strokeStyle = 'rgba(217, 130, 43, 0.58)';
         ctx.lineWidth = 1;
         ctx.setLineDash([4, 4]);
         ctx.beginPath();
@@ -2135,7 +2135,7 @@
           const nom = state.transfer.srcTri.positions.get(nid);
           if (!cur || !nom || dist(cur.x, cur.y, nom.x, nom.y) <= 2) return;
           ctx.save();
-          ctx.strokeStyle = 'rgba(251, 226, 106, 0.32)';
+          ctx.strokeStyle = 'rgba(217, 130, 43, 0.58)';
           ctx.lineWidth = 1.1;
           ctx.setLineDash([3, 4]);
           ctx.beginPath();
@@ -2148,7 +2148,7 @@
         state.transfer.moves.forEach((m) => {
           if (m.status !== 'active') return;
           ctx.save();
-          ctx.strokeStyle = 'rgba(251, 226, 106, 0.36)';
+          ctx.strokeStyle = 'rgba(217, 130, 43, 0.58)';
           ctx.lineWidth = 1.2;
           ctx.setLineDash([4, 4]);
           ctx.beginPath();
@@ -2178,8 +2178,8 @@
 
       {
         const grad = ctx.createRadialGradient(sx, sy, 2, sx, sy, radPx);
-        grad.addColorStop(0, isHovered ? 'rgba(22, 156, 240, 0.24)' : 'rgba(22, 156, 240, 0.11)');
-        grad.addColorStop(1, 'rgba(22, 156, 240, 0.01)');
+        grad.addColorStop(0, isHovered ? 'rgba(14, 138, 224, 0.28)' : 'rgba(14, 138, 224, 0.18)');
+        grad.addColorStop(1, 'rgba(14, 138, 224, 0.015)');
         ctx.fillStyle = grad;
         ctx.beginPath();
         if (isOmni) {
@@ -2191,7 +2191,7 @@
         }
         ctx.fill();
 
-        ctx.strokeStyle = isHovered ? 'rgba(212, 237, 255, 0.52)' : 'rgba(22, 156, 240, 0.26)';
+        ctx.strokeStyle = isHovered ? 'rgba(36, 87, 214, 0.62)' : 'rgba(36, 87, 214, 0.28)';
         ctx.lineWidth = isHovered ? 1.2 : 0.8;
         ctx.stroke();
       }
@@ -2200,8 +2200,8 @@
       const sig = state.sigma.get(nid) || 1;
       const sigPx = clamp((10 + sig * 1.9) * T.scale, 7, 34);
       ctx.strokeStyle = isBad
-        ? 'rgba(255, 90, 110, 0.72)'
-        : state.activeAux.has(nid) ? 'rgba(251, 226, 106, 0.72)' : 'rgba(212, 237, 255, 0.34)';
+        ? 'rgba(220, 38, 38, 0.78)'
+        : state.activeAux.has(nid) ? 'rgba(217, 130, 43, 0.78)' : 'rgba(36, 87, 214, 0.32)';
       ctx.lineWidth = isBad ? 1.4 : 0.9;
       ctx.beginPath();
       ctx.ellipse(sx, sy, sigPx * 1.15, sigPx * 0.85, -yw, 0, Math.PI * 2);
@@ -2227,7 +2227,7 @@
 
         if (isEdgeBad) {
           ctx.save();
-          ctx.strokeStyle = 'rgba(255, 90, 110, 0.9)';
+          ctx.strokeStyle = 'rgba(220, 38, 38, 0.88)';
           ctx.lineWidth = 1.8;
           ctx.setLineDash([5, 4]);
           ctx.beginPath();
@@ -2242,19 +2242,19 @@
           const lbl = `${Math.round(dist(u.x, u.y, p.x, p.y))}m`;
           ctx.font = '600 10px "JetBrains Mono", monospace';
           const tw = ctx.measureText(lbl).width + 8;
-          ctx.fillStyle = 'rgba(26, 10, 14, 0.9)';
+          ctx.fillStyle = '#FEF2F2';
           ctx.fillRect(mx - tw * 0.5, my - 9, tw, 17);
-          ctx.strokeStyle = 'rgba(255, 90, 110, 0.75)';
+          ctx.strokeStyle = '#DC2626';
           ctx.strokeRect(mx - tw * 0.5, my - 9, tw, 17);
-          ctx.fillStyle = '#FF9AA8';
+          ctx.fillStyle = '#991B1B';
           ctx.textAlign = 'center';
           ctx.fillText(lbl, mx, my + 3);
         } else {
           ctx.strokeStyle = isHovered
-            ? 'rgba(255, 255, 255, 0.94)'
+            ? '#0E141B'
             : aux
-              ? 'rgba(22, 156, 240, 0.74)'
-              : 'rgba(22, 156, 240, 0.45)';
+              ? 'rgba(36, 87, 214, 0.78)'
+              : 'rgba(36, 87, 214, 0.44)';
           ctx.lineWidth = isHovered ? 1.8 : 1.1;
           ctx.beginPath();
           ctx.moveTo(ax, ay);
@@ -2263,7 +2263,7 @@
 
           if (!motionPaused && (running || isHovered || aux)) {
             const frac = (pulseT + (nid * 0.17 + pIdx * 0.5)) % 1;
-            ctx.fillStyle = isHovered ? '#FFFFFF' : '#7FD0FF';
+            ctx.fillStyle = isHovered ? '#0E141B' : '#0E8AE0';
             ctx.beginPath();
             ctx.arc(ax + (bx - ax) * frac, ay + (by - ay) * frac, 2, 0, Math.PI * 2);
             ctx.fill();
@@ -2275,7 +2275,7 @@
         const ap = state.pos.get(aux) || BEACON_MAP.get(aux);
         if (u && ap) {
           ctx.save();
-          ctx.strokeStyle = '#FBE26A';
+          ctx.strokeStyle = '#D9822B';
           ctx.lineWidth = 1.6;
           ctx.setLineDash([5, 4]);
           ctx.beginPath();
@@ -2283,7 +2283,7 @@
           ctx.lineTo(T.toSx(u.x), T.toSy(u.y));
           ctx.stroke();
           ctx.restore();
-          ctx.strokeStyle = 'rgba(251, 226, 106, 0.85)';
+          ctx.strokeStyle = 'rgba(217, 130, 43, 0.85)';
           ctx.lineWidth = 1.3;
           ctx.beginPath();
           ctx.arc(T.toSx(ap.x), T.toSy(ap.y), 12, 0, Math.PI * 2);
@@ -2297,7 +2297,7 @@
       const a = state.pos.get(pr.u);
       const b = state.pos.get(pr.v);
       if (!a || !b) return;
-      ctx.strokeStyle = 'rgba(255, 90, 110, 0.85)';
+      ctx.strokeStyle = 'rgba(220, 38, 38, 0.82)';
       ctx.lineWidth = 1.5;
       ctx.beginPath();
       ctx.arc(T.toSx(0.5 * (a.x + b.x)), T.toSy(0.5 * (a.y + b.y)), 18, 0, Math.PI * 2);
@@ -2308,8 +2308,8 @@
     BEACONS.forEach((b) => {
       const sx = T.toSx(b.x);
       const sy = T.toSy(b.y);
-      ctx.fillStyle = '#080B0E';
-      ctx.strokeStyle = '#FFFFFF';
+      ctx.fillStyle = '#FFFFFF';
+      ctx.strokeStyle = '#0E141B';
       ctx.lineWidth = 1.8;
       ctx.beginPath();
       ctx.moveTo(sx, sy - 8);
@@ -2319,7 +2319,7 @@
       ctx.fill();
       ctx.stroke();
 
-      ctx.fillStyle = 'rgba(212, 237, 255, 0.72)';
+      ctx.fillStyle = '#475569';
       ctx.font = BEACONS.length >= 10 ? '500 9px "JetBrains Mono", monospace' : '500 10px "JetBrains Mono", monospace';
       ctx.textAlign = 'center';
       ctx.fillText(`b${b.id - 99}`, sx, sy + 20);
@@ -2338,7 +2338,7 @@
       const isHovered = pointer.hoverUav === nid;
 
       if (isBad) {
-        ctx.fillStyle = `rgba(255, 90, 110, ${0.14 + breath * 0.16})`;
+        ctx.fillStyle = `rgba(220, 38, 38, ${0.14 + breath * 0.12})`;
         ctx.beginPath();
         ctx.arc(sx, sy, 16 + breath * 4, 0, Math.PI * 2);
         ctx.fill();
@@ -2349,7 +2349,7 @@
       ctx.translate(sx, sy);
       ctx.rotate(-yw);
       const s = isHovered ? 1.25 : 1.0;
-      ctx.fillStyle = isBad ? '#FF5A6E' : moving ? '#FBE26A' : (isHovered ? '#FFFFFF' : '#169CF0');
+      ctx.fillStyle = isBad ? '#DC2626' : moving ? '#D9822B' : (isHovered ? '#0E141B' : '#2457D6');
       ctx.beginPath();
       ctx.moveTo(8 * s, 0);
       ctx.lineTo(-6 * s, -5.2 * s);
@@ -2357,7 +2357,7 @@
       ctx.lineTo(-6 * s, 5.2 * s);
       ctx.closePath();
       ctx.fill();
-      ctx.strokeStyle = '#080B0E';
+      ctx.strokeStyle = '#FFFFFF';
       ctx.lineWidth = 1.3;
       ctx.stroke();
       ctx.restore();
@@ -2369,15 +2369,15 @@
       const sy = T.toSy(v[1]);
       const hot = pointer.hoverVertex === idx || (pointer.dragKind === 'vertex' && pointer.dragIdx === idx);
       if (hot) {
-        ctx.strokeStyle = idx < 2 ? '#169CF0' : '#FBE26A';
+        ctx.strokeStyle = idx < 2 ? '#2457D6' : '#D9822B';
         ctx.lineWidth = 1.5;
         ctx.beginPath();
         ctx.arc(sx, sy, 13, 0, Math.PI * 2);
         ctx.stroke();
       }
-      ctx.fillStyle = idx < 2 ? '#169CF0' : '#FFFFFF';
-      ctx.strokeStyle = '#080B0E';
-      ctx.lineWidth = 2;
+      ctx.fillStyle = idx < 2 ? '#2457D6' : '#FFFFFF';
+      ctx.strokeStyle = idx < 2 ? '#FFFFFF' : '#0E141B';
+      ctx.lineWidth = 1.8;
       ctx.beginPath();
       ctx.arc(sx, sy, hot ? 6.5 : 4.8, 0, Math.PI * 2);
       ctx.fill();
@@ -2388,14 +2388,14 @@
     if (pointer.hoverEdgeIdx >= 1 && pointer.hoverEdgePt && vertices.length < 8 && pointer.dragKind === null) {
       const sx = T.toSx(pointer.hoverEdgePt[0]);
       const sy = T.toSy(pointer.hoverEdgePt[1]);
-      ctx.fillStyle = 'rgba(8, 11, 14, 0.9)';
-      ctx.strokeStyle = '#FBE26A';
+      ctx.fillStyle = '#FFFFFF';
+      ctx.strokeStyle = '#D9822B';
       ctx.lineWidth = 1.5;
       ctx.beginPath();
       ctx.arc(sx, sy, 9.5, 0, Math.PI * 2);
       ctx.fill();
       ctx.stroke();
-      ctx.strokeStyle = '#FFFFFF';
+      ctx.strokeStyle = '#0E141B';
       ctx.lineWidth = 1.6;
       ctx.beginPath();
       ctx.moveTo(sx - 4, sy); ctx.lineTo(sx + 4, sy);
@@ -2435,7 +2435,7 @@
     const niceSteps = [100, 200, 250, 500, 1000];
     const barM = niceSteps.reduce((prev, cur) => (Math.abs(cur - rawM) < Math.abs(prev - rawM) ? cur : prev), 500);
     const barPx = barM * T.scale;
-    ctx.strokeStyle = 'rgba(212, 237, 255, 0.72)';
+    ctx.strokeStyle = '#475569';
     ctx.lineWidth = 1.6;
     ctx.beginPath();
     ctx.moveTo(18, T.h - 16);
@@ -2443,7 +2443,7 @@
     ctx.lineTo(18 + barPx, T.h - 11);
     ctx.lineTo(18 + barPx, T.h - 16);
     ctx.stroke();
-    ctx.fillStyle = 'rgba(212, 237, 255, 0.8)';
+    ctx.fillStyle = '#334155';
     ctx.font = '500 10px "JetBrains Mono", monospace';
     ctx.textAlign = 'left';
     ctx.fillText(`${barM} m`, 18, T.h - 20);
@@ -2451,7 +2451,7 @@
     // Crosshair & Hover Readout (Desktop Fine Pointer)
     if (pointer.active && finePointer.matches && !motionPaused) {
       ctx.save();
-      ctx.strokeStyle = 'rgba(212, 237, 255, 0.2)';
+      ctx.strokeStyle = 'rgba(14, 20, 27, 0.16)';
       ctx.lineWidth = 1;
       ctx.setLineDash([4, 4]);
       ctx.beginPath();
@@ -2478,12 +2478,12 @@
       const tw = ctx.measureText(tag).width + padX * 2;
       const bx = clamp(pointer.sx + 14, 8, T.w - tw - 8);
       const by = clamp(pointer.sy - 28, 8, T.h - 26);
-      ctx.fillStyle = 'rgba(8, 11, 14, 0.9)';
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.96)';
       ctx.fillRect(bx, by, tw, 20);
-      ctx.strokeStyle = pointer.hoverUav > 0 || pointer.hoverVertex >= 0 ? '#169CF0' : 'rgba(212, 237, 255, 0.35)';
+      ctx.strokeStyle = pointer.hoverUav > 0 || pointer.hoverVertex >= 0 ? '#2457D6' : '#CBD5E1';
       ctx.lineWidth = 1;
       ctx.strokeRect(bx, by, tw, 20);
-      ctx.fillStyle = '#FFFFFF';
+      ctx.fillStyle = '#0E141B';
       ctx.textAlign = 'left';
       ctx.fillText(tag, bx + padX, by + 13.5);
     }
@@ -2499,7 +2499,7 @@
     if (!w || !h) return;
     curveCtx.clearRect(0, 0, w, h);
 
-    curveCtx.strokeStyle = 'rgba(255, 255, 255, 0.12)';
+    curveCtx.strokeStyle = 'rgba(14, 20, 27, 0.14)';
     curveCtx.lineWidth = 1;
     curveCtx.beginPath();
     curveCtx.moveTo(0, h - 1);
@@ -2512,7 +2512,7 @@
     for (let i = 1; i < hist.length; i++) {
       const a = hist[i - 1];
       const b = hist[i];
-      curveCtx.strokeStyle = b.reconfig ? '#FBE26A' : '#169CF0';
+      curveCtx.strokeStyle = b.reconfig ? '#D9822B' : '#2457D6';
       curveCtx.lineWidth = 2;
       curveCtx.beginPath();
       curveCtx.moveTo((a.t / maxT) * (w - 4) + 2, h - 2 - (a.cov / 100) * (h - 6));
@@ -2746,7 +2746,7 @@
         canvas.setPointerCapture(e.pointerId);
         rebuildCells(state.phase === 'SEARCHING' || state.phase === 'RECONFIGURING');
         saveDraft();
-        addSpark(vertices[addedIdx][0], vertices[addedIdx][1], '#FBE26A', 7);
+        addSpark(vertices[addedIdx][0], vertices[addedIdx][1], '#D9822B', 7);
         updateHudDom(true);
         ensureAnimLoop();
       }
@@ -2766,7 +2766,7 @@
       pointer.dragIdx = hit.hoverVertex;
       canvas.setPointerCapture(e.pointerId);
       canvas.style.cursor = 'grabbing';
-      addSpark(vertices[hit.hoverVertex][0], vertices[hit.hoverVertex][1], hit.hoverVertex < 2 ? '#169CF0' : '#FBE26A', 6);
+      addSpark(vertices[hit.hoverVertex][0], vertices[hit.hoverVertex][1], hit.hoverVertex < 2 ? '#2457D6' : '#D9822B', 6);
       ensureAnimLoop();
       return;
     }
@@ -2786,7 +2786,7 @@
       pointer.dragIdx = hit.hoverUav;
       canvas.setPointerCapture(e.pointerId);
       canvas.style.cursor = 'grabbing';
-      addSpark(uPos.x, uPos.y, '#169CF0', 6);
+      addSpark(uPos.x, uPos.y, '#2457D6', 6);
       ensureAnimLoop();
       return;
     }
@@ -2880,11 +2880,11 @@
     }
 
     if (kind === 'vertex' && idx >= 0) {
-      addSpark(vertices[idx][0], vertices[idx][1], '#169CF0', 8);
+      addSpark(vertices[idx][0], vertices[idx][1], '#2457D6', 8);
       if (!motionPaused) scanWave = { active: true, start: performance.now(), duration: 760 };
       ensureAnimLoop();
     } else if (kind === 'pan' && !panMoved && !running) {
-      addSpark(pointer.wx, pointer.wy, '#169CF0', 5);
+      addSpark(pointer.wx, pointer.wy, '#2457D6', 5);
       ensureAnimLoop();
     }
   };
@@ -2911,7 +2911,7 @@
         pushUndo(preSnap);
         rebuildCells(state.phase === 'SEARCHING' || state.phase === 'RECONFIGURING');
         saveDraft();
-        addSpark(hit.wx, hit.wy, '#FBE26A', 6);
+        addSpark(hit.wx, hit.wy, '#D9822B', 6);
         updateHudDom(true);
         ensureAnimLoop();
       }
@@ -2928,7 +2928,7 @@
         pushUndo(preSnap);
         rebuildCells(state.phase === 'SEARCHING' || state.phase === 'RECONFIGURING');
         saveDraft();
-        addSpark(hit.wx, hit.wy, '#FBE26A', 6);
+        addSpark(hit.wx, hit.wy, '#D9822B', 6);
         updateHudDom(true);
         ensureAnimLoop();
       }
@@ -3157,7 +3157,7 @@
         state.lastProgressTime = state.time;
         state.lastProgressCov = updateCoverageStat();
         if (!motionPaused) scanWave = { active: true, start: performance.now(), duration: 920 };
-        addSpark(1400, 140, '#169CF0', 10);
+        addSpark(1400, 140, '#2457D6', 10);
       }
     } else {
       running = false;
