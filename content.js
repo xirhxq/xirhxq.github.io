@@ -7,7 +7,6 @@ window.siteContent = {
     "navPapers": "论文",
     "navCV": "履历",
     "displayName": "杨思远",
-    "heroTagline": "安全无人集群自主控制，北京理工大学",
     "heroWatchFilm": "观看短片《海岸之外》",
     "prismBridgeLabel": "从真实海域到拓扑蓝图",
     "scrollCue": "向下浏览",

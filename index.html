@@ -39,37 +39,26 @@
   </header>
 
   <main id="main">
-    <!-- Movement 1: Gallery-Framed Coastal Video Opener (?hero=full for full-bleed) -->
+    <!-- Movement 1: Full-viewport coastal cinema opener -->
     <section class="cinema-hero" id="home" aria-labelledby="hero-title">
-      <div class="hero-stage">
-        <span class="reg-pin reg-pin-tl" aria-hidden="true"></span>
-        <span class="reg-pin reg-pin-tr" aria-hidden="true"></span>
-        <span class="reg-pin reg-pin-bl" aria-hidden="true"></span>
-        <span class="reg-pin reg-pin-br" aria-hidden="true"></span>
-        <div class="hero-media">
-          <img class="cinema-poster" src="assets/hero-poster.webp" width="1280" height="720" alt="" aria-hidden="true" fetchpriority="high" decoding="async">
-          <video id="hero-video" class="cinema-video" autoplay muted loop playsinline preload="none" data-src-desktop="assets/hero-reel.mp4" data-src-mobile="assets/hero-reel-mobile.mp4"></video>
-          <div class="cinema-scrim" aria-hidden="true"></div>
-        </div>
-        <div class="hero-center">
-          <h1 id="hero-title" class="cinema-title" data-i18n="displayName">Siyuan Yang</h1>
-          <p class="hero-tagline" data-i18n="heroTagline">Safe Swarm Autonomy, Beijing Institute of Technology</p>
-        </div>
-        <div class="cinema-bottom">
-          <a class="cinema-scroll" href="#manifesto">
-            <span class="scroll-rule" aria-hidden="true"></span>
-            <span data-i18n="scrollCue">Scroll</span>
+      <img class="cinema-poster" src="assets/hero-poster.webp" width="1280" height="720" alt="" aria-hidden="true" fetchpriority="high" decoding="async">
+      <video id="hero-video" class="cinema-video" autoplay muted loop playsinline preload="none" data-src-desktop="assets/hero-reel.mp4" data-src-mobile="assets/hero-reel-mobile.mp4"></video>
+      <div class="cinema-scrim" aria-hidden="true"></div>
+      <h1 id="hero-title" class="cinema-title" data-i18n="displayName">Siyuan Yang</h1>
+      <div class="cinema-bottom">
+        <a class="cinema-scroll" href="#manifesto">
+          <span class="scroll-rule" aria-hidden="true"></span>
+          <span data-i18n="scrollCue">Scroll</span>
+        </a>
+        <div class="cinema-bottom-right">
+          <a class="hero-film-link" href="#film-beyond">
+            <svg class="icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="assets/icons.svg#play"></use></svg>
+            <span data-i18n="heroWatchFilm">Watch Beyond the Shore</span>
           </a>
-          <div class="cinema-bottom-right">
-            <a class="hero-film-link" href="#film-beyond">
-              <svg class="icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="assets/icons.svg#play"></use></svg>
-              <span data-i18n="heroWatchFilm">Watch Beyond the Shore</span>
-            </a>
-            <button id="hero-video-toggle" class="cinema-video-toggle" type="button" aria-pressed="false" aria-label="Pause background video">
-              <span class="video-toggle-icon" aria-hidden="true"><svg class="icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="assets/icons.svg#pause"></use></svg></span>
-              <span data-i18n="videoTogglePause">Pause</span>
-            </button>
-          </div>
+          <button id="hero-video-toggle" class="cinema-video-toggle" type="button" aria-pressed="false" aria-label="Pause background video">
+            <span class="video-toggle-icon" aria-hidden="true"><svg class="icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="assets/icons.svg#pause"></use></svg></span>
+            <span data-i18n="videoTogglePause">Pause</span>
+          </button>
         </div>
       </div>
       <div class="prism-rule" aria-hidden="true"></div>

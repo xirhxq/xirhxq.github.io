@@ -22,11 +22,6 @@
   }
 
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
-  try {
-    if (new URLSearchParams(window.location.search).get('hero') === 'full') {
-      document.body.classList.add('hero-full');
-    }
-  } catch { /* Query params are optional. */ }
   const finePointer = matchMedia('(hover: hover) and (pointer: fine)');
   let paused = reducedMotion.matches;
   let explicitlyPaused = false;

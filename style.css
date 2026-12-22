@@ -177,11 +177,11 @@ h1, h2, h3, p, figure { margin: 0; }
 }
 
 .site-header.is-over-hero {
-  color: var(--ink);
+  color: var(--white);
 }
 
 .site-header.is-over-hero::before {
-  background: transparent;
+  background: linear-gradient(180deg, rgba(10, 15, 22, 0.38) 0%, rgba(10, 15, 22, 0) 100%);
   border-bottom-color: transparent;
   backdrop-filter: none;
   -webkit-backdrop-filter: none;
@@ -220,7 +220,7 @@ h1, h2, h3, p, figure { margin: 0; }
 }
 
 .site-header.is-over-hero nav a {
-  color: var(--muted);
+  color: rgba(255, 255, 255, 0.88);
 }
 
 .site-header nav a::after {
@@ -235,13 +235,13 @@ h1, h2, h3, p, figure { margin: 0; }
 }
 
 .site-header.is-over-hero nav a::after {
-  background: var(--blue);
+  background: var(--white);
 }
 
 .site-header nav a:hover,
 .site-header nav a.active { color: var(--ink); }
 .site-header.is-over-hero nav a:hover,
-.site-header.is-over-hero nav a.active { color: var(--ink); }
+.site-header.is-over-hero nav a.active { color: var(--white); }
 .site-header nav a:hover::after,
 .site-header nav a.active::after { width: 100%; }
 
@@ -261,48 +261,26 @@ h1, h2, h3, p, figure { margin: 0; }
 }
 
 .site-header.is-over-hero .language-button {
-  color: var(--ink);
-  border-bottom-color: var(--line-strong);
+  color: rgba(255, 255, 255, 0.92);
+  border-bottom-color: rgba(255, 255, 255, 0.48);
 }
 
 .site-header.is-over-hero .language-button:hover {
-  color: var(--blue);
-  border-color: var(--blue);
+  color: var(--white);
+  border-color: var(--white);
 }
 
-/* Movement 1: Gallery-Framed Coastal Video Opener (Option 1 default, Option 3 via body.hero-full) */
+/* Movement 1: Full-Viewport Coastal Cinema Opener */
 .cinema-hero {
   position: relative;
   width: 100%;
   height: 100svh;
-  min-height: 600px;
-  background-color: #FFFFFF;
-  background-image:
-    linear-gradient(to right, rgba(10, 15, 22, 0.042) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(10, 15, 22, 0.042) 1px, transparent 1px);
-  background-size: 48px 48px;
-  padding: 84px clamp(20px, 3.6vw, 48px) clamp(24px, 3.6vh, 42px);
+  min-height: 580px;
+  background: #0E141B;
   overflow: hidden;
-  display: flex;
-  isolation: isolate;
-}
-
-.hero-stage {
-  position: relative;
-  width: 100%;
-  height: 100%;
   display: grid;
   place-items: center;
-  border: 1.5px solid var(--ink);
-  background: #0E141B;
-  box-shadow: 8px 8px 0 rgba(10, 15, 22, 0.09);
-}
-
-.hero-media {
-  position: absolute;
-  inset: 0;
-  overflow: hidden;
-  z-index: 0;
+  isolation: isolate;
 }
 
 .cinema-poster {
@@ -311,6 +289,7 @@ h1, h2, h3, p, figure { margin: 0; }
   width: 100%;
   height: 100%;
   object-fit: cover;
+  z-index: -3;
   filter: saturate(0.96) contrast(1.02) brightness(0.92);
 }
 
@@ -320,6 +299,7 @@ h1, h2, h3, p, figure { margin: 0; }
   width: 100%;
   height: 100%;
   object-fit: cover;
+  z-index: -2;
   opacity: 0;
   transition: opacity 0.6s var(--ease);
   filter: saturate(0.96) contrast(1.02) brightness(0.92);
@@ -332,42 +312,26 @@ h1, h2, h3, p, figure { margin: 0; }
 .cinema-scrim {
   position: absolute;
   inset: 0;
+  z-index: -1;
   background: radial-gradient(ellipse at 50% 50%, rgba(10, 15, 22, 0.14) 0%, rgba(10, 15, 22, 0.48) 100%);
-}
-
-.hero-center {
-  position: relative;
-  z-index: 2;
-  text-align: center;
-  padding: 0 24px;
 }
 
 .cinema-title {
   color: var(--white);
-  font-size: clamp(50px, 8.6vw, 138px);
+  font-size: clamp(54px, 9vw, 144px);
   font-weight: 850;
   line-height: 0.96;
   letter-spacing: -0.055em;
   text-align: center;
-  text-shadow: 0 16px 44px rgba(0, 0, 0, 0.45);
-}
-
-.hero-tagline {
-  margin-top: 18px;
-  font-family: var(--font-mono);
-  font-size: clamp(11px, 1.1vw, 13px);
-  font-weight: 500;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: rgba(255, 255, 255, 0.84);
-  text-shadow: 0 2px 14px rgba(0, 0, 0, 0.45);
+  padding: 0 24px;
+  text-shadow: 0 18px 48px rgba(0, 0, 0, 0.45);
 }
 
 .cinema-bottom {
   position: absolute;
-  left: clamp(20px, 3.2vw, 42px);
-  right: clamp(20px, 3.2vw, 42px);
-  bottom: clamp(18px, 2.8vh, 30px);
+  left: clamp(20px, 4.5vw, 64px);
+  right: clamp(20px, 4.5vw, 64px);
+  bottom: 28px;
   display: flex;
   align-items: flex-end;
   justify-content: space-between;
@@ -440,48 +404,6 @@ h1, h2, h3, p, figure { margin: 0; }
 }
 
 .cinema-video-toggle:hover { color: var(--white); }
-
-/* Option 3 preview variant: ?hero=full (Edge-to-edge full-bleed video + prism seam) */
-body.hero-full .cinema-hero { padding: 0; }
-body.hero-full .hero-stage { border: 0; box-shadow: none; }
-body.hero-full .hero-stage .reg-pin { display: none; }
-body.hero-full .cinema-bottom {
-  left: clamp(20px, 4.5vw, 64px);
-  right: clamp(20px, 4.5vw, 64px);
-  bottom: 28px;
-}
-
-body.hero-full .site-header.is-over-hero {
-  color: var(--white);
-}
-
-body.hero-full .site-header.is-over-hero::before {
-  background: linear-gradient(180deg, rgba(10, 15, 22, 0.38) 0%, rgba(10, 15, 22, 0) 100%);
-  border-bottom-color: transparent;
-}
-
-body.hero-full .site-header.is-over-hero nav a {
-  color: rgba(255, 255, 255, 0.88);
-}
-
-body.hero-full .site-header.is-over-hero nav a:hover,
-body.hero-full .site-header.is-over-hero nav a.active {
-  color: var(--white);
-}
-
-body.hero-full .site-header.is-over-hero nav a::after {
-  background: var(--white);
-}
-
-body.hero-full .site-header.is-over-hero .language-button {
-  color: rgba(255, 255, 255, 0.92);
-  border-bottom-color: rgba(255, 255, 255, 0.48);
-}
-
-body.hero-full .site-header.is-over-hero .language-button:hover {
-  color: var(--white);
-  border-color: var(--white);
-}
 
 .prism-rule {
   position: absolute;
@@ -2528,7 +2450,6 @@ dialog pre {
 
 /* CJK Adjustments */
 html[lang="zh-CN"] .cinema-title { letter-spacing: 0.04em; line-height: 1.08; }
-html[lang="zh-CN"] .hero-tagline { text-transform: none; letter-spacing: 0.08em; }
 html[lang="zh-CN"] .prism-bridge-tag { text-transform: none; letter-spacing: 0.06em; }
 html[lang="zh-CN"] .manifesto-title { font-size: clamp(54px, 7.6vw, 114px); line-height: 1.04; letter-spacing: -0.02em; }
 html[lang="zh-CN"] .contact h2 { line-height: 1.08; letter-spacing: -0.025em; }
@@ -2689,29 +2610,22 @@ html[lang="zh-CN"] .contact h2 { line-height: 1.08; letter-spacing: -0.025em; }
   }
 
   .site-header nav a,
-  .site-header.is-over-hero nav a,
-  body.hero-full .site-header.is-over-hero nav a {
+  .site-header.is-over-hero nav a {
     color: var(--muted);
   }
 
   .site-header nav a:hover,
   .site-header nav a.active,
   .site-header.is-over-hero nav a:hover,
-  .site-header.is-over-hero nav a.active,
-  body.hero-full .site-header.is-over-hero nav a:hover,
-  body.hero-full .site-header.is-over-hero nav a.active {
+  .site-header.is-over-hero nav a.active {
     color: var(--ink);
   }
 
-  .site-header.is-over-hero nav a::after,
-  body.hero-full .site-header.is-over-hero nav a::after {
+  .site-header.is-over-hero nav a::after {
     background: var(--blue);
   }
 
-  .cinema-hero { padding: 70px 14px 66px; }
-  .cinema-bottom { bottom: 16px; left: 16px; right: 16px; flex-wrap: wrap; }
-  body.hero-full .cinema-hero { padding: 0; }
-  body.hero-full .cinema-bottom { bottom: 72px; left: 20px; right: 20px; }
+  .cinema-bottom { bottom: 72px; left: 20px; right: 20px; flex-wrap: wrap; }
   .contact-knot { width: 280px; opacity: 0.42; bottom: 72px; right: -40px; }
   .prism-bridge-tag { left: 16px; bottom: 12px; font-size: 10px; padding: 5px 10px; }
 
