@@ -7,7 +7,6 @@ window.siteContent = {
     "navPapers": "论文",
     "navCV": "履历",
     "displayName": "杨思远",
-    "heroWatchFilm": "观看短片《海岸之外》",
     "prismBridgeLabel": "从真实海域到拓扑蓝图",
     "scrollCue": "向下浏览",
     "videoTogglePause": "暂停视频",

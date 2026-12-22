@@ -339,14 +339,6 @@ h1, h2, h3, p, figure { margin: 0; }
   z-index: 3;
 }
 
-.cinema-bottom-right {
-  display: inline-flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: flex-end;
-  gap: 10px 22px;
-}
-
 .cinema-scroll {
   display: inline-flex;
   align-items: center;
@@ -371,23 +363,6 @@ h1, h2, h3, p, figure { margin: 0; }
 }
 
 .cinema-scroll:hover .scroll-rule { height: 38px; background: var(--gold); }
-
-.hero-film-link {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  color: rgba(255, 255, 255, 0.9);
-  font-family: var(--font-mono);
-  font-size: 11px;
-  font-weight: 600;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  padding: 5px 0;
-  border-bottom: 1.5px solid rgba(255, 255, 255, 0.6);
-  transition: color 0.2s, border-color 0.2s, gap 0.2s var(--ease);
-}
-
-.hero-film-link:hover { color: var(--white); border-bottom-color: var(--white); gap: 11px; }
 
 .cinema-video-toggle {
   display: inline-flex;
