@@ -2342,6 +2342,20 @@
         ctx.beginPath();
         ctx.arc(sx, sy, 16 + breath * 4, 0, Math.PI * 2);
         ctx.fill();
+      } else if (moving || isHovered) {
+        ctx.save();
+        ctx.strokeStyle = moving ? 'rgba(217, 130, 43, 0.72)' : 'rgba(29, 78, 216, 0.48)';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.arc(sx, sy, 14, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(sx, sy - 17); ctx.lineTo(sx, sy - 12);
+        ctx.moveTo(sx, sy + 12); ctx.lineTo(sx, sy + 17);
+        ctx.moveTo(sx - 17, sy); ctx.lineTo(sx - 12, sy);
+        ctx.moveTo(sx + 12, sy); ctx.lineTo(sx + 17, sy);
+        ctx.stroke();
+        ctx.restore();
       }
 
       // Aerospace arrow aligned to -yaw (0 rad = right, pi/2 = up/offshore)

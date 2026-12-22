@@ -7,6 +7,9 @@ window.siteContent = {
     "navPapers": "论文",
     "navCV": "履历",
     "displayName": "杨思远",
+    "heroTagline": "安全无人集群自主控制，北京理工大学",
+    "heroWatchFilm": "观看短片《海岸之外》",
+    "prismBridgeLabel": "从真实海域到拓扑蓝图",
     "scrollCue": "向下浏览",
     "videoTogglePause": "暂停视频",
     "videoTogglePlay": "播放视频",
@@ -112,12 +115,12 @@ window.siteContent = {
         { "value": "850 m", "label": { "en": "Multi-hop ranging chain", "zh": "多跳测距链路上限" } }
       ],
       "visualType": "image",
-      "image": "assets/swarm-experiment.webp",
-      "imageWidth": 683,
-      "imageHeight": 359,
+      "image": "assets/plate-coupling.webp",
+      "imageWidth": 1280,
+      "imageHeight": 800,
       "imageAlt": {
-        "en": "Three multirotor UAVs and tripod anchors in an outdoor netted flight arena",
-        "zh": "三架多旋翼无人机与三脚架锚点在室外网笼开展实飞实验"
+        "en": "Stylized quadrotor with calibrated compass reticle rings on a white architectural drafting grid",
+        "zh": "白色制图网格上的多旋翼飞行器与刻度罗盘旋翼环三维图版"
       },
       "links": [
         { "label": { "en": "Paper", "zh": "论文" }, "url": "https://doi.org/10.1109/TAES.2024.3362764", "icon": "external-link" }
@@ -150,12 +153,12 @@ window.siteContent = {
         { "value": "21 / 21", "label": { "en": "Gazebo flights, zero breaches", "zh": "扰动仿真全过且零越界" } }
       ],
       "visualType": "image",
-      "image": "assets/cbf-uncertainty-scene.webp",
-      "imageWidth": 1600,
-      "imageHeight": 997,
+      "image": "assets/plate-uncertainty.webp",
+      "imageWidth": 1280,
+      "imageHeight": 800,
       "imageAlt": {
-        "en": "Beacon and searching UAVs with position uncertainty ellipses and forward sensing sectors",
-        "zh": "岸基信标与海上搜索无人机的定位不确定性椭圆及前向探测扇区"
+        "en": "Translucent cerulean 3D Gaussian uncertainty dome sliced by a magenta confidence contour beneath an orange core sphere",
+        "zh": "半透明青蓝色三维高斯不确定性曲面、品红置信截线与橙色核心球体"
       },
       "links": [
         { "label": { "en": "Preprint", "zh": "预印本" }, "url": "https://arxiv.org/abs/2610.34873", "icon": "external-link" },
@@ -189,7 +192,14 @@ window.siteContent = {
         { "value": "+1.462", "label": { "en": "Preserved next-step margin", "zh": "保留单步正余量 (m/s²)" } },
         { "value": "31.0 s", "label": { "en": "Intervention before 32 s lock", "zh": "32 s 锁死前提前介入" } }
       ],
-      "visualType": "svg-feasibility",
+      "visualType": "image",
+      "image": "assets/plate-feasibility.webp",
+      "imageWidth": 1280,
+      "imageHeight": 800,
+      "imageAlt": {
+        "en": "Stacked pink and violet translucent 3D glass barrier plates with a polygonal feasible window and orange trajectory bundle",
+        "zh": "层叠粉紫半透明三维玻璃障碍板、多边形可行窗口与橙色轨迹束"
+      },
       "links": [
         { "label": { "en": "Paper", "zh": "论文" }, "url": "https://arxiv.org/abs/2610.16978", "icon": "external-link" },
         { "label": { "en": "Code", "zh": "源码" }, "url": "https://github.com/xirhxq/cbf/tree/robio2026-preventive-regulation", "icon": "code-xml" }
@@ -221,7 +231,14 @@ window.siteContent = {
         { "value": "100%", "label": { "en": "Stationary parents in handover", "zh": "转场期间参考节点静止率" } },
         { "value": "5.3–6.2×", "label": { "en": "Lower link bandwidth", "zh": "通信带宽压缩倍率" } }
       ],
-      "visualType": "svg-reconfiguration",
+      "visualType": "image",
+      "image": "assets/plate-reconfiguration.webp",
+      "imageWidth": 1280,
+      "imageHeight": 800,
+      "imageAlt": {
+        "en": "Glossy numbered swarm orbs linked by translucent blue, mint, and amber 3D glass handover ribbons with compass reticles",
+        "zh": "带刻度罗盘环的编号集群球体与蓝、薄荷绿、琥珀色三维玻璃重构链路"
+      },
       "links": [
         { "label": { "en": "Code", "zh": "开源实现" }, "url": "https://github.com/xirhxq/cbf/tree/formation-reconfiguration", "icon": "code-xml" }
       ]
@@ -783,7 +800,7 @@ window.renderSiteSections = function (data, language, options) {
     const metricsHtml = stage.metrics.map(m => `<div class="exhibit-stat"><span class="stat-num">${escape(m.value)}</span><span class="stat-desc">${text(m.label)}</span></div>`).join('');
     const linksHtml = stage.links.map(l => `<a class="editorial-link" href="${escape(l.url)}" ${external}><span>${text(l.label)}</span>${icon(l.icon)}</a>`).join('');
     return `<article class="exhibit-panel${selected ? ' is-active' : ''}" id="stage-panel-${escape(stage.id)}" role="tabpanel" aria-labelledby="stage-tab-${escape(stage.id)}"${hideAttr}>
-      <div class="exhibit-plate">${stagePlate(stage)}</div>
+      <div class="exhibit-plate"><span class="reg-pin reg-pin-tl" aria-hidden="true"></span><span class="reg-pin reg-pin-tr" aria-hidden="true"></span><span class="reg-pin reg-pin-bl" aria-hidden="true"></span><span class="reg-pin reg-pin-br" aria-hidden="true"></span>${stagePlate(stage)}</div>
       <div class="exhibit-copy">
         <p class="exhibit-venue">${text(stage.venue)}</p>
         <h3>${text(stage.headline)}</h3>

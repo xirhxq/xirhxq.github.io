@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#FAFBFD">
+  <meta name="theme-color" content="#FFFFFF">
   <meta name="description" content="Siyuan Yang — PhD candidate at Beijing Institute of Technology researching safe swarm autonomy, control barrier functions, and GNSS-denied maritime robotics.">
   <title>Siyuan Yang — Safe Swarm Autonomy</title>
   <link rel="canonical" href="https://xirhxq.github.io/">
@@ -12,7 +12,7 @@
   <meta property="og:description" content="Doctoral research, field robotics, publications, and curriculum vitae.">
   <meta property="og:url" content="https://xirhxq.github.io/">
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
-  <link rel="preload" href="assets/hero-poster.webp" as="image" fetchpriority="high">
+  <link rel="preload" href="assets/ada-glass-knot.webp" as="image" fetchpriority="high">
   <link rel="preload" href="assets/fonts/Inter-variable.woff" as="font" type="font/woff" crossorigin>
   <link rel="stylesheet" href="style.css">
   <script src="content.js" defer></script>
@@ -39,27 +39,60 @@
   </header>
 
   <main id="main">
-    <!-- Movement 1: Full-viewport cinema opener -->
+    <!-- Movement 1: Luminous Ada Gallery Opener -->
     <section class="cinema-hero" id="home" aria-labelledby="hero-title">
-      <img class="cinema-poster" src="assets/hero-poster.webp" width="1280" height="720" alt="" aria-hidden="true" fetchpriority="high" decoding="async">
-      <video id="hero-video" class="cinema-video" autoplay muted loop playsinline preload="none" data-src-desktop="assets/hero-reel.mp4" data-src-mobile="assets/hero-reel-mobile.mp4"></video>
-      <div class="cinema-scrim" aria-hidden="true"></div>
-      <h1 id="hero-title" class="cinema-title" data-i18n="displayName">Siyuan Yang</h1>
+      <div class="hero-frame" aria-hidden="true">
+        <span class="reg-pin reg-pin-tl"></span>
+        <span class="reg-pin reg-pin-tr"></span>
+        <span class="reg-pin reg-pin-bl"></span>
+        <span class="reg-pin reg-pin-br"></span>
+      </div>
+      <div class="hero-sculpture" aria-hidden="true">
+        <svg class="hero-reticle" viewBox="0 0 600 600" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="300" cy="300" r="286" stroke="#0A0F16" stroke-opacity="0.11" stroke-width="1"/>
+          <circle cx="300" cy="300" r="250" stroke="#0A0F16" stroke-opacity="0.09" stroke-width="1" stroke-dasharray="2 8"/>
+          <circle cx="300" cy="300" r="208" stroke="#1D4ED8" stroke-opacity="0.22" stroke-width="1.2"/>
+          <path d="M300 14 A286 286 0 0 1 510 106" stroke="#1D4ED8" stroke-opacity="0.65" stroke-width="1.8" stroke-linecap="round"/>
+          <path d="M300 586 A286 286 0 0 1 90 494" stroke="#E06D2B" stroke-opacity="0.68" stroke-width="1.8" stroke-linecap="round"/>
+          <path d="M586 300 A286 286 0 0 1 518 486" stroke="#1E9E84" stroke-opacity="0.58" stroke-width="1.5" stroke-linecap="round"/>
+          <g stroke="#0A0F16" stroke-opacity="0.28" stroke-width="1">
+            <line x1="300" y1="0" x2="300" y2="20"/>
+            <line x1="300" y1="580" x2="300" y2="600"/>
+            <line x1="0" y1="300" x2="20" y2="300"/>
+            <line x1="580" y1="300" x2="600" y2="300"/>
+            <line x1="92" y1="92" x2="104" y2="104"/>
+            <line x1="508" y1="92" x2="496" y2="104"/>
+            <line x1="92" y1="508" x2="104" y2="496"/>
+            <line x1="508" y1="508" x2="496" y2="496"/>
+          </g>
+          <rect x="297" y="11" width="6" height="6" fill="#1D4ED8"/>
+          <rect x="297" y="583" width="6" height="6" fill="#E06D2B"/>
+          <rect x="11" y="297" width="6" height="6" fill="#8F2D56"/>
+          <rect x="583" y="297" width="6" height="6" fill="#1E9E84"/>
+        </svg>
+        <img class="hero-knot" src="assets/ada-glass-knot.webp" width="1280" height="720" alt="" fetchpriority="high" decoding="async">
+      </div>
+      <div class="hero-center">
+        <h1 id="hero-title" class="cinema-title" data-i18n="displayName">Siyuan Yang</h1>
+        <p class="hero-tagline" data-i18n="heroTagline">Safe Swarm Autonomy, Beijing Institute of Technology</p>
+      </div>
       <div class="cinema-bottom">
         <a class="cinema-scroll" href="#manifesto">
           <span class="scroll-rule" aria-hidden="true"></span>
           <span data-i18n="scrollCue">Scroll</span>
         </a>
-        <button id="hero-video-toggle" class="cinema-video-toggle" type="button" aria-pressed="false" aria-label="Pause background video">
-          <span class="video-toggle-icon" aria-hidden="true"><svg class="icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="assets/icons.svg#pause"></use></svg></span>
-          <span data-i18n="videoTogglePause">Pause</span>
-        </button>
+        <a class="hero-film-link" href="#film-beyond">
+          <svg class="icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="assets/icons.svg#play"></use></svg>
+          <span data-i18n="heroWatchFilm">Watch Beyond the Shore</span>
+        </a>
       </div>
+      <div class="prism-rule" aria-hidden="true"></div>
     </section>
 
     <!-- Movement 2: Warm Architectural Ivory Drafting Manifesto -->
     <section class="manifesto" id="manifesto" aria-labelledby="manifesto-title">
       <div class="grain-overlay" aria-hidden="true"></div>
+      <img class="manifesto-fluid" src="assets/ada-fluid-ribbon.webp" width="640" height="1035" alt="" aria-hidden="true" loading="lazy">
       <div class="manifesto-tab" aria-hidden="true"></div>
       <div class="manifesto-swatch" aria-hidden="true">
         <svg viewBox="0 0 140 96" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -156,7 +189,7 @@
       <div class="rail-text"><h3>Reconfiguration</h3><p>How can the formation change?</p></div>
     </button></div>
 <div class="monograph-stage"><article class="exhibit-panel is-active" id="stage-panel-coupling" role="tabpanel" aria-labelledby="stage-tab-coupling">
-      <div class="exhibit-plate"><img src="assets/swarm-experiment.webp" width="683" height="359" alt="Three multirotor UAVs and tripod anchors in an outdoor netted flight arena" loading="lazy"></div>
+      <div class="exhibit-plate"><span class="reg-pin reg-pin-tl" aria-hidden="true"></span><span class="reg-pin reg-pin-tr" aria-hidden="true"></span><span class="reg-pin reg-pin-bl" aria-hidden="true"></span><span class="reg-pin reg-pin-br" aria-hidden="true"></span><img src="assets/plate-coupling.webp" width="1280" height="800" alt="Stylized quadrotor with calibrated compass reticle rings on a white architectural drafting grid" loading="lazy"></div>
       <div class="exhibit-copy">
         <p class="exhibit-venue">IEEE TAES 2024</p>
         <h3>Coverage, localization, and energy in one loop.</h3>
@@ -166,7 +199,7 @@
       </div>
     </article>
 <article class="exhibit-panel" id="stage-panel-uncertainty" role="tabpanel" aria-labelledby="stage-tab-uncertainty">
-      <div class="exhibit-plate"><img src="assets/cbf-uncertainty-scene.webp" width="1600" height="997" alt="Beacon and searching UAVs with position uncertainty ellipses and forward sensing sectors" loading="lazy"></div>
+      <div class="exhibit-plate"><span class="reg-pin reg-pin-tl" aria-hidden="true"></span><span class="reg-pin reg-pin-tr" aria-hidden="true"></span><span class="reg-pin reg-pin-bl" aria-hidden="true"></span><span class="reg-pin reg-pin-br" aria-hidden="true"></span><img src="assets/plate-uncertainty.webp" width="1280" height="800" alt="Translucent cerulean 3D Gaussian uncertainty dome sliced by a magenta confidence contour beneath an orange core sphere" loading="lazy"></div>
       <div class="exhibit-copy">
         <p class="exhibit-venue">arXiv:2610.34873</p>
         <h3>Position covariance enters every barrier.</h3>
@@ -176,28 +209,7 @@
       </div>
     </article>
 <article class="exhibit-panel" id="stage-panel-feasibility" role="tabpanel" aria-labelledby="stage-tab-feasibility">
-      <div class="exhibit-plate"><svg viewBox="0 0 640 400" role="img" aria-label="Signed margin feedback before solver lockup.">
-        <rect width="640" height="400" fill="#EFF5FC"/>
-        <g stroke="#0E141B" stroke-opacity="0.075" stroke-width="1">
-          <path d="M80 60H560M80 130H560M80 200H560M80 270H560M80 340H560"/>
-          <path d="M120 40V360M220 40V360M320 40V360M420 40V360M520 40V360"/>
-        </g>
-        <rect x="117" y="57" width="6" height="6" fill="#8F2D56"/>
-        <rect x="517" y="57" width="6" height="6" fill="#1D4ED8"/>
-        <rect x="117" y="337" width="6" height="6" fill="#1E9E84"/>
-        <rect x="517" y="337" width="6" height="6" fill="#E06D2B"/>
-        <rect x="175" y="64" width="290" height="272" fill="#1D4ED8" fill-opacity="0.055" stroke="#1D4ED8" stroke-opacity="0.48" stroke-width="1.5"/>
-        <polygon points="175,248 308,64 465,168 465,274 348,336 244,336" fill="#2FB599" fill-opacity="0.18" stroke="#1E9E84" stroke-width="2"/>
-        <line x1="92" y1="364" x2="368" y2="34" stroke="#1D4ED8" stroke-opacity="0.78" stroke-width="1.6" stroke-dasharray="6 5"/>
-        <line x1="88" y1="92" x2="554" y2="312" stroke="#0E8AE0" stroke-opacity="0.78" stroke-width="1.5" stroke-dasharray="6 5"/>
-        <line x1="210" y1="368" x2="548" y2="218" stroke="#1D4ED8" stroke-opacity="0.78" stroke-width="1.5" stroke-dasharray="6 5"/>
-        <circle cx="332" cy="204" r="64" fill="#D97706" fill-opacity="0.14" stroke="#D97706" stroke-width="2.2"/>
-        <line x1="332" y1="204" x2="379" y2="161" stroke="#D97706" stroke-width="2"/>
-        <circle cx="332" cy="204" r="5" fill="#D97706"/>
-        <text x="386" y="196" fill="#B45309" font-size="22" font-family="JetBrains Mono, monospace" font-weight="600">γ* &gt; 0</text>
-        <text x="190" y="88" fill="#1D4ED8" font-size="13" font-family="JetBrains Mono, monospace">u ∈ U</text>
-        <text x="415" y="358" fill="#475569" font-size="12" font-family="JetBrains Mono, monospace">Joint Feasible Set</text>
-      </svg></div>
+      <div class="exhibit-plate"><span class="reg-pin reg-pin-tl" aria-hidden="true"></span><span class="reg-pin reg-pin-tr" aria-hidden="true"></span><span class="reg-pin reg-pin-bl" aria-hidden="true"></span><span class="reg-pin reg-pin-br" aria-hidden="true"></span><img src="assets/plate-feasibility.webp" width="1280" height="800" alt="Stacked pink and violet translucent 3D glass barrier plates with a polygonal feasible window and orange trajectory bundle" loading="lazy"></div>
       <div class="exhibit-copy">
         <p class="exhibit-venue">IEEE ROBIO 2026 (Accepted)</p>
         <h3>Signed margin feedback before solver lockup.</h3>
@@ -207,29 +219,7 @@
       </div>
     </article>
 <article class="exhibit-panel" id="stage-panel-reconfiguration" role="tabpanel" aria-labelledby="stage-tab-reconfiguration">
-      <div class="exhibit-plate"><svg viewBox="0 0 640 400" role="img" aria-label="Pipelined formation changes under localization limits.">
-      <rect width="640" height="400" fill="#EFF5FC"/>
-      <g stroke="#0E141B" stroke-opacity="0.075" stroke-width="1">
-        <path d="M60 80H580M60 160H580M60 240H580M60 320H580"/>
-        <path d="M120 40V360M240 40V360M360 40V360M480 40V360"/>
-      </g>
-      <rect x="117" y="77" width="6" height="6" fill="#8F2D56"/>
-      <rect x="477" y="77" width="6" height="6" fill="#1D4ED8"/>
-      <rect x="117" y="317" width="6" height="6" fill="#1E9E84"/>
-      <rect x="477" y="317" width="6" height="6" fill="#E06D2B"/>
-      <line x1="60" y1="320" x2="580" y2="320" stroke="#475569" stroke-opacity="0.65" stroke-width="1.8"/>
-      <path d="M140 320 L260 220 L380 320 Z" fill="#1D4ED8" fill-opacity="0.1" stroke="#1D4ED8" stroke-width="1.8"/>
-      <path d="M260 220 L380 320 L500 220 Z" fill="#0E8AE0" fill-opacity="0.09" stroke="#0E8AE0" stroke-width="1.8"/>
-      <path d="M260 220 L320 112 L440 112 L500 220" fill="none" stroke="#1D4ED8" stroke-opacity="0.68" stroke-width="1.6" stroke-dasharray="5 5"/>
-      <path d="M200 132 C265 102, 315 104, 368 122" fill="none" stroke="#D97706" stroke-width="2.4" stroke-dasharray="7 4"/>
-      <polygon points="374,124 362,115 365,127" fill="#D97706"/>
-      <circle cx="140" cy="320" r="7" fill="#FFFFFF" stroke="#0E141B" stroke-width="2"/><circle cx="380" cy="320" r="7" fill="#FFFFFF" stroke="#0E141B" stroke-width="2"/><circle cx="540" cy="320" r="7" fill="#FFFFFF" stroke="#0E141B" stroke-width="2"/>
-      <circle cx="260" cy="220" r="7" fill="#1D4ED8" stroke="#FFFFFF" stroke-width="1.5"/><circle cx="500" cy="220" r="7" fill="#1D4ED8" stroke="#FFFFFF" stroke-width="1.5"/>
-      <circle cx="200" cy="132" r="7" fill="#CBD5E1" stroke="#475569" stroke-width="1.5"/>
-      <circle cx="380" cy="126" r="8" fill="#D97706" stroke="#FFFFFF" stroke-width="1.5"/>
-      <text x="234" y="206" fill="#1D4ED8" font-size="12" font-family="JetBrains Mono, monospace">Stationary Parent</text>
-      <text x="394" y="130" fill="#B45309" font-size="13" font-family="JetBrains Mono, monospace" font-weight="600">Handover</text>
-    </svg></div>
+      <div class="exhibit-plate"><span class="reg-pin reg-pin-tl" aria-hidden="true"></span><span class="reg-pin reg-pin-tr" aria-hidden="true"></span><span class="reg-pin reg-pin-bl" aria-hidden="true"></span><span class="reg-pin reg-pin-br" aria-hidden="true"></span><img src="assets/plate-reconfiguration.webp" width="1280" height="800" alt="Glossy numbered swarm orbs linked by translucent blue, mint, and amber 3D glass handover ribbons with compass reticles" loading="lazy"></div>
       <div class="exhibit-copy">
         <p class="exhibit-venue">Doctoral Thesis Research</p>
         <h3>Pipelined formation changes under localization limits.</h3>
@@ -401,9 +391,13 @@
     </article>
 <!-- content:field:end --></div>
       </div>
+      <div class="prism-bridge" aria-hidden="true">
+        <img src="assets/ada-prism-wave.webp" width="1440" height="450" alt="" loading="lazy">
+        <span class="prism-bridge-tag" data-i18n="prismBridgeLabel">From Open Sea to Topological Blueprint</span>
+      </div>
       <div class="film-band">
         <div class="section-shell film-inner">
-          <article class="film-featured">
+          <article class="film-featured" id="film-beyond">
             <div class="film-head film-head-featured">
               <div class="film-title-row">
                 <span class="film-index" aria-hidden="true">01</span>
@@ -733,9 +727,11 @@ auto u_cmd = solver.filter(u_nom, sci_r);</code></pre></div>
       </div>
     </section>
 
-    <!-- Signal Blue Closing Footer -->
+    <!-- Luminous Gallery Closing Bookend -->
     <footer class="contact" id="contact">
+      <div class="prism-rule prism-rule-top" aria-hidden="true"></div>
       <div class="grain-overlay" aria-hidden="true"></div>
+      <img class="contact-knot" src="assets/ada-glass-knot.webp" width="1280" height="720" alt="" aria-hidden="true" loading="lazy">
       <div class="section-shell contact-inner">
         <h2 data-i18n="contactTitle">Let’s talk.</h2>
         <a class="email-link" href="mailto:siyuan.yang@bit.edu.cn">

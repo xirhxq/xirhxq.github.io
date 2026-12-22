@@ -393,6 +393,33 @@
   }
 
   const contactSection = $('#contact');
+  const heroSection = $('#home');
+  const heroSculpture = $('.hero-sculpture');
+  if (heroSection && heroSculpture && finePointer.matches) {
+    let hxFrame = 0;
+    let hxTarget = null;
+    heroSection.addEventListener('pointermove', (e) => {
+      if (paused || reducedMotion.matches) return;
+      const r = heroSection.getBoundingClientRect();
+      const nx = ((e.clientX - r.left) / (r.width || 1) - 0.5) * 2;
+      const ny = ((e.clientY - r.top) / (r.height || 1) - 0.5) * 2;
+      hxTarget = { x: nx * 12, y: ny * 10 };
+      if (!hxFrame) {
+        hxFrame = requestAnimationFrame(() => {
+          hxFrame = 0;
+          if (!hxTarget) return;
+          heroSculpture.style.setProperty('--hx', `${hxTarget.x.toFixed(1)}px`);
+          heroSculpture.style.setProperty('--hy', `${hxTarget.y.toFixed(1)}px`);
+        });
+      }
+    }, { passive: true });
+    heroSection.addEventListener('pointerleave', () => {
+      hxTarget = null;
+      if (hxFrame) { cancelAnimationFrame(hxFrame); hxFrame = 0; }
+      heroSculpture.style.setProperty('--hx', '0px');
+      heroSculpture.style.setProperty('--hy', '0px');
+    });
+  }
   const contactHeading = $('#contact h2');
   let vpChars = [];
   let vpFrame = 0;
@@ -491,6 +518,10 @@
       el.style.setProperty('--mag-x', '0px');
       el.style.setProperty('--mag-y', '0px');
     });
+    if (heroSculpture) {
+      heroSculpture.style.setProperty('--hx', '0px');
+      heroSculpture.style.setProperty('--hy', '0px');
+    }
     $$('.rb-reveal').forEach((el) => el.classList.add('is-inview'));
     $('#manifesto-title')?.classList.add('is-visible');
     initVariableProximity();
