@@ -887,7 +887,7 @@
     if (diag.ok) {
       state.violations = null;
       state.phase = 'READY';
-      addSpark(1400, 320, '#2457D6', 10);
+      addSpark(1400, 320, '#1D4ED8', 10);
     } else {
       state.violations = diag;
       state.phase = 'INVALID';
@@ -943,15 +943,15 @@
             const isSeam = isSeamY || px === PX_PER_CELL - 1;
             const pIdx = ((rowBase + py) * W + (colBase + px)) * 4;
             if (lit) {
-              data[pIdx] = isSeam ? 36 : 14;
-              data[pIdx + 1] = isSeam ? 87 : 138;
-              data[pIdx + 2] = isSeam ? 214 : 224;
-              data[pIdx + 3] = isSeam ? 52 : 72;
+              data[pIdx] = isSeam ? 29 : 14;
+              data[pIdx + 1] = isSeam ? 78 : 138;
+              data[pIdx + 2] = isSeam ? 216 : 224;
+              data[pIdx + 3] = isSeam ? 80 : 105;
             } else {
               data[pIdx] = 148;
               data[pIdx + 1] = 163;
               data[pIdx + 2] = 184;
-              data[pIdx + 3] = isSeam ? 48 : 26;
+              data[pIdx + 3] = isSeam ? 54 : 30;
             }
           }
         }
@@ -1725,7 +1725,7 @@
             else {
               state.activeParents.set(m.id, [...tr.dstTri.parents.get(m.id)]);
               const p = state.pos.get(m.id);
-              if (p) addSpark(p.x, p.y, '#2457D6', 8);
+              if (p) addSpark(p.x, p.y, '#1D4ED8', 8);
             }
           } else {
             const curLeg = m.legs[m.legIdx];
@@ -2101,7 +2101,7 @@
     ctx.stroke();
 
     // Highlight coastline edge v0 -> v1
-    ctx.strokeStyle = '#2457D6';
+    ctx.strokeStyle = '#1D4ED8';
     ctx.lineWidth = 2.6;
     ctx.beginPath();
     ctx.moveTo(T.toSx(vertices[0][0]), T.toSy(vertices[0][1]));
@@ -2349,7 +2349,7 @@
       ctx.translate(sx, sy);
       ctx.rotate(-yw);
       const s = isHovered ? 1.25 : 1.0;
-      ctx.fillStyle = isBad ? '#DC2626' : moving ? '#D9822B' : (isHovered ? '#0E141B' : '#2457D6');
+      ctx.fillStyle = isBad ? '#DC2626' : moving ? '#D9822B' : (isHovered ? '#0E141B' : '#1D4ED8');
       ctx.beginPath();
       ctx.moveTo(8 * s, 0);
       ctx.lineTo(-6 * s, -5.2 * s);
@@ -2369,13 +2369,13 @@
       const sy = T.toSy(v[1]);
       const hot = pointer.hoverVertex === idx || (pointer.dragKind === 'vertex' && pointer.dragIdx === idx);
       if (hot) {
-        ctx.strokeStyle = idx < 2 ? '#2457D6' : '#D9822B';
+        ctx.strokeStyle = idx < 2 ? '#1D4ED8' : '#D9822B';
         ctx.lineWidth = 1.5;
         ctx.beginPath();
         ctx.arc(sx, sy, 13, 0, Math.PI * 2);
         ctx.stroke();
       }
-      ctx.fillStyle = idx < 2 ? '#2457D6' : '#FFFFFF';
+      ctx.fillStyle = idx < 2 ? '#1D4ED8' : '#FFFFFF';
       ctx.strokeStyle = idx < 2 ? '#FFFFFF' : '#0E141B';
       ctx.lineWidth = 1.8;
       ctx.beginPath();
@@ -2480,7 +2480,7 @@
       const by = clamp(pointer.sy - 28, 8, T.h - 26);
       ctx.fillStyle = 'rgba(255, 255, 255, 0.96)';
       ctx.fillRect(bx, by, tw, 20);
-      ctx.strokeStyle = pointer.hoverUav > 0 || pointer.hoverVertex >= 0 ? '#2457D6' : '#CBD5E1';
+      ctx.strokeStyle = pointer.hoverUav > 0 || pointer.hoverVertex >= 0 ? '#1D4ED8' : '#CBD5E1';
       ctx.lineWidth = 1;
       ctx.strokeRect(bx, by, tw, 20);
       ctx.fillStyle = '#0E141B';
@@ -2512,7 +2512,7 @@
     for (let i = 1; i < hist.length; i++) {
       const a = hist[i - 1];
       const b = hist[i];
-      curveCtx.strokeStyle = b.reconfig ? '#D9822B' : '#2457D6';
+      curveCtx.strokeStyle = b.reconfig ? '#D9822B' : '#1D4ED8';
       curveCtx.lineWidth = 2;
       curveCtx.beginPath();
       curveCtx.moveTo((a.t / maxT) * (w - 4) + 2, h - 2 - (a.cov / 100) * (h - 6));
@@ -2766,7 +2766,7 @@
       pointer.dragIdx = hit.hoverVertex;
       canvas.setPointerCapture(e.pointerId);
       canvas.style.cursor = 'grabbing';
-      addSpark(vertices[hit.hoverVertex][0], vertices[hit.hoverVertex][1], hit.hoverVertex < 2 ? '#2457D6' : '#D9822B', 6);
+      addSpark(vertices[hit.hoverVertex][0], vertices[hit.hoverVertex][1], hit.hoverVertex < 2 ? '#1D4ED8' : '#D9822B', 6);
       ensureAnimLoop();
       return;
     }
@@ -2786,7 +2786,7 @@
       pointer.dragIdx = hit.hoverUav;
       canvas.setPointerCapture(e.pointerId);
       canvas.style.cursor = 'grabbing';
-      addSpark(uPos.x, uPos.y, '#2457D6', 6);
+      addSpark(uPos.x, uPos.y, '#1D4ED8', 6);
       ensureAnimLoop();
       return;
     }
@@ -2880,11 +2880,11 @@
     }
 
     if (kind === 'vertex' && idx >= 0) {
-      addSpark(vertices[idx][0], vertices[idx][1], '#2457D6', 8);
+      addSpark(vertices[idx][0], vertices[idx][1], '#1D4ED8', 8);
       if (!motionPaused) scanWave = { active: true, start: performance.now(), duration: 760 };
       ensureAnimLoop();
     } else if (kind === 'pan' && !panMoved && !running) {
-      addSpark(pointer.wx, pointer.wy, '#2457D6', 5);
+      addSpark(pointer.wx, pointer.wy, '#1D4ED8', 5);
       ensureAnimLoop();
     }
   };
@@ -3157,7 +3157,7 @@
         state.lastProgressTime = state.time;
         state.lastProgressCov = updateCoverageStat();
         if (!motionPaused) scanWave = { active: true, start: performance.now(), duration: 920 };
-        addSpark(1400, 140, '#2457D6', 10);
+        addSpark(1400, 140, '#1D4ED8', 10);
       }
     } else {
       running = false;

@@ -508,7 +508,7 @@
             manifestoTitle.classList.add('is-visible');
             obs.disconnect();
           }
-        }, { threshold: 0.12 }).observe(manifestoEl);
+        }, { threshold: 0.04 }).observe(manifestoEl);
       }
     }
 
@@ -658,10 +658,10 @@
       new IntersectionObserver(
         (entries) => {
           heroVisible = entries[0].isIntersecting;
-          header.classList.toggle('is-over-hero', entries[0].intersectionRatio > 0.15);
+          header.classList.toggle('is-over-hero', entries[0].intersectionRatio > 0.72);
           syncHeroVideoPlayback();
         },
-        { threshold: [0, 0.15, 0.5] }
+        { threshold: [0, 0.35, 0.72, 0.9] }
       ).observe(homeEl);
     }
 
@@ -738,7 +738,7 @@
     });
     uavs.forEach(([x, y]) => {
       ctx.beginPath(); ctx.arc(x, y, 18, 0, Math.PI * 2); ctx.strokeStyle = 'rgba(217, 130, 43, 0.38)'; ctx.lineWidth = 1.3; ctx.stroke();
-      ctx.fillStyle = '#2457D6'; ctx.beginPath(); ctx.arc(x, y, 5, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#1D4ED8'; ctx.beginPath(); ctx.arc(x, y, 5, 0, Math.PI * 2); ctx.fill();
     });
   }
 
@@ -805,7 +805,7 @@
       ctx.fillStyle = '#FFFFFF'; ctx.strokeStyle = '#0E141B'; ctx.lineWidth = 1.8;
       ctx.beginPath(); ctx.arc(x, y, 5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
     });
-    [p1, p2].forEach(([x, y]) => { ctx.fillStyle = '#2457D6'; ctx.beginPath(); ctx.arc(x, y, 6, 0, Math.PI * 2); ctx.fill(); });
+    [p1, p2].forEach(([x, y]) => { ctx.fillStyle = '#1D4ED8'; ctx.beginPath(); ctx.arc(x, y, 6, 0, Math.PI * 2); ctx.fill(); });
     ctx.fillStyle = '#D9822B'; ctx.beginPath(); ctx.arc(mover[0], mover[1], 7, 0, Math.PI * 2); ctx.fill();
   }
 
