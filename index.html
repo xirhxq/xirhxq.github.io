@@ -12,7 +12,7 @@
   <meta property="og:description" content="Doctoral research, field robotics, publications, and curriculum vitae.">
   <meta property="og:url" content="https://xirhxq.github.io/">
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
-  <link rel="preload" href="assets/ada-glass-knot.webp" as="image" fetchpriority="high">
+  <link rel="preload" href="assets/hero-poster.webp" as="image" fetchpriority="high">
   <link rel="preload" href="assets/fonts/Inter-variable.woff" as="font" type="font/woff" crossorigin>
   <link rel="stylesheet" href="style.css">
   <script src="content.js" defer></script>
@@ -39,52 +39,38 @@
   </header>
 
   <main id="main">
-    <!-- Movement 1: Luminous Ada Gallery Opener -->
+    <!-- Movement 1: Gallery-Framed Coastal Video Opener (?hero=full for full-bleed) -->
     <section class="cinema-hero" id="home" aria-labelledby="hero-title">
-      <div class="hero-frame" aria-hidden="true">
-        <span class="reg-pin reg-pin-tl"></span>
-        <span class="reg-pin reg-pin-tr"></span>
-        <span class="reg-pin reg-pin-bl"></span>
-        <span class="reg-pin reg-pin-br"></span>
-      </div>
-      <div class="hero-sculpture" aria-hidden="true">
-        <svg class="hero-reticle" viewBox="0 0 600 600" fill="none" xmlns="http://www.w3.org/2000/svg">
-          <circle cx="300" cy="300" r="286" stroke="#0A0F16" stroke-opacity="0.11" stroke-width="1"/>
-          <circle cx="300" cy="300" r="250" stroke="#0A0F16" stroke-opacity="0.09" stroke-width="1" stroke-dasharray="2 8"/>
-          <circle cx="300" cy="300" r="208" stroke="#1D4ED8" stroke-opacity="0.22" stroke-width="1.2"/>
-          <path d="M300 14 A286 286 0 0 1 510 106" stroke="#1D4ED8" stroke-opacity="0.65" stroke-width="1.8" stroke-linecap="round"/>
-          <path d="M300 586 A286 286 0 0 1 90 494" stroke="#E06D2B" stroke-opacity="0.68" stroke-width="1.8" stroke-linecap="round"/>
-          <path d="M586 300 A286 286 0 0 1 518 486" stroke="#1E9E84" stroke-opacity="0.58" stroke-width="1.5" stroke-linecap="round"/>
-          <g stroke="#0A0F16" stroke-opacity="0.28" stroke-width="1">
-            <line x1="300" y1="0" x2="300" y2="20"/>
-            <line x1="300" y1="580" x2="300" y2="600"/>
-            <line x1="0" y1="300" x2="20" y2="300"/>
-            <line x1="580" y1="300" x2="600" y2="300"/>
-            <line x1="92" y1="92" x2="104" y2="104"/>
-            <line x1="508" y1="92" x2="496" y2="104"/>
-            <line x1="92" y1="508" x2="104" y2="496"/>
-            <line x1="508" y1="508" x2="496" y2="496"/>
-          </g>
-          <rect x="297" y="11" width="6" height="6" fill="#1D4ED8"/>
-          <rect x="297" y="583" width="6" height="6" fill="#E06D2B"/>
-          <rect x="11" y="297" width="6" height="6" fill="#8F2D56"/>
-          <rect x="583" y="297" width="6" height="6" fill="#1E9E84"/>
-        </svg>
-        <img class="hero-knot" src="assets/ada-glass-knot.webp" width="1280" height="720" alt="" fetchpriority="high" decoding="async">
-      </div>
-      <div class="hero-center">
-        <h1 id="hero-title" class="cinema-title" data-i18n="displayName">Siyuan Yang</h1>
-        <p class="hero-tagline" data-i18n="heroTagline">Safe Swarm Autonomy, Beijing Institute of Technology</p>
-      </div>
-      <div class="cinema-bottom">
-        <a class="cinema-scroll" href="#manifesto">
-          <span class="scroll-rule" aria-hidden="true"></span>
-          <span data-i18n="scrollCue">Scroll</span>
-        </a>
-        <a class="hero-film-link" href="#film-beyond">
-          <svg class="icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="assets/icons.svg#play"></use></svg>
-          <span data-i18n="heroWatchFilm">Watch Beyond the Shore</span>
-        </a>
+      <div class="hero-stage">
+        <span class="reg-pin reg-pin-tl" aria-hidden="true"></span>
+        <span class="reg-pin reg-pin-tr" aria-hidden="true"></span>
+        <span class="reg-pin reg-pin-bl" aria-hidden="true"></span>
+        <span class="reg-pin reg-pin-br" aria-hidden="true"></span>
+        <div class="hero-media">
+          <img class="cinema-poster" src="assets/hero-poster.webp" width="1280" height="720" alt="" aria-hidden="true" fetchpriority="high" decoding="async">
+          <video id="hero-video" class="cinema-video" autoplay muted loop playsinline preload="none" data-src-desktop="assets/hero-reel.mp4" data-src-mobile="assets/hero-reel-mobile.mp4"></video>
+          <div class="cinema-scrim" aria-hidden="true"></div>
+        </div>
+        <div class="hero-center">
+          <h1 id="hero-title" class="cinema-title" data-i18n="displayName">Siyuan Yang</h1>
+          <p class="hero-tagline" data-i18n="heroTagline">Safe Swarm Autonomy, Beijing Institute of Technology</p>
+        </div>
+        <div class="cinema-bottom">
+          <a class="cinema-scroll" href="#manifesto">
+            <span class="scroll-rule" aria-hidden="true"></span>
+            <span data-i18n="scrollCue">Scroll</span>
+          </a>
+          <div class="cinema-bottom-right">
+            <a class="hero-film-link" href="#film-beyond">
+              <svg class="icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="assets/icons.svg#play"></use></svg>
+              <span data-i18n="heroWatchFilm">Watch Beyond the Shore</span>
+            </a>
+            <button id="hero-video-toggle" class="cinema-video-toggle" type="button" aria-pressed="false" aria-label="Pause background video">
+              <span class="video-toggle-icon" aria-hidden="true"><svg class="icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="assets/icons.svg#pause"></use></svg></span>
+              <span data-i18n="videoTogglePause">Pause</span>
+            </button>
+          </div>
+        </div>
       </div>
       <div class="prism-rule" aria-hidden="true"></div>
     </section>
