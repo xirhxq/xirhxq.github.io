@@ -414,127 +414,235 @@
     </article>
     <div class="field-fleet">
     <div class="field-fleet-head">
-      <h3>13 Platforms Flown with Code</h3>
-      <p>All 13 interactive Studio 3D models ready — click any platform to orbit</p>
+      <h3>Perspective Studio Hangar</h3>
+      <p>True physical proportions in Z-depth perspective across 13 Studio 3D airframes — hover to highlight, click to zoom 360°</p>
     </div>
-    <div class="field-fleet-flagships"><button class="field-fleet-card has-3d is-flagship" type="button" data-model-id="dji-m300" aria-label="DJI Matrice 300 RTK">
-      <div class="field-fleet-stage"><span class="fleet-badge fleet-badge-3d">3D</span><img src="assets/models/dji-m300-studio.webp" alt="DJI Matrice 300 RTK" loading="lazy"></div>
-      <div class="field-fleet-body">
-        <div class="field-fleet-top"><span class="field-fleet-num">01</span><span class="field-fleet-fc">DJI OSDK</span></div>
-        <h4 class="field-fleet-name">DJI Matrice 300 RTK</h4>
-        <p class="field-fleet-role">MBZIRC Grand Challenge maritime search and EO gimbal anchor</p>
-        <span class="field-fleet-proj">MBZIRC Final</span>
-      </div>
+    <div class="hangar-bay" role="region" aria-label="Perspective UAV Factory Rack">
+      <div class="hangar-stage" data-hangar-stage>
+        <svg class="hangar-rack-svg" viewBox="0 0 1200 720" preserveAspectRatio="none" aria-hidden="true">
+    <defs>
+      <linearGradient id="hb-wall" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#FAFBFD"/>
+        <stop offset="56%" stop-color="#EFF2F7"/>
+        <stop offset="100%" stop-color="#E4E9F1"/>
+      </linearGradient>
+      <linearGradient id="hb-deck" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#E2E7F0"/>
+        <stop offset="100%" stop-color="#FFFFFF"/>
+      </linearGradient>
+      <linearGradient id="hb-bench" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#E7ECF4"/>
+        <stop offset="45%" stop-color="#F6F8FC"/>
+        <stop offset="100%" stop-color="#FFFFFF"/>
+      </linearGradient>
+    </defs>
+    <rect x="0" y="0" width="1200" height="720" fill="url(#hb-wall)"/>
+    <g stroke="#CBD4E1" stroke-width="1" opacity="0.55">
+      <line x1="600" y1="120" x2="175" y2="168"/>
+      <line x1="600" y1="120" x2="1025" y2="168"/>
+      <line x1="175" y1="168" x2="175" y2="560"/>
+      <line x1="1025" y1="168" x2="1025" y2="560"/>
+      <line x1="390" y1="168" x2="390" y2="560" stroke-dasharray="4 6"/>
+      <line x1="810" y1="168" x2="810" y2="560" stroke-dasharray="4 6"/>
+    </g>
+    <g stroke="#AEB9C9" stroke-width="2">
+      <line x1="125" y1="26" x2="125" y2="434"/>
+      <line x1="1075" y1="26" x2="1075" y2="434"/>
+      <line x1="64" y1="36" x2="64" y2="560"/>
+      <line x1="1136" y1="36" x2="1136" y2="560"/>
+      <line x1="125" y1="26" x2="175" y2="66" stroke-width="1.2" opacity="0.65"/>
+      <line x1="1075" y1="26" x2="1025" y2="66" stroke-width="1.2" opacity="0.65"/>
+    </g>
+    <polygon points="175,168 1025,168 1075,216 125,216" fill="url(#hb-deck)" stroke="#BCC6D4" stroke-width="1.2"/>
+    <rect x="125" y="216" width="950" height="14" fill="#D9E0EA" stroke="#A6B2C3" stroke-width="1"/>
+    <polygon points="125,368 1075,368 1136,428 64,428" fill="url(#hb-deck)" stroke="#B8C2D1" stroke-width="1.2"/>
+    <rect x="64" y="428" width="1072" height="15" fill="#D4DCE7" stroke="#9EABBD" stroke-width="1"/>
+    <polygon points="56,558 1144,558 1196,690 4,690" fill="url(#hb-bench)" stroke="#AEBACB" stroke-width="1.4"/>
+    <rect x="4" y="690" width="1192" height="24" fill="#E3E8F0" stroke="#96A4B8" stroke-width="1"/>
+    <g stroke="#7C8BA1" stroke-width="1">
+      <line x1="60" y1="690" x2="60" y2="696"/><line x1="168" y1="690" x2="168" y2="694"/><line x1="276" y1="690" x2="276" y2="696"/>
+      <line x1="384" y1="690" x2="384" y2="694"/><line x1="492" y1="690" x2="492" y2="696"/><line x1="600" y1="690" x2="600" y2="698"/>
+      <line x1="708" y1="690" x2="708" y2="694"/><line x1="816" y1="690" x2="816" y2="696"/><line x1="924" y1="690" x2="924" y2="694"/>
+      <line x1="1032" y1="690" x2="1032" y2="696"/><line x1="1140" y1="690" x2="1140" y2="694"/>
+    </g>
+    <g font-family="JetBrains Mono, monospace" font-size="9.5" font-weight="700" fill="#52627A" letter-spacing="1.0">
+      <text x="190" y="42" fill="#7D8CA3">BAY 01 / HEAVY RACK (3.2m DEPTH)</text>
+      <text x="140" y="252" fill="#7D8CA3">BAY 02 / MID-CLASS RACK (2.3m DEPTH)</text>
+      <text x="20" y="706" dominant-baseline="central">BENCH / FOREGROUND (1.4m TO 0.85m)</text>
+      <text x="1180" y="706" dominant-baseline="central" text-anchor="end">SCALE: TRUE PERSPECTIVE</text>
+    </g>
+  </svg>
+        <div class="hangar-items">
+          <span class="hangar-mobile-lbl lbl-rear">BAY 01 / Heavy Rack (3.2m)</span>
+          <button class="hangar-item zone-rear" type="button" data-model-id="sky-fury" data-zone="rear" data-hud-align="left" style="--rx:35.5%; --ry:28.4%; --rw:36%; --depth-shift:2.5px; --rz:6;" aria-label="Yangda Sky Fury — 2,500 mm wingspan">
+      <span class="hangar-pad" aria-hidden="true"></span>
+      <img class="hangar-sprite" src="assets/models/shelf/sky-fury-shelf.webp" alt="Yangda Sky Fury" loading="lazy" draggable="false">
+      <span class="hangar-tag" aria-hidden="true"><b>02</b> Sky Fury</span>
+      <span class="hangar-hud" aria-hidden="true">
+        <span class="hangar-hud-top"><span class="hangar-hud-idx">02</span><span class="hangar-hud-fc">PX4</span></span>
+        <strong class="hangar-hud-name">Yangda Sky Fury</strong>
+        <span class="hangar-hud-meta">2,500 mm wingspan</span>
+        <span class="hangar-hud-proj">TII Fixed-Wing</span>
+        <span class="hangar-hud-cta">Click to inspect 360° ↗</span>
+      </span>
     </button>
-<button class="field-fleet-card has-3d is-flagship" type="button" data-model-id="sky-fury" aria-label="Yangda Sky Fury">
-      <div class="field-fleet-stage"><span class="fleet-badge fleet-badge-3d">3D</span><img src="assets/models/sky-fury-studio.webp" alt="Yangda Sky Fury" loading="lazy"></div>
-      <div class="field-fleet-body">
-        <div class="field-fleet-top"><span class="field-fleet-num">02</span><span class="field-fleet-fc">PX4</span></div>
-        <h4 class="field-fleet-name">Yangda Sky Fury</h4>
-        <p class="field-fleet-role">Fixed-wing strapdown terminal guidance flight stack</p>
-        <span class="field-fleet-proj">TII Fixed-Wing</span>
-      </div>
-    </button></div>
-    <div class="field-fleet-real"><button class="field-fleet-card has-3d" type="button" data-model-id="amov-p450" aria-label="AmovLab P450">
-      <div class="field-fleet-stage"><span class="fleet-badge fleet-badge-3d">3D</span><img src="assets/models/amov-p450-studio.webp" alt="AmovLab P450" loading="lazy"></div>
-      <div class="field-fleet-body">
-        <div class="field-fleet-top"><span class="field-fleet-num">03</span><span class="field-fleet-fc">PX4</span></div>
-        <h4 class="field-fleet-name">AmovLab P450</h4>
-        <p class="field-fleet-role">Outdoor multi-UAV CBF search and UWB ranging tests</p>
-        <span class="field-fleet-proj">CBF &amp; UWB Trials</span>
-      </div>
+<button class="hangar-item zone-rear" type="button" data-model-id="uav-20" data-zone="rear" data-hud-align="right" style="--rx:73%; --ry:28.8%; --rw:26%; --depth-shift:3px; --rz:7;" aria-label="In-House UAV 20 — ~1,300 mm wheelbase">
+      <span class="hangar-pad" aria-hidden="true"></span>
+      <img class="hangar-sprite" src="assets/models/shelf/uav-20-shelf.webp" alt="In-House UAV 20" loading="lazy" draggable="false">
+      <span class="hangar-tag" aria-hidden="true"><b>06</b> UAV 20</span>
+      <span class="hangar-hud" aria-hidden="true">
+        <span class="hangar-hud-top"><span class="hangar-hud-idx">06</span><span class="hangar-hud-fc">Xiangyi</span></span>
+        <strong class="hangar-hud-name">In-House UAV 20</strong>
+        <span class="hangar-hud-meta">~1,300 mm wheelbase</span>
+        <span class="hangar-hud-proj">MBZIRC Heavy Relay</span>
+        <span class="hangar-hud-cta">Click to inspect 360° ↗</span>
+      </span>
     </button>
-<button class="field-fleet-card has-3d" type="button" data-model-id="amov-p230" aria-label="AmovLab P230">
-      <div class="field-fleet-stage"><span class="fleet-badge fleet-badge-3d">3D</span><img src="assets/models/amov-p230-studio.webp" alt="AmovLab P230" loading="lazy"></div>
-      <div class="field-fleet-body">
-        <div class="field-fleet-top"><span class="field-fleet-num">04</span><span class="field-fleet-fc">PX4</span></div>
-        <h4 class="field-fleet-name">AmovLab P230</h4>
-        <p class="field-fleet-role">Compact indoor/outdoor autonomy verification quadrotor</p>
-        <span class="field-fleet-proj">Swarm Autonomy</span>
-      </div>
+          <span class="hangar-mobile-lbl lbl-mid">BAY 02 / Mid-Class Rack (2.3m)</span>
+          <button class="hangar-item zone-mid" type="button" data-model-id="uav-04" data-zone="mid" data-hud-align="left" style="--rx:20.5%; --ry:57.4%; --rw:20.5%; --depth-shift:5.5px; --rz:12;" aria-label="In-House UAV 4 (Xinhua Zhifei) — ~1,050 mm wheelbase">
+      <span class="hangar-pad" aria-hidden="true"></span>
+      <img class="hangar-sprite" src="assets/models/shelf/uav-04-shelf.webp" alt="In-House UAV 4 (Xinhua Zhifei)" loading="lazy" draggable="false">
+      <span class="hangar-tag" aria-hidden="true"><b>08</b> UAV 4</span>
+      <span class="hangar-hud" aria-hidden="true">
+        <span class="hangar-hud-top"><span class="hangar-hud-idx">08</span><span class="hangar-hud-fc">Xiangyi</span></span>
+        <strong class="hangar-hud-name">In-House UAV 4 (Xinhua Zhifei)</strong>
+        <span class="hangar-hud-meta">~1,050 mm wheelbase</span>
+        <span class="hangar-hud-proj">MBZIRC UWB Field</span>
+        <span class="hangar-hud-cta">Click to inspect 360° ↗</span>
+      </span>
     </button>
-<button class="field-fleet-card has-3d" type="button" data-model-id="dji-m210" aria-label="DJI Matrice 210">
-      <div class="field-fleet-stage"><span class="fleet-badge fleet-badge-3d">3D</span><img src="assets/models/dji-m210-studio.webp" alt="DJI Matrice 210" loading="lazy"></div>
-      <div class="field-fleet-body">
-        <div class="field-fleet-top"><span class="field-fleet-num">05</span><span class="field-fleet-fc">DJI</span></div>
-        <h4 class="field-fleet-name">DJI Matrice 210</h4>
-        <p class="field-fleet-role">MBZIRC semi-final dual-UAV cooperative vessel search</p>
-        <span class="field-fleet-proj">MBZIRC Semi-Final</span>
-      </div>
+<button class="hangar-item zone-mid" type="button" data-model-id="dji-m300" data-zone="mid" data-hud-align="center" style="--rx:42%; --ry:57.6%; --rw:20%; --depth-shift:6px; --rz:14;" aria-label="DJI Matrice 300 RTK — 895 mm wheelbase">
+      <span class="hangar-pad" aria-hidden="true"></span>
+      <img class="hangar-sprite" src="assets/models/shelf/dji-m300-shelf.webp" alt="DJI Matrice 300 RTK" loading="lazy" draggable="false">
+      <span class="hangar-tag" aria-hidden="true"><b>01</b> DJI M300</span>
+      <span class="hangar-hud" aria-hidden="true">
+        <span class="hangar-hud-top"><span class="hangar-hud-idx">01</span><span class="hangar-hud-fc">DJI OSDK</span></span>
+        <strong class="hangar-hud-name">DJI Matrice 300 RTK</strong>
+        <span class="hangar-hud-meta">895 mm wheelbase</span>
+        <span class="hangar-hud-proj">MBZIRC Final</span>
+        <span class="hangar-hud-cta">Click to inspect 360° ↗</span>
+      </span>
     </button>
-<button class="field-fleet-card has-3d" type="button" data-model-id="uav-20" aria-label="In-House UAV 20">
-      <div class="field-fleet-stage"><span class="fleet-badge fleet-badge-3d">3D</span><img src="assets/models/uav-20-studio.webp" alt="In-House UAV 20" loading="lazy"></div>
-      <div class="field-fleet-body">
-        <div class="field-fleet-top"><span class="field-fleet-num">06</span><span class="field-fleet-fc">Xiangyi</span></div>
-        <h4 class="field-fleet-name">In-House UAV 20</h4>
-        <p class="field-fleet-role">Heavy-lift payload and maritime relay flight testing</p>
-        <span class="field-fleet-proj">MBZIRC Heavy Relay</span>
-      </div>
+<button class="hangar-item zone-mid" type="button" data-model-id="uav-05" data-zone="mid" data-hud-align="center" style="--rx:63%; --ry:57%; --rw:18%; --depth-shift:5.5px; --rz:12;" aria-label="In-House UAV 5 — ~850 mm wheelbase">
+      <span class="hangar-pad" aria-hidden="true"></span>
+      <img class="hangar-sprite" src="assets/models/shelf/uav-05-shelf.webp" alt="In-House UAV 5" loading="lazy" draggable="false">
+      <span class="hangar-tag" aria-hidden="true"><b>07</b> UAV 5</span>
+      <span class="hangar-hud" aria-hidden="true">
+        <span class="hangar-hud-top"><span class="hangar-hud-idx">07</span><span class="hangar-hud-fc">Xiangyi</span></span>
+        <strong class="hangar-hud-name">In-House UAV 5</strong>
+        <span class="hangar-hud-meta">~850 mm wheelbase</span>
+        <span class="hangar-hud-proj">Challenge Cup / Recovery</span>
+        <span class="hangar-hud-cta">Click to inspect 360° ↗</span>
+      </span>
     </button>
-<button class="field-fleet-card has-3d" type="button" data-model-id="uav-05" aria-label="In-House UAV 5">
-      <div class="field-fleet-stage"><span class="fleet-badge fleet-badge-3d">3D</span><img src="assets/models/uav-05-studio.webp" alt="In-House UAV 5" loading="lazy"></div>
-      <div class="field-fleet-body">
-        <div class="field-fleet-top"><span class="field-fleet-num">07</span><span class="field-fleet-fc">Xiangyi</span></div>
-        <h4 class="field-fleet-name">In-House UAV 5</h4>
-        <p class="field-fleet-role">Challenge Cup counter-UAS, vehicle recovery, and autonomy state machine (Xiangyi)</p>
-        <span class="field-fleet-proj">Challenge Cup / Recovery</span>
-      </div>
+<button class="hangar-item zone-mid" type="button" data-model-id="dji-m210" data-zone="mid" data-hud-align="right" style="--rx:82.5%; --ry:57.8%; --rw:17%; --depth-shift:6.5px; --rz:13;" aria-label="DJI Matrice 210 — 643 mm wheelbase">
+      <span class="hangar-pad" aria-hidden="true"></span>
+      <img class="hangar-sprite" src="assets/models/shelf/dji-m210-shelf.webp" alt="DJI Matrice 210" loading="lazy" draggable="false">
+      <span class="hangar-tag" aria-hidden="true"><b>05</b> DJI M210</span>
+      <span class="hangar-hud" aria-hidden="true">
+        <span class="hangar-hud-top"><span class="hangar-hud-idx">05</span><span class="hangar-hud-fc">DJI</span></span>
+        <strong class="hangar-hud-name">DJI Matrice 210</strong>
+        <span class="hangar-hud-meta">643 mm wheelbase</span>
+        <span class="hangar-hud-proj">MBZIRC Semi-Final</span>
+        <span class="hangar-hud-cta">Click to inspect 360° ↗</span>
+      </span>
     </button>
-<button class="field-fleet-card has-3d" type="button" data-model-id="uav-04" aria-label="In-House UAV 4 (Xinhua Zhifei)">
-      <div class="field-fleet-stage"><span class="fleet-badge fleet-badge-3d">3D</span><img src="assets/models/uav-04-studio.webp" alt="In-House UAV 4 (Xinhua Zhifei)" loading="lazy"></div>
-      <div class="field-fleet-body">
-        <div class="field-fleet-top"><span class="field-fleet-num">08</span><span class="field-fleet-fc">Xiangyi</span></div>
-        <h4 class="field-fleet-name">In-House UAV 4 (Xinhua Zhifei)</h4>
-        <p class="field-fleet-role">Xinhua Zhifei compact quadrotor (Xiangyi) for UWB ranging and outdoor field tests</p>
-        <span class="field-fleet-proj">MBZIRC UWB Field</span>
-      </div>
+          <span class="hangar-mobile-lbl lbl-bench">BENCH / Foreground Bench (1.4m to 0.85m)</span>
+          <button class="hangar-item zone-bench" type="button" data-model-id="amov-p450" data-zone="bench" data-hud-align="left" style="--rx:20%; --ry:85.2%; --rw:17.5%; --depth-shift:10px; --rz:22;" aria-label="AmovLab P450 — 450 mm wheelbase">
+      <span class="hangar-pad" aria-hidden="true"></span>
+      <img class="hangar-sprite" src="assets/models/shelf/amov-p450-shelf.webp" alt="AmovLab P450" loading="lazy" draggable="false">
+      <span class="hangar-tag" aria-hidden="true"><b>03</b> P450</span>
+      <span class="hangar-hud" aria-hidden="true">
+        <span class="hangar-hud-top"><span class="hangar-hud-idx">03</span><span class="hangar-hud-fc">PX4</span></span>
+        <strong class="hangar-hud-name">AmovLab P450</strong>
+        <span class="hangar-hud-meta">450 mm wheelbase</span>
+        <span class="hangar-hud-proj">CBF &amp; UWB Trials</span>
+        <span class="hangar-hud-cta">Click to inspect 360° ↗</span>
+      </span>
     </button>
-<button class="field-fleet-card has-3d" type="button" data-model-id="dji-f450" aria-label="Custom DJI F450">
-      <div class="field-fleet-stage"><span class="fleet-badge fleet-badge-3d">3D</span><img src="assets/models/dji-f450-studio.webp" alt="Custom DJI F450" loading="lazy"></div>
-      <div class="field-fleet-body">
-        <div class="field-fleet-top"><span class="field-fleet-num">09</span><span class="field-fleet-fc">PX4</span></div>
-        <h4 class="field-fleet-name">Custom DJI F450</h4>
-        <p class="field-fleet-role">Scratch-built quadrotor for first flight-control and swarm experiments</p>
-        <span class="field-fleet-proj">Aerial Handshake / First Build</span>
-      </div>
+<button class="hangar-item zone-bench" type="button" data-model-id="dji-f450" data-zone="bench" data-hud-align="center" style="--rx:44%; --ry:84.4%; --rw:17%; --depth-shift:9.5px; --rz:21;" aria-label="Custom DJI F450 — 450 mm wheelbase">
+      <span class="hangar-pad" aria-hidden="true"></span>
+      <img class="hangar-sprite" src="assets/models/shelf/dji-f450-shelf.webp" alt="Custom DJI F450" loading="lazy" draggable="false">
+      <span class="hangar-tag" aria-hidden="true"><b>09</b> F450</span>
+      <span class="hangar-hud" aria-hidden="true">
+        <span class="hangar-hud-top"><span class="hangar-hud-idx">09</span><span class="hangar-hud-fc">PX4</span></span>
+        <strong class="hangar-hud-name">Custom DJI F450</strong>
+        <span class="hangar-hud-meta">450 mm wheelbase</span>
+        <span class="hangar-hud-proj">Aerial Handshake / First Build</span>
+        <span class="hangar-hud-cta">Click to inspect 360° ↗</span>
+      </span>
     </button>
-<button class="field-fleet-card has-3d" type="button" data-model-id="robomaster-tt" aria-label="DJI RoboMaster TT">
-      <div class="field-fleet-stage"><span class="fleet-badge fleet-badge-3d">3D</span><img src="assets/models/robomaster-tt-studio.webp" alt="DJI RoboMaster TT" loading="lazy"></div>
-      <div class="field-fleet-body">
-        <div class="field-fleet-top"><span class="field-fleet-num">10</span><span class="field-fleet-fc">DJI</span></div>
-        <h4 class="field-fleet-name">DJI RoboMaster TT</h4>
-        <p class="field-fleet-role">Indoor swarm choreography, AprilTag tracking, and teaching demos</p>
-        <span class="field-fleet-proj">Indoor Micro-Swarm</span>
-      </div>
-    </button></div>
-    <div class="field-fleet-subhead"><span>Simulation Digital Twins (3)</span></div>
-    <div class="field-fleet-sim"><button class="field-fleet-card has-3d is-sim" type="button" data-model-id="sim-ignition" aria-label="Ignition Gazebo Quad">
-      <div class="field-fleet-stage"><span class="fleet-badge fleet-badge-sim">SIM 3D</span><img src="assets/models/sim-ignition-studio.webp" alt="Ignition Gazebo Quad" loading="lazy"></div>
-      <div class="field-fleet-body">
-        <div class="field-fleet-top"><span class="field-fleet-num">11</span><span class="field-fleet-fc">Sim</span></div>
-        <h4 class="field-fleet-name">Ignition Gazebo Quad</h4>
-        <p class="field-fleet-role">14-UAV maritime search simulation for MBZIRC Phase 1</p>
-        <span class="field-fleet-proj">MBZIRC 14-UAV Sim</span>
-      </div>
+<button class="hangar-item zone-bench" type="button" data-model-id="amov-p230" data-zone="bench" data-hud-align="center" style="--rx:67%; --ry:91.6%; --rw:15%; --depth-shift:15px; --rz:30;" aria-label="AmovLab P230 — 230 mm wheelbase">
+      <span class="hangar-pad" aria-hidden="true"></span>
+      <img class="hangar-sprite" src="assets/models/shelf/amov-p230-shelf.webp" alt="AmovLab P230" loading="lazy" draggable="false">
+      <span class="hangar-tag" aria-hidden="true"><b>04</b> P230</span>
+      <span class="hangar-hud" aria-hidden="true">
+        <span class="hangar-hud-top"><span class="hangar-hud-idx">04</span><span class="hangar-hud-fc">PX4</span></span>
+        <strong class="hangar-hud-name">AmovLab P230</strong>
+        <span class="hangar-hud-meta">230 mm wheelbase</span>
+        <span class="hangar-hud-proj">Swarm Autonomy</span>
+        <span class="hangar-hud-cta">Click to inspect 360° ↗</span>
+      </span>
     </button>
-<button class="field-fleet-card has-3d is-sim" type="button" data-model-id="sim-iris" aria-label="Gazebo Classic Iris">
-      <div class="field-fleet-stage"><span class="fleet-badge fleet-badge-sim">SIM 3D</span><img src="assets/models/sim-iris-studio.webp" alt="Gazebo Classic Iris" loading="lazy"></div>
-      <div class="field-fleet-body">
-        <div class="field-fleet-top"><span class="field-fleet-num">12</span><span class="field-fleet-fc">PX4 Sim</span></div>
-        <h4 class="field-fleet-name">Gazebo Classic Iris</h4>
-        <p class="field-fleet-role">Multi-UAV CBF, localization, and Project MUSK SITL benchmark</p>
-        <span class="field-fleet-proj">Project MUSK / CBF SITL</span>
-      </div>
+<button class="hangar-item zone-bench" type="button" data-model-id="robomaster-tt" data-zone="bench" data-hud-align="right" style="--rx:85.5%; --ry:92.2%; --rw:9.8%; --depth-shift:16px; --rz:32;" aria-label="DJI RoboMaster TT — 120 mm micro">
+      <span class="hangar-pad" aria-hidden="true"></span>
+      <img class="hangar-sprite" src="assets/models/shelf/robomaster-tt-shelf.webp" alt="DJI RoboMaster TT" loading="lazy" draggable="false">
+      <span class="hangar-tag" aria-hidden="true"><b>10</b> RM TT</span>
+      <span class="hangar-hud" aria-hidden="true">
+        <span class="hangar-hud-top"><span class="hangar-hud-idx">10</span><span class="hangar-hud-fc">DJI</span></span>
+        <strong class="hangar-hud-name">DJI RoboMaster TT</strong>
+        <span class="hangar-hud-meta">120 mm micro</span>
+        <span class="hangar-hud-proj">Indoor Micro-Swarm</span>
+        <span class="hangar-hud-cta">Click to inspect 360° ↗</span>
+      </span>
     </button>
-<button class="field-fleet-card has-3d is-sim" type="button" data-model-id="sim-fixedwing" aria-label="Gazebo Classic Fixed-Wing">
-      <div class="field-fleet-stage"><span class="fleet-badge fleet-badge-sim">SIM 3D</span><img src="assets/models/sim-fixedwing-studio.webp" alt="Gazebo Classic Fixed-Wing" loading="lazy"></div>
-      <div class="field-fleet-body">
-        <div class="field-fleet-top"><span class="field-fleet-num">13</span><span class="field-fleet-fc">PX4 Sim</span></div>
-        <h4 class="field-fleet-name">Gazebo Classic Fixed-Wing</h4>
-        <p class="field-fleet-role">Terminal guidance and attitude/acceleration controller SITL</p>
-        <span class="field-fleet-proj">TII Guidance SITL</span>
+        </div>
       </div>
-    </button></div>
+    </div>
+    <div class="hangar-sim-bay" role="region" aria-label="Simulation Digital Twin Glass Bay">
+      <div class="hangar-sim-head">
+        <span class="hangar-sim-badge">SIM 3D</span>
+        <span class="hangar-sim-title">BAY 04 / Digital Twin Glass Bay (SIM)</span>
+      </div>
+      <div class="hangar-sim-stage" data-hangar-stage>
+        <button class="hangar-item zone-sim is-sim" type="button" data-model-id="sim-fixedwing" data-zone="sim" data-hud-align="left" style="--rx:26%; --rw:34%; --depth-shift:4px; --rz:9;" aria-label="Gazebo Classic Fixed-Wing — ~1,400 mm sim span">
+      <span class="hangar-pad" aria-hidden="true"></span>
+      <img class="hangar-sprite" src="assets/models/shelf/sim-fixedwing-shelf.webp" alt="Gazebo Classic Fixed-Wing" loading="lazy" draggable="false">
+      <span class="hangar-tag" aria-hidden="true"><b>13</b> FW Sim</span>
+      <span class="hangar-hud" aria-hidden="true">
+        <span class="hangar-hud-top"><span class="hangar-hud-idx">13</span><span class="hangar-hud-fc">PX4 Sim</span></span>
+        <strong class="hangar-hud-name">Gazebo Classic Fixed-Wing</strong>
+        <span class="hangar-hud-meta">~1,400 mm sim span</span>
+        <span class="hangar-hud-proj">TII Guidance SITL</span>
+        <span class="hangar-hud-cta">Click to inspect 360° ↗</span>
+      </span>
+    </button>
+<button class="hangar-item zone-sim is-sim" type="button" data-model-id="sim-ignition" data-zone="sim" data-hud-align="center" style="--rx:58%; --rw:22%; --depth-shift:5px; --rz:10;" aria-label="Ignition Gazebo Quad — ~600 mm sim wheelbase">
+      <span class="hangar-pad" aria-hidden="true"></span>
+      <img class="hangar-sprite" src="assets/models/shelf/sim-ignition-shelf.webp" alt="Ignition Gazebo Quad" loading="lazy" draggable="false">
+      <span class="hangar-tag" aria-hidden="true"><b>11</b> Ignition</span>
+      <span class="hangar-hud" aria-hidden="true">
+        <span class="hangar-hud-top"><span class="hangar-hud-idx">11</span><span class="hangar-hud-fc">Sim</span></span>
+        <strong class="hangar-hud-name">Ignition Gazebo Quad</strong>
+        <span class="hangar-hud-meta">~600 mm sim wheelbase</span>
+        <span class="hangar-hud-proj">MBZIRC 14-UAV Sim</span>
+        <span class="hangar-hud-cta">Click to inspect 360° ↗</span>
+      </span>
+    </button>
+<button class="hangar-item zone-sim is-sim" type="button" data-model-id="sim-iris" data-zone="sim" data-hud-align="right" style="--rx:82%; --rw:20%; --depth-shift:5px; --rz:10;" aria-label="Gazebo Classic Iris — 550 mm sim wheelbase">
+      <span class="hangar-pad" aria-hidden="true"></span>
+      <img class="hangar-sprite" src="assets/models/shelf/sim-iris-shelf.webp" alt="Gazebo Classic Iris" loading="lazy" draggable="false">
+      <span class="hangar-tag" aria-hidden="true"><b>12</b> Iris Sim</span>
+      <span class="hangar-hud" aria-hidden="true">
+        <span class="hangar-hud-top"><span class="hangar-hud-idx">12</span><span class="hangar-hud-fc">PX4 Sim</span></span>
+        <strong class="hangar-hud-name">Gazebo Classic Iris</strong>
+        <span class="hangar-hud-meta">550 mm sim wheelbase</span>
+        <span class="hangar-hud-proj">Project MUSK / CBF SITL</span>
+        <span class="hangar-hud-cta">Click to inspect 360° ↗</span>
+      </span>
+    </button>
+      </div>
+    </div>
   </div>
 <!-- content:field:end --></div>
       </div>
@@ -988,8 +1096,11 @@ auto u_cmd = solver.filter(u_nom, sci_r);</code></pre></div>
         <span id="model-index" class="model-index">01</span>
         <h2 id="model-title" class="model-title">DJI Matrice 300 RTK</h2>
         <span id="model-controller" class="model-controller">DJI OSDK</span>
+        <span id="model-size" class="model-size">895 mm wheelbase</span>
       </div>
       <div class="model-bar-actions">
+        <button id="model-prev" class="lightbox-btn" type="button" data-i18n="modelPrev">Prev</button>
+        <button id="model-next" class="lightbox-btn" type="button" data-i18n="modelNext">Next</button>
         <button id="model-close" class="lightbox-btn" type="button" aria-label="Close" data-i18n="modelClose">Close</button>
       </div>
     </div>

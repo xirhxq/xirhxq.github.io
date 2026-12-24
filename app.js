@@ -50,6 +50,7 @@
       if (target && sections[key]) target.innerHTML = sections[key];
     }
     bindStageRail();
+    bindHangarInteractions();
     updatePosterChapters();
     updateFilterCounts();
     observeReveals();
@@ -249,13 +250,14 @@
     else if (e.key === 'ArrowLeft') showLightboxAt(lightboxIndex - 1);
   });
 
-  // 3D Model Lightbox (Studio)
+  // 3D Model Lightbox (Studio) & Perspective Hangar
   const modelLightbox = $('#model-lightbox');
   const modelViewerEl = $('#model-viewer-el');
   const modelFallback = $('#model-fallback');
   const modelFallbackImg = $('#model-fallback-img');
   let activeModelId = null;
-  const fleetById = new Map((data.fleet || []).map((item) => [item.id, item]));
+  const fleetList = data.fleet || [];
+  const fleetById = new Map(fleetList.map((item) => [item.id, item]));
 
   function syncModelViewerMotion() {
     if (!modelViewerEl) return;
@@ -269,14 +271,20 @@
     if (!item) return;
     const name = item.name[language] || item.name.en;
     const role = item.role[language] || item.role.en;
+    const sizeText = item.sizeLabel ? (item.sizeLabel[language] || item.sizeLabel.en) : '';
     const idxEl = $('#model-index');
     const titleEl = $('#model-title');
     const ctrlEl = $('#model-controller');
+    const sizeEl = $('#model-size');
     const roleEl = $('#model-role');
     const hintEl = $('#model-hint');
     if (idxEl) idxEl.textContent = item.index;
     if (titleEl) titleEl.textContent = name;
     if (ctrlEl) ctrlEl.textContent = item.controller;
+    if (sizeEl) {
+      sizeEl.textContent = sizeText;
+      sizeEl.hidden = !sizeText;
+    }
     if (roleEl) roleEl.textContent = role;
 
     const has3d = Boolean(item.model);
@@ -308,18 +316,81 @@
     }
   }
 
+  function stepModelLightbox(delta) {
+    if (!fleetList.length || !activeModelId) return;
+    const idx = fleetList.findIndex((f) => f.id === activeModelId);
+    const next = fleetList[(idx + delta + fleetList.length) % fleetList.length];
+    if (!next) return;
+    activeModelId = next.id;
+    renderModelLightbox();
+  }
+
+  function bindHangarInteractions() {
+    $$('[data-hangar-stage]').forEach((stage) => {
+      let raf = 0;
+      let tx = 0;
+      let ty = 0;
+      const items = [...stage.querySelectorAll('.hangar-item')];
+      const clearHover = () => {
+        stage.classList.remove('has-hover');
+        items.forEach((it) => it.classList.remove('is-hovered'));
+      };
+      items.forEach((it) => {
+        it.addEventListener('pointerenter', () => {
+          stage.classList.add('has-hover');
+          items.forEach((other) => other.classList.toggle('is-hovered', other === it));
+        });
+        it.addEventListener('focus', () => {
+          stage.classList.add('has-hover');
+          items.forEach((other) => other.classList.toggle('is-hovered', other === it));
+        });
+        it.addEventListener('blur', clearHover);
+      });
+      stage.addEventListener('pointermove', (e) => {
+        if (!finePointer.matches || paused || reducedMotion.matches) return;
+        const rect = stage.getBoundingClientRect();
+        tx = Math.max(-1, Math.min(1, ((e.clientX - rect.left) / rect.width - 0.5) * 2));
+        ty = Math.max(-1, Math.min(1, ((e.clientY - rect.top) / rect.height - 0.5) * 2));
+        if (!raf) {
+          raf = requestAnimationFrame(() => {
+            stage.style.setProperty('--px', tx.toFixed(3));
+            stage.style.setProperty('--py', ty.toFixed(3));
+            raf = 0;
+          });
+        }
+      });
+      stage.addEventListener('pointerleave', () => {
+        clearHover();
+        stage.style.setProperty('--px', '0');
+        stage.style.setProperty('--py', '0');
+      });
+    });
+  }
+
   document.addEventListener('click', (event) => {
     const trigger = event.target.closest('[data-model-id]');
     if (!trigger || !modelLightbox) return;
     activeModelId = trigger.dataset.modelId;
     renderModelLightbox();
+    document.body.classList.add('is-model-open');
     modelLightbox.showModal();
+  });
+
+  modelLightbox?.addEventListener('close', () => {
+    document.body.classList.remove('is-model-open');
   });
 
   modelLightbox?.addEventListener('click', (event) => {
     if (event.target === modelLightbox) modelLightbox.close();
   });
 
+  modelLightbox?.addEventListener('keydown', (event) => {
+    if (event.key === 'ArrowRight') stepModelLightbox(1);
+    else if (event.key === 'ArrowLeft') stepModelLightbox(-1);
+  });
+
+  $('#model-prev')?.addEventListener('click', () => stepModelLightbox(-1));
+  $('#model-next')?.addEventListener('click', () => stepModelLightbox(1));
   $('#model-close')?.addEventListener('click', () => modelLightbox?.close());
 
   // Language switcher

@@ -60,11 +60,13 @@ window.siteContent = {
     "craftIntro": "从科研原理图、全英文学术报告到可复现飞行软件框架。",
     "ossTitle": "开源工具与算法。",
     "ossIntro": "从统一集群控制内核、仿真交付框架到科研出图工具，全部开源维护。",
-    "fleetStripTitle": "亲自写代码飞过的 13 个平台",
-    "fleetStripHint": "全部 13 款 Studio 3D 模型已上线，点击任意机型可 360° 交互查看",
+    "fleetStripTitle": "真实透视机库货架",
+    "fleetStripHint": "按真实物理尺寸与 Z 轴透视排布（13 款全量 Studio 3D 模型），悬浮高亮、点击虚化放大 360° 检视",
     "modelHint": "拖拽旋转，滚轮缩放。",
     "modelPendingNote": "该机型 3D 模型正在批量生成中，当前展示实拍或仿真参考图。",
     "modelClose": "关闭",
+    "modelPrev": "上一架",
+    "modelNext": "下一架",
     "papersTitle": "论文与预印本",
     "pubFilterAll": "全部",
     "pubFilterFirst": "第一作者",
@@ -641,9 +643,13 @@ window.siteContent = {
       "category": "real",
       "project": { "en": "MBZIRC Final", "zh": "MBZIRC 总决赛" },
       "role": { "en": "MBZIRC Grand Challenge maritime search and EO gimbal anchor", "zh": "MBZIRC 总决赛空海协同搜索与光电吊舱导引主机" },
+      "spanMm": 1350,
+      "sizeLabel": { "en": "895 mm wheelbase", "zh": "895 mm 轴距" },
       "model": "assets/models/dji-m300-studio.glb",
       "thumb": "assets/models/dji-m300-studio.webp",
-      "fallbackPhoto": "assets/models/dji-m300-studio.webp"
+      "shelfThumb": "assets/models/shelf/dji-m300-shelf.webp",
+      "fallbackPhoto": "assets/models/dji-m300-studio.webp",
+      "rack": { "zone": "mid", "x": 42, "y": 57.6, "w": 20, "depth": 2.3, "shift": 6, "zIndex": 14, "hudAlign": "center" }
     },
     {
       "id": "sky-fury",
@@ -654,9 +660,13 @@ window.siteContent = {
       "category": "real",
       "project": { "en": "TII Fixed-Wing", "zh": "TII 固定翼合作" },
       "role": { "en": "Fixed-wing strapdown terminal guidance flight stack", "zh": "固定翼捷联制导与 ROS 2 外场飞行平台" },
+      "spanMm": 2500,
+      "sizeLabel": { "en": "2,500 mm wingspan", "zh": "2,500 mm 翼展" },
       "model": "assets/models/sky-fury-studio.glb",
       "thumb": "assets/models/sky-fury-studio.webp",
-      "fallbackPhoto": "assets/models/sky-fury-studio.webp"
+      "shelfThumb": "assets/models/shelf/sky-fury-shelf.webp",
+      "fallbackPhoto": "assets/models/sky-fury-studio.webp",
+      "rack": { "zone": "rear", "x": 35.5, "y": 28.4, "w": 36, "depth": 3.2, "shift": 2.5, "zIndex": 6, "hudAlign": "left" }
     },
     {
       "id": "amov-p450",
@@ -667,9 +677,13 @@ window.siteContent = {
       "category": "real",
       "project": { "en": "CBF & UWB Trials", "zh": "CBF 与 UWB 外场实飞" },
       "role": { "en": "Outdoor multi-UAV CBF search and UWB ranging tests", "zh": "室外网笼多机 CBF 搜索与 UWB 测距实验机" },
+      "spanMm": 700,
+      "sizeLabel": { "en": "450 mm wheelbase", "zh": "450 mm 轴距" },
       "model": "assets/models/amov-p450-studio.glb",
       "thumb": "assets/models/amov-p450-studio.webp",
-      "fallbackPhoto": "assets/models/amov-p450-studio.webp"
+      "shelfThumb": "assets/models/shelf/amov-p450-shelf.webp",
+      "fallbackPhoto": "assets/models/amov-p450-studio.webp",
+      "rack": { "zone": "bench", "x": 20, "y": 85.2, "w": 17.5, "depth": 1.45, "shift": 10, "zIndex": 22, "hudAlign": "left" }
     },
     {
       "id": "amov-p230",
@@ -680,9 +694,13 @@ window.siteContent = {
       "category": "real",
       "project": { "en": "Swarm Autonomy", "zh": "集群自主控制验证" },
       "role": { "en": "Compact indoor/outdoor autonomy verification quadrotor", "zh": "小型室内外自主控制与多机联调验证机" },
+      "spanMm": 360,
+      "sizeLabel": { "en": "230 mm wheelbase", "zh": "230 mm 轴距" },
       "model": "assets/models/amov-p230-studio.glb",
       "thumb": "assets/models/amov-p230-studio.webp",
-      "fallbackPhoto": "assets/models/amov-p230-studio.webp"
+      "shelfThumb": "assets/models/shelf/amov-p230-shelf.webp",
+      "fallbackPhoto": "assets/models/amov-p230-studio.webp",
+      "rack": { "zone": "bench", "x": 67, "y": 91.6, "w": 15, "depth": 0.85, "shift": 15, "zIndex": 30, "hudAlign": "center" }
     },
     {
       "id": "dji-m210",
@@ -693,9 +711,13 @@ window.siteContent = {
       "category": "real",
       "project": { "en": "MBZIRC Semi-Final", "zh": "MBZIRC 半决赛" },
       "role": { "en": "MBZIRC semi-final dual-UAV cooperative vessel search", "zh": "MBZIRC 半决赛双机协同搜索与云台定位验证机" },
+      "spanMm": 1080,
+      "sizeLabel": { "en": "643 mm wheelbase", "zh": "643 mm 轴距" },
       "model": "assets/models/dji-m210-studio.glb",
       "thumb": "assets/models/dji-m210-studio.webp",
-      "fallbackPhoto": "assets/models/dji-m210-studio.webp"
+      "shelfThumb": "assets/models/shelf/dji-m210-shelf.webp",
+      "fallbackPhoto": "assets/models/dji-m210-studio.webp",
+      "rack": { "zone": "mid", "x": 82.5, "y": 57.8, "w": 17, "depth": 2.3, "shift": 6.5, "zIndex": 13, "hudAlign": "right" }
     },
     {
       "id": "uav-20",
@@ -706,9 +728,13 @@ window.siteContent = {
       "category": "real",
       "project": { "en": "MBZIRC Heavy Relay", "zh": "MBZIRC 大载重中继" },
       "role": { "en": "Heavy-lift payload and maritime relay flight testing", "zh": "大载重任务载荷与海上演示飞行平台（翔仪飞控）" },
+      "spanMm": 1800,
+      "sizeLabel": { "en": "~1,300 mm wheelbase", "zh": "约 1,300 mm 轴距" },
       "model": "assets/models/uav-20-studio.glb",
       "thumb": "assets/models/uav-20-studio.webp",
-      "fallbackPhoto": "assets/models/uav-20-studio.webp"
+      "shelfThumb": "assets/models/shelf/uav-20-shelf.webp",
+      "fallbackPhoto": "assets/models/uav-20-studio.webp",
+      "rack": { "zone": "rear", "x": 73, "y": 28.8, "w": 26, "depth": 3.2, "shift": 3, "zIndex": 7, "hudAlign": "right" }
     },
     {
       "id": "uav-05",
@@ -719,9 +745,13 @@ window.siteContent = {
       "category": "real",
       "project": { "en": "Challenge Cup / Recovery", "zh": "挑战杯 / 车载回收" },
       "role": { "en": "Challenge Cup counter-UAS, vehicle recovery, and autonomy state machine (Xiangyi)", "zh": "挑战杯网捕反制、车载自主起降与任务状态机验证平台（翔仪飞控）" },
+      "spanMm": 1250,
+      "sizeLabel": { "en": "~850 mm wheelbase", "zh": "约 850 mm 轴距" },
       "model": "assets/models/uav-05-studio.glb",
       "thumb": "assets/models/uav-05-studio.webp",
-      "fallbackPhoto": "assets/models/uav-05-studio.webp"
+      "shelfThumb": "assets/models/shelf/uav-05-shelf.webp",
+      "fallbackPhoto": "assets/models/uav-05-studio.webp",
+      "rack": { "zone": "mid", "x": 63, "y": 57.0, "w": 18, "depth": 2.3, "shift": 5.5, "zIndex": 12, "hudAlign": "center" }
     },
     {
       "id": "uav-04",
@@ -732,9 +762,13 @@ window.siteContent = {
       "category": "real",
       "project": { "en": "MBZIRC UWB Field", "zh": "MBZIRC UWB 联调" },
       "role": { "en": "Xinhua Zhifei compact quadrotor (Xiangyi) for UWB ranging and outdoor field tests", "zh": "鑫华智飞小四轴（翔仪飞控），用于 UWB 测距与外场联调实飞" },
+      "spanMm": 1500,
+      "sizeLabel": { "en": "~1,050 mm wheelbase", "zh": "约 1,050 mm 轴距" },
       "model": "assets/models/uav-04-studio.glb",
       "thumb": "assets/models/uav-04-studio.webp",
-      "fallbackPhoto": "assets/models/uav-04-studio.webp"
+      "shelfThumb": "assets/models/shelf/uav-04-shelf.webp",
+      "fallbackPhoto": "assets/models/uav-04-studio.webp",
+      "rack": { "zone": "mid", "x": 20.5, "y": 57.4, "w": 20.5, "depth": 2.3, "shift": 5.5, "zIndex": 12, "hudAlign": "left" }
     },
     {
       "id": "dji-f450",
@@ -745,9 +779,13 @@ window.siteContent = {
       "category": "real",
       "project": { "en": "Aerial Handshake / First Build", "zh": "空中握手 / 首机手搓" },
       "role": { "en": "Scratch-built quadrotor for first flight-control and swarm experiments", "zh": "手工组装调试的第一代 PX4 飞控与多机实验机" },
+      "spanMm": 700,
+      "sizeLabel": { "en": "450 mm wheelbase", "zh": "450 mm 轴距" },
       "model": "assets/models/dji-f450-studio.glb",
       "thumb": "assets/models/dji-f450-studio.webp",
-      "fallbackPhoto": "assets/models/dji-f450-studio.webp"
+      "shelfThumb": "assets/models/shelf/dji-f450-shelf.webp",
+      "fallbackPhoto": "assets/models/dji-f450-studio.webp",
+      "rack": { "zone": "bench", "x": 44, "y": 84.4, "w": 17, "depth": 1.45, "shift": 9.5, "zIndex": 21, "hudAlign": "center" }
     },
     {
       "id": "robomaster-tt",
@@ -758,9 +796,13 @@ window.siteContent = {
       "category": "real",
       "project": { "en": "Indoor Micro-Swarm", "zh": "室内微集群演示" },
       "role": { "en": "Indoor swarm choreography, AprilTag tracking, and teaching demos", "zh": "室内编队、视觉标签追踪与科创演示微集群" },
+      "spanMm": 170,
+      "sizeLabel": { "en": "120 mm micro", "zh": "120 mm 微型机" },
       "model": "assets/models/robomaster-tt-studio.glb",
       "thumb": "assets/models/robomaster-tt-studio.webp",
-      "fallbackPhoto": "assets/models/robomaster-tt-studio.webp"
+      "shelfThumb": "assets/models/shelf/robomaster-tt-shelf.webp",
+      "fallbackPhoto": "assets/models/robomaster-tt-studio.webp",
+      "rack": { "zone": "bench", "x": 85.5, "y": 92.2, "w": 9.8, "depth": 0.85, "shift": 16, "zIndex": 32, "hudAlign": "right" }
     },
     {
       "id": "sim-ignition",
@@ -771,9 +813,13 @@ window.siteContent = {
       "category": "sim",
       "project": { "en": "MBZIRC 14-UAV Sim", "zh": "MBZIRC 14 机仿真" },
       "role": { "en": "14-UAV maritime search simulation for MBZIRC Phase 1", "zh": "MBZIRC 14 机海上集群搜索仿真平台" },
+      "spanMm": 900,
+      "sizeLabel": { "en": "~600 mm sim wheelbase", "zh": "约 600 mm 仿真轴距" },
       "model": "assets/models/sim-ignition-studio.glb",
       "thumb": "assets/models/sim-ignition-studio.webp",
-      "fallbackPhoto": "assets/models/sim-ignition-studio.webp"
+      "shelfThumb": "assets/models/shelf/sim-ignition-shelf.webp",
+      "fallbackPhoto": "assets/models/sim-ignition-studio.webp",
+      "rack": { "zone": "sim", "x": 58, "w": 22, "shift": 5, "zIndex": 10, "hudAlign": "center" }
     },
     {
       "id": "sim-iris",
@@ -784,9 +830,13 @@ window.siteContent = {
       "category": "sim",
       "project": { "en": "Project MUSK / CBF SITL", "zh": "MUSK 与 CBF 仿真" },
       "role": { "en": "Multi-UAV CBF, localization, and Project MUSK SITL benchmark", "zh": "多机 CBF、定位与 Project MUSK 软件在环仿真基准" },
+      "spanMm": 800,
+      "sizeLabel": { "en": "550 mm sim wheelbase", "zh": "550 mm 仿真轴距" },
       "model": "assets/models/sim-iris-studio.glb",
       "thumb": "assets/models/sim-iris-studio.webp",
-      "fallbackPhoto": "assets/models/sim-iris-studio.webp"
+      "shelfThumb": "assets/models/shelf/sim-iris-shelf.webp",
+      "fallbackPhoto": "assets/models/sim-iris-studio.webp",
+      "rack": { "zone": "sim", "x": 82, "w": 20, "shift": 5, "zIndex": 10, "hudAlign": "right" }
     },
     {
       "id": "sim-fixedwing",
@@ -797,9 +847,13 @@ window.siteContent = {
       "category": "sim",
       "project": { "en": "TII Guidance SITL", "zh": "TII 制导软件在环" },
       "role": { "en": "Terminal guidance and attitude/acceleration controller SITL", "zh": "固定翼捷联制导与加速度控制软件在环仿真" },
+      "spanMm": 1400,
+      "sizeLabel": { "en": "~1,400 mm sim span", "zh": "约 1,400 mm 仿真翼展" },
       "model": "assets/models/sim-fixedwing-studio.glb",
       "thumb": "assets/models/sim-fixedwing-studio.webp",
-      "fallbackPhoto": "assets/models/sim-fixedwing-studio.webp"
+      "shelfThumb": "assets/models/shelf/sim-fixedwing-shelf.webp",
+      "fallbackPhoto": "assets/models/sim-fixedwing-studio.webp",
+      "rack": { "zone": "sim", "x": 26, "w": 34, "shift": 4, "zIndex": 9, "hudAlign": "left" }
     }
   ],
   "education": [
@@ -1106,39 +1160,121 @@ window.renderSiteSections = function (data, language, options) {
     return `<div class="field-extras"><div class="field-chips">${chips}</div></div>`;
   };
 
-  const renderFleetCard = (f, extraClass = '') => {
-    const thumb = f.thumb || f.fallbackPhoto;
-    const has3d = Boolean(f.model);
-    const badge = (f.category === 'sim' && has3d)
-      ? '<span class="fleet-badge fleet-badge-sim">SIM 3D</span>'
-      : (has3d ? '<span class="fleet-badge fleet-badge-3d">3D</span>' : (f.category === 'sim' ? '<span class="fleet-badge fleet-badge-sim">SIM</span>' : ''));
-    const cls = ['field-fleet-card', has3d ? 'has-3d' : '', extraClass].filter(Boolean).join(' ');
-    return `<button class="${cls}" type="button" data-model-id="${escape(f.id)}" aria-label="${text(f.name)}">
-      <div class="field-fleet-stage">${badge}<img src="${escape(thumb)}" alt="${text(f.name)}" loading="lazy"></div>
-      <div class="field-fleet-body">
-        <div class="field-fleet-top"><span class="field-fleet-num">${escape(f.index)}</span><span class="field-fleet-fc">${escape(f.controller)}</span></div>
-        <h4 class="field-fleet-name">${text(f.name)}</h4>
-        <p class="field-fleet-role">${text(f.role)}</p>
-        <span class="field-fleet-proj">${text(f.project)}</span>
-      </div>
+  const renderHangarItem = (f, extraClass = '') => {
+    const rack = f.rack || { zone: 'mid', x: 50, y: 58, w: 18, depth: 2.0, shift: 5, zIndex: 10, hudAlign: 'center' };
+    const sprite = f.shelfThumb || f.thumb || f.fallbackPhoto;
+    const isSim = f.category === 'sim';
+    const sizeText = f.sizeLabel ? text(f.sizeLabel) : '';
+    const promptTxt = language === 'zh' ? '点击放大 360° 检视 ↗' : 'Click to inspect 360° ↗';
+    const posStyle = isSim
+      ? `--rx:${rack.x}%; --rw:${rack.w}%; --depth-shift:${rack.shift}px; --rz:${rack.zIndex};`
+      : `--rx:${rack.x}%; --ry:${rack.y}%; --rw:${rack.w}%; --depth-shift:${rack.shift}px; --rz:${rack.zIndex};`;
+    const cls = ['hangar-item', `zone-${rack.zone}`, isSim ? 'is-sim' : '', extraClass].filter(Boolean).join(' ');
+    return `<button class="${cls}" type="button" data-model-id="${escape(f.id)}" data-zone="${escape(rack.zone)}" data-hud-align="${escape(rack.hudAlign || 'center')}" style="${posStyle}" aria-label="${text(f.name)} — ${sizeText}">
+      <span class="hangar-pad" aria-hidden="true"></span>
+      <img class="hangar-sprite" src="${escape(sprite)}" alt="${text(f.name)}" loading="lazy" draggable="false">
+      <span class="hangar-tag" aria-hidden="true"><b>${escape(f.index)}</b> ${escape(f.shortName)}</span>
+      <span class="hangar-hud" aria-hidden="true">
+        <span class="hangar-hud-top"><span class="hangar-hud-idx">${escape(f.index)}</span><span class="hangar-hud-fc">${escape(f.controller)}</span></span>
+        <strong class="hangar-hud-name">${text(f.name)}</strong>
+        <span class="hangar-hud-meta">${sizeText}</span>
+        <span class="hangar-hud-proj">${text(f.project)}</span>
+        <span class="hangar-hud-cta">${promptTxt}</span>
+      </span>
     </button>`;
   };
 
-  const realFleet = (data.fleet || []).filter(f => f.category !== 'sim');
-  const simFleet = (data.fleet || []).filter(f => f.category === 'sim');
-  const flagshipsHtml = realFleet.slice(0, 2).map(f => renderFleetCard(f, 'is-flagship')).join('\n');
-  const realRestHtml = realFleet.slice(2).map(f => renderFleetCard(f)).join('\n');
-  const simHtml = simFleet.map(f => renderFleetCard(f, 'is-sim')).join('\n');
+  const rearIds = ['sky-fury', 'uav-20'];
+  const midIds = ['uav-04', 'dji-m300', 'uav-05', 'dji-m210'];
+  const benchIds = ['amov-p450', 'dji-f450', 'amov-p230', 'robomaster-tt'];
+  const simOrderIds = ['sim-fixedwing', 'sim-ignition', 'sim-iris'];
+  const orderedSim = simOrderIds.map(id => fleetMap.get(id)).filter(Boolean);
+
+  const rackSvg = `<svg class="hangar-rack-svg" viewBox="0 0 1200 720" preserveAspectRatio="none" aria-hidden="true">
+    <defs>
+      <linearGradient id="hb-wall" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#FAFBFD"/>
+        <stop offset="56%" stop-color="#EFF2F7"/>
+        <stop offset="100%" stop-color="#E4E9F1"/>
+      </linearGradient>
+      <linearGradient id="hb-deck" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#E2E7F0"/>
+        <stop offset="100%" stop-color="#FFFFFF"/>
+      </linearGradient>
+      <linearGradient id="hb-bench" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#E7ECF4"/>
+        <stop offset="45%" stop-color="#F6F8FC"/>
+        <stop offset="100%" stop-color="#FFFFFF"/>
+      </linearGradient>
+    </defs>
+    <rect x="0" y="0" width="1200" height="720" fill="url(#hb-wall)"/>
+    <g stroke="#CBD4E1" stroke-width="1" opacity="0.55">
+      <line x1="600" y1="120" x2="175" y2="168"/>
+      <line x1="600" y1="120" x2="1025" y2="168"/>
+      <line x1="175" y1="168" x2="175" y2="560"/>
+      <line x1="1025" y1="168" x2="1025" y2="560"/>
+      <line x1="390" y1="168" x2="390" y2="560" stroke-dasharray="4 6"/>
+      <line x1="810" y1="168" x2="810" y2="560" stroke-dasharray="4 6"/>
+    </g>
+    <g stroke="#AEB9C9" stroke-width="2">
+      <line x1="125" y1="26" x2="125" y2="434"/>
+      <line x1="1075" y1="26" x2="1075" y2="434"/>
+      <line x1="64" y1="36" x2="64" y2="560"/>
+      <line x1="1136" y1="36" x2="1136" y2="560"/>
+      <line x1="125" y1="26" x2="175" y2="66" stroke-width="1.2" opacity="0.65"/>
+      <line x1="1075" y1="26" x2="1025" y2="66" stroke-width="1.2" opacity="0.65"/>
+    </g>
+    <polygon points="175,168 1025,168 1075,216 125,216" fill="url(#hb-deck)" stroke="#BCC6D4" stroke-width="1.2"/>
+    <rect x="125" y="216" width="950" height="14" fill="#D9E0EA" stroke="#A6B2C3" stroke-width="1"/>
+    <polygon points="125,368 1075,368 1136,428 64,428" fill="url(#hb-deck)" stroke="#B8C2D1" stroke-width="1.2"/>
+    <rect x="64" y="428" width="1072" height="15" fill="#D4DCE7" stroke="#9EABBD" stroke-width="1"/>
+    <polygon points="56,558 1144,558 1196,690 4,690" fill="url(#hb-bench)" stroke="#AEBACB" stroke-width="1.4"/>
+    <rect x="4" y="690" width="1192" height="24" fill="#E3E8F0" stroke="#96A4B8" stroke-width="1"/>
+    <g stroke="#7C8BA1" stroke-width="1">
+      <line x1="60" y1="690" x2="60" y2="696"/><line x1="168" y1="690" x2="168" y2="694"/><line x1="276" y1="690" x2="276" y2="696"/>
+      <line x1="384" y1="690" x2="384" y2="694"/><line x1="492" y1="690" x2="492" y2="696"/><line x1="600" y1="690" x2="600" y2="698"/>
+      <line x1="708" y1="690" x2="708" y2="694"/><line x1="816" y1="690" x2="816" y2="696"/><line x1="924" y1="690" x2="924" y2="694"/>
+      <line x1="1032" y1="690" x2="1032" y2="696"/><line x1="1140" y1="690" x2="1140" y2="694"/>
+    </g>
+    <g font-family="JetBrains Mono, monospace" font-size="9.5" font-weight="700" fill="#52627A" letter-spacing="1.0">
+      <text x="190" y="42" fill="#7D8CA3">BAY 01 / HEAVY RACK (3.2m DEPTH)</text>
+      <text x="140" y="252" fill="#7D8CA3">BAY 02 / MID-CLASS RACK (2.3m DEPTH)</text>
+      <text x="20" y="706" dominant-baseline="central">BENCH / FOREGROUND (1.4m TO 0.85m)</text>
+      <text x="1180" y="706" dominant-baseline="central" text-anchor="end">SCALE: TRUE PERSPECTIVE</text>
+    </g>
+  </svg>`;
+
+  const bayLabels = language === 'zh'
+    ? { rear: 'BAY 01 / 重型高层 (3.2m)', mid: 'BAY 02 / 中大型主力 (2.3m)', bench: 'BENCH / 桌面近景 (1.4m 至 0.85m)', sim: 'BAY 04 / 数字孪生玻璃架 (SIM)' }
+    : { rear: 'BAY 01 / Heavy Rack (3.2m)', mid: 'BAY 02 / Mid-Class Rack (2.3m)', bench: 'BENCH / Foreground Bench (1.4m to 0.85m)', sim: 'BAY 04 / Digital Twin Glass Bay (SIM)' };
 
   const fieldFleetHtml = `<div class="field-fleet">
     <div class="field-fleet-head">
-      <h3>${language === 'zh' ? data.zh.fleetStripTitle : '13 Platforms Flown with Code'}</h3>
-      <p>${language === 'zh' ? data.zh.fleetStripHint : 'All 13 interactive Studio 3D models ready — click any platform to orbit'}</p>
+      <h3>${language === 'zh' ? data.zh.fleetStripTitle : 'Perspective Studio Hangar'}</h3>
+      <p>${language === 'zh' ? data.zh.fleetStripHint : 'True physical proportions in Z-depth perspective across 13 Studio 3D airframes — hover to highlight, click to zoom 360°'}</p>
     </div>
-    <div class="field-fleet-flagships">${flagshipsHtml}</div>
-    <div class="field-fleet-real">${realRestHtml}</div>
-    <div class="field-fleet-subhead"><span>${language === 'zh' ? '仿真数字孪生平台（3）' : 'Simulation Digital Twins (3)'}</span></div>
-    <div class="field-fleet-sim">${simHtml}</div>
+    <div class="hangar-bay" role="region" aria-label="${language === 'zh' ? '真实透视无人机货架' : 'Perspective UAV Factory Rack'}">
+      <div class="hangar-stage" data-hangar-stage>
+        ${rackSvg}
+        <div class="hangar-items">
+          <span class="hangar-mobile-lbl lbl-rear">${bayLabels.rear}</span>
+          ${rearIds.map(id => fleetMap.get(id)).filter(Boolean).map(f => renderHangarItem(f)).join('\n')}
+          <span class="hangar-mobile-lbl lbl-mid">${bayLabels.mid}</span>
+          ${midIds.map(id => fleetMap.get(id)).filter(Boolean).map(f => renderHangarItem(f)).join('\n')}
+          <span class="hangar-mobile-lbl lbl-bench">${bayLabels.bench}</span>
+          ${benchIds.map(id => fleetMap.get(id)).filter(Boolean).map(f => renderHangarItem(f)).join('\n')}
+        </div>
+      </div>
+    </div>
+    <div class="hangar-sim-bay" role="region" aria-label="${language === 'zh' ? '仿真数字孪生玻璃层架' : 'Simulation Digital Twin Glass Bay'}">
+      <div class="hangar-sim-head">
+        <span class="hangar-sim-badge">SIM 3D</span>
+        <span class="hangar-sim-title">${bayLabels.sim}</span>
+      </div>
+      <div class="hangar-sim-stage" data-hangar-stage>
+        ${orderedSim.map(f => renderHangarItem(f)).join('\n')}
+      </div>
+    </div>
   </div>`;
 
   const w = data.field.wide;
