@@ -1899,6 +1899,17 @@ h1, h2, h3, p, figure { margin: 0; }
   overflow: hidden;
 }
 
+.field-fleet-proj {
+  margin-top: auto;
+  padding-top: 7px;
+  border-top: 1px solid var(--line);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 600;
+  color: var(--blue-deep);
+  letter-spacing: 0.02em;
+}
+
 /* Optical Prism Wave Bridge (Open Sea -> Topological Blueprint) */
 .prism-bridge {
   position: relative;

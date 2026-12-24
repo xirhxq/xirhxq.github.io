@@ -663,6 +663,7 @@ window.siteContent = {
       "shortName": "DJI M300",
       "controller": "DJI OSDK",
       "category": "real",
+      "project": { "en": "MBZIRC Final", "zh": "MBZIRC 总决赛" },
       "role": { "en": "MBZIRC Grand Challenge maritime search and EO gimbal anchor", "zh": "MBZIRC 总决赛空海协同搜索与光电吊舱导引主机" },
       "model": "assets/models/dji-m300-studio.glb",
       "thumb": "assets/models/dji-m300-studio.webp",
@@ -675,6 +676,7 @@ window.siteContent = {
       "shortName": "Sky Fury",
       "controller": "PX4",
       "category": "real",
+      "project": { "en": "TII Fixed-Wing", "zh": "TII 固定翼合作" },
       "role": { "en": "Fixed-wing strapdown terminal guidance flight stack", "zh": "固定翼捷联制导与 ROS 2 外场飞行平台" },
       "model": "assets/models/sky-fury-studio.glb",
       "thumb": "assets/models/sky-fury-studio.webp",
@@ -687,6 +689,7 @@ window.siteContent = {
       "shortName": "P450",
       "controller": "PX4",
       "category": "real",
+      "project": { "en": "CBF & UWB Trials", "zh": "CBF 与 UWB 外场实飞" },
       "role": { "en": "Outdoor multi-UAV CBF search and UWB ranging tests", "zh": "室外网笼多机 CBF 搜索与 UWB 测距实验机" },
       "model": "assets/models/amov-p450-studio.glb",
       "thumb": "assets/models/amov-p450-studio.webp",
@@ -699,6 +702,7 @@ window.siteContent = {
       "shortName": "P230",
       "controller": "PX4",
       "category": "real",
+      "project": { "en": "Swarm Autonomy", "zh": "集群自主控制验证" },
       "role": { "en": "Compact indoor/outdoor autonomy verification quadrotor", "zh": "小型室内外自主控制与多机联调验证机" },
       "model": "assets/models/amov-p230-studio.glb",
       "thumb": "assets/models/amov-p230-studio.webp",
@@ -711,6 +715,7 @@ window.siteContent = {
       "shortName": "DJI M210",
       "controller": "DJI",
       "category": "real",
+      "project": { "en": "MBZIRC Semi-Final", "zh": "MBZIRC 半决赛" },
       "role": { "en": "MBZIRC semi-final dual-UAV cooperative vessel search", "zh": "MBZIRC 半决赛双机协同搜索与云台定位验证机" },
       "model": "assets/models/dji-m210-studio.glb",
       "thumb": "assets/models/dji-m210-studio.webp",
@@ -723,6 +728,7 @@ window.siteContent = {
       "shortName": "UAV 20",
       "controller": "Xiangyi",
       "category": "real",
+      "project": { "en": "MBZIRC Heavy Relay", "zh": "MBZIRC 大载重中继" },
       "role": { "en": "Heavy-lift payload and maritime relay flight testing", "zh": "大载重任务载荷与海上演示飞行平台（翔仪飞控）" },
       "model": null,
       "thumb": null,
@@ -735,6 +741,7 @@ window.siteContent = {
       "shortName": "UAV 5",
       "controller": "Xiangyi",
       "category": "real",
+      "project": { "en": "Challenge Cup / Recovery", "zh": "挑战杯 / 车载回收" },
       "role": { "en": "Challenge Cup counter-UAS, vehicle recovery, and autonomy state machine (Xiangyi)", "zh": "挑战杯网捕反制、车载自主起降与任务状态机验证平台（翔仪飞控）" },
       "model": null,
       "thumb": null,
@@ -747,6 +754,7 @@ window.siteContent = {
       "shortName": "UAV 4",
       "controller": "Xiangyi",
       "category": "real",
+      "project": { "en": "MBZIRC UWB Field", "zh": "MBZIRC UWB 联调" },
       "role": { "en": "Xinhua Zhifei compact quadrotor (Xiangyi) for UWB ranging and outdoor field tests", "zh": "鑫华智飞小四轴（翔仪飞控），用于 UWB 测距与外场联调实飞" },
       "model": null,
       "thumb": null,
@@ -759,6 +767,7 @@ window.siteContent = {
       "shortName": "F450",
       "controller": "PX4",
       "category": "real",
+      "project": { "en": "Aerial Handshake / First Build", "zh": "空中握手 / 首机手搓" },
       "role": { "en": "Scratch-built quadrotor for first flight-control and swarm experiments", "zh": "手工组装调试的第一代 PX4 飞控与多机实验机" },
       "model": null,
       "thumb": null,
@@ -771,6 +780,7 @@ window.siteContent = {
       "shortName": "RM TT",
       "controller": "DJI",
       "category": "real",
+      "project": { "en": "Indoor Micro-Swarm", "zh": "室内微集群演示" },
       "role": { "en": "Indoor swarm choreography, AprilTag tracking, and teaching demos", "zh": "室内编队、视觉标签追踪与科创演示微集群" },
       "model": null,
       "thumb": null,
@@ -783,6 +793,7 @@ window.siteContent = {
       "shortName": "Ignition",
       "controller": "Sim",
       "category": "sim",
+      "project": { "en": "MBZIRC 14-UAV Sim", "zh": "MBZIRC 14 机仿真" },
       "role": { "en": "14-UAV maritime search simulation for MBZIRC Phase 1", "zh": "MBZIRC 14 机海上集群搜索仿真平台" },
       "model": null,
       "thumb": null,
@@ -795,6 +806,7 @@ window.siteContent = {
       "shortName": "Iris Sim",
       "controller": "PX4 Sim",
       "category": "sim",
+      "project": { "en": "Project MUSK / CBF SITL", "zh": "MUSK 与 CBF 仿真" },
       "role": { "en": "Multi-UAV CBF, localization, and Project MUSK SITL benchmark", "zh": "多机 CBF、定位与 Project MUSK 软件在环仿真基准" },
       "model": null,
       "thumb": null,
@@ -807,6 +819,7 @@ window.siteContent = {
       "shortName": "FW Sim",
       "controller": "PX4 Sim",
       "category": "sim",
+      "project": { "en": "TII Guidance SITL", "zh": "TII 制导软件在环" },
       "role": { "en": "Terminal guidance and attitude/acceleration controller SITL", "zh": "固定翼捷联制导与加速度控制软件在环仿真" },
       "model": null,
       "thumb": null,
@@ -841,138 +854,67 @@ window.siteContent = {
   ],
   "experience": [
     {
-      "id": "tii-fw",
       "dates": { "en": "2024.03 — 2026.07", "zh": "2024.03 — 2026.07" },
       "title": { "en": "Fixed-Wing Strapdown Guidance", "zh": "固定翼无人机捷联制导研究" },
       "organization": { "en": "Technology Innovation Institute (UAE), Student Lead", "zh": "阿联酋技术创新研究院（TII）合作，学生负责人" },
       "description": {
-        "en": "Architected the PX4 and ROS 2 flight stack packaged with Docker and Git, validated acceleration-based guidance in Gazebo fixed-wing SITL, and ran Yangda Sky Fury VTOL field campaigns.",
-        "zh": "主导设计 PX4 与 ROS 2 软件及 Docker 交付框架，先在 Gazebo 固定翼仿真完成捷联制导闭环，再上 Yangda Sky Fury 复合翼实飞验证。"
-      },
-      "airframes": ["sky-fury", "sim-fixedwing"],
-      "photos": [
-        { "src": "assets/fixed-wing-flight.webp", "caption": { "en": "Sky Fury autonomous flight test", "zh": "Sky Fury 自主飞行实拍" }, "alt": { "en": "Fixed-wing VTOL aircraft flying autonomously", "zh": "复合翼固定翼无人机自主飞行" } },
-        { "src": "assets/exp/sky-fury-airfield.webp", "caption": { "en": "Airfield deployment with Sky Fury", "zh": "Sky Fury 外场试飞部署" }, "alt": { "en": "Team standing with Sky Fury VTOL at airfield", "zh": "团队与 Sky Fury 复合翼在外场合影" } }
-      ]
+        "en": "Architected the PX4 and ROS 2 software framework packaged with Docker and Git, led English technical meetings, and coordinated flight experiments.",
+        "zh": "主导设计 PX4 与 ROS 2 软件框架并基于 Docker 与 Git 封装交付，主持全英文技术例会并协调外场飞行实验。"
+      }
     },
     {
-      "id": "cbf-uwb-field",
-      "dates": { "en": "2024.06 — 2026.10", "zh": "2024.06 — 2026.10" },
-      "title": { "en": "Safe Swarm Search & UWB Field Trials", "zh": "安全集群搜索与 UWB 外场实飞" },
-      "organization": { "en": "Beijing Institute of Technology, Principal Investigator", "zh": "北京理工大学，主要负责人" },
-      "description": {
-        "en": "Deployed uncertainty-aware CBF controllers and multi-hop UWB ranging in Gazebo Classic Iris SITL and onto AmovLab P450 and P230 quadrotors inside the outdoor netted flight arena.",
-        "zh": "将不确定度感知 CBF 控制器与多跳 UWB 测距从 Gazebo Iris 仿真迁移至阿木 P450 / P230 四旋翼，完成室外网笼多机实飞。"
-      },
-      "airframes": ["amov-p450", "amov-p230", "sim-iris"],
-      "photos": [
-        { "src": "assets/swarm-experiment.webp", "caption": { "en": "3+3 outdoor swarm flight trial", "zh": "3+3 室外网笼集群实飞" }, "alt": { "en": "Three multirotor UAVs and tripod anchors in netted arena", "zh": "三架多旋翼无人机与三脚架锚点在室外网笼" } },
-        { "src": "assets/exp/p450-outdoor-court.webp", "caption": { "en": "Dual P450 ranging calibration outdoors", "zh": "双机 P450 室外测距联调" }, "alt": { "en": "Two quadrotors hovering between anchor tripods on outdoor court", "zh": "两架四旋翼在室外场地与信标三脚架联调" } }
-      ]
-    },
-    {
-      "id": "mbzirc-final",
       "dates": { "en": "2023.01 — 2024.02", "zh": "2023.01 — 2024.02" },
       "title": { "en": "MBZIRC Maritime Challenge, Final Demonstration", "zh": "MBZIRC 海事挑战赛全球总决赛" },
       "organization": { "en": "Team Fly Eagle, Search Lead", "zh": "飞鹰队，搜索分系统负责人" },
       "description": {
-        "en": "Placed 3rd globally. Built ROS autonomy and zoom gimbal control on DJI Matrice 300 RTK with Jetson Orin NX, verified over lakes and offshore pontoons, and tested heavy-lift In-House UAV 20 and In-House UAV 4 (Xinhua Zhifei) relays.",
-        "zh": "获全球第三名。基于大疆 M300 RTK 与 Jetson Orin NX 开发变焦光电吊舱搜索和无 GNSS 导引软件，完成湖面、近海浮台联调，并开展自研 20 号机与自研 4 号机（小四轴）任务验证。"
-      },
-      "airframes": ["dji-m300", "uav-20", "uav-04"],
-      "photos": [
-        { "src": "assets/exp/m300-pontoon.webp", "caption": { "en": "M300 fleet staged on coastal pontoon", "zh": "三架 M300 海上浮台备飞" }, "alt": { "en": "Three DJI M300 aircraft on maritime pontoon beside relay masts", "zh": "三架 M300 在海上浮台与通信桅杆旁备飞" } },
-        { "src": "assets/exp/uav20-flight.webp", "caption": { "en": "In-House UAV 20 coastal flight test", "zh": "自研 20 号机海边实飞" }, "alt": { "en": "Heavy-lift coaxial octocopter UAV 20 hovering over coastal test pad", "zh": "自研 20 号机在海边起降场悬停实飞" } },
-        { "src": "assets/exp/uav04-uwb-field.webp", "caption": { "en": "In-House UAV 4 UWB outdoor setup", "zh": "自研 4 号机（小四轴）外场 UWB 联调" }, "alt": { "en": "White compact Xinhua Zhifei quadrotor staged with tripod UWB beacons outdoors", "zh": "白色鑫华智飞小四轴与三脚架 UWB 信标外场联调" } }
-      ]
+        "en": "Placed 3rd globally. Built ROS autonomy and zoom gimbal control to search vessels and guide the USV without GNSS.",
+        "zh": "获全球第三名。开发 ROS 自主搜索与变焦光电吊舱导引软件，完成无 GNSS 条件下的空海协同搜寻。"
+      }
     },
     {
-      "id": "mbzirc-semi",
       "dates": { "en": "2022.09 — 2022.11", "zh": "2022.09 — 2022.11" },
       "title": { "en": "MBZIRC Semi-Final Physical Demonstration", "zh": "MBZIRC 半决赛实物演示" },
       "organization": { "en": "Team Fly Eagle, Search Lead", "zh": "飞鹰队，搜索分系统负责人" },
       "description": {
-        "en": "Validated cooperative two-UAV maritime target search and relative localization using DJI Matrice 210 aircraft equipped with Zenmuse X5S gimbals.",
-        "zh": "使用两架大疆 M210 与 Zenmuse X5S 云台相机搭建双机协同搜索及目标定位系统并完成外场实物演示。"
-      },
-      "airframes": ["dji-m210"],
-      "photos": [
-        { "src": "assets/uav-pod-closeup.webp", "caption": { "en": "Onboard compute and gimbal payload", "zh": "机载计算单元与光电吊舱集成" }, "alt": { "en": "Close-up of onboard compute and gimbal pod", "zh": "机载计算单元与光电吊舱特写" } }
-      ]
+        "en": "Validated cooperative two-UAV maritime search and target localization in physical flight trials.",
+        "zh": "搭建双机协同海上目标搜索与定位系统，并完成外场实物飞行演示验证。"
+      }
     },
     {
-      "id": "mbzirc-sim",
       "dates": { "en": "2022.03 — 2022.09", "zh": "2022.03 — 2022.09" },
       "title": { "en": "MBZIRC 14-UAV Swarm Simulation", "zh": "MBZIRC 14 机集群仿真" },
       "organization": { "en": "Team Fly Eagle, Search Lead", "zh": "飞鹰队，搜索分系统负责人" },
       "description": {
-        "en": "Developed ROS 2 swarm software inside Ignition Gazebo coordinating wide-area maritime coverage with multi-hop localization-supporting formations across 14 simulated quadrotors.",
-        "zh": "在 Ignition Gazebo 中开发 14 机 ROS 2 自主软件，协调广域海面搜索覆盖与多跳相对定位构型。"
-      },
-      "airframes": ["sim-ignition"],
-      "photos": [
-        { "src": "assets/exp/sim-ignition-14uav.webp", "caption": { "en": "Ignition Gazebo multi-UAV simulation", "zh": "Ignition Gazebo 多机协同仿真" }, "alt": { "en": "Ignition Gazebo maritime multi-UAV simulation viewport", "zh": "Ignition Gazebo 海上多机仿真界面" } }
-      ]
+        "en": "Developed ROS 2 swarm software coordinating wide-area coverage with localization-supporting formations across 14 simulated UAVs.",
+        "zh": "开发 14 机 ROS 2 自主集群软件，协调广域海面覆盖与多跳相对定位构型。"
+      }
     },
     {
-      "id": "vehicle-recovery",
       "dates": { "en": "2021.03 — 2022.04", "zh": "2021.03 — 2022.04" },
       "title": { "en": "Vehicle-Mounted UAV Autonomous Recovery", "zh": "车载无人机自主起降回收" },
       "organization": { "en": "Core Member", "zh": "核心成员" },
       "description": {
-        "en": "Designed autonomy software and field test protocols on In-House UAV 5 (Xiangyi autopilot) for moving-vehicle takeoff and precision landing; won Geneva Gold Medal.",
-        "zh": "基于自研 5 号机（翔仪飞控）设计移动载体自主起降任务流程与外场实飞测试，获日内瓦国际发明展金奖。"
-      },
-      "airframes": ["uav-05", "uav-20"],
-      "photos": [
-        { "src": "assets/exp/vehicle-recovery.webp", "caption": { "en": "Top-down moving-vehicle landing test", "zh": "移动车载自主降落航拍" }, "alt": { "en": "Aerial view of UAV descending onto white vehicle landing pad", "zh": "无人机对准白色测试车辆起降板自主回收航拍" } },
-        { "src": "assets/exp/uav-grab-campus.webp", "caption": { "en": "Heavy-lift payload capture trial", "zh": "重型自研平台抓取飞行测试" }, "alt": { "en": "Multi-rotor in-house UAV hovering outdoors with suspended gripper payload", "zh": "自研多旋翼挂载抓取机构在室外悬停测试" } }
-      ]
+        "en": "Designed autonomy software and field test protocols on In-House UAV 5 for moving-vehicle takeoff and landing; won Geneva Gold Medal.",
+        "zh": "基于自研 5 号机设计移动载体自主起降软件与外场测试流程，获日内瓦国际发明展金奖。"
+      }
     },
     {
-      "id": "counter-uas",
       "dates": { "en": "2020.09 — 2022.03", "zh": "2020.09 — 2022.03" },
       "title": { "en": "Eagle-Inspired Counter-UAS System", "zh": "鹰式无人机网捕反制系统" },
       "organization": { "en": "Core Member", "zh": "核心成员" },
       "description": {
-        "en": "Built the autonomous mission state machine for net-based capture on In-House UAV 5 (Xiangyi autopilot) with indoor/outdoor flight rehearsals; won Challenge Cup National Special Award.",
-        "zh": "基于自研 5 号机（翔仪飞控）开发网捕反制任务状态机并完成室内外联调，获第十七届挑战杯全国特等奖。"
-      },
-      "airframes": ["uav-05"],
-      "photos": [
-        { "src": "assets/exp/uav-indoor-flight.webp", "caption": { "en": "Indoor flight test of custom airframe", "zh": "自研机型室内悬停联调" }, "alt": { "en": "In-house UAV hovering inside high-bay lab", "zh": "自研无人机在挑高实验室悬停测试" } },
-        { "src": "assets/exp/lab-indoor-rig.webp", "caption": { "en": "Indoor calibration rig setup", "zh": "室内联调与动捕标定场地" }, "alt": { "en": "Indoor robotics lab with flight test frames and anchor tripods", "zh": "室内实验大厅测试架与定位锚点" } }
-      ]
+        "en": "Built the autonomous mission state machine for net-based capture on In-House UAV 5; won Challenge Cup National Special Award.",
+        "zh": "基于自研 5 号机开发网捕反制自主任务状态机，获第十七届挑战杯全国特等奖。"
+      }
     },
     {
-      "id": "aerial-handshake",
       "dates": { "en": "2021.05 — 2021.07", "zh": "2021.05 — 2021.07" },
       "title": { "en": "Aerial Handshake, 10-UAV Swarm Challenge", "zh": "无人机集群挑战赛“空中握手”" },
       "organization": { "en": "Team Fly Eagle, Technical Lead", "zh": "飞鹰队，分系统负责人" },
       "description": {
-        "en": "Led 10-UAV formation flight and sequential docking ROS software using custom DJI F450 / PX4 airframes and Gazebo Classic SITL, winning Top Scorer with the highest historical event score.",
-        "zh": "基于自组 DJI F450（PX4 飞控）与 Gazebo 仿真开发 10 机编队和顺序对接 ROS 软件，创造赛事历史最高分并获“得分王”。"
-      },
-      "airframes": ["dji-f450", "sim-iris"],
-      "photos": [
-        { "src": "assets/exp/f450-indoor-mat.webp", "caption": { "en": "Dual F450/PX4 indoor flight check", "zh": "双机 F450 室内联调测试" }, "alt": { "en": "Two PX4 quadrotors on yellow-and-blue indoor flight mat", "zh": "两架 PX4 四旋翼在黄蓝地垫进行室内联调" } },
-        { "src": "assets/fly-eagle-fleet.webp", "caption": { "en": "Team Fly Eagle fleet lineup at dusk", "zh": "飞鹰队多旋翼集群列阵" }, "alt": { "en": "Lineup of Team Fly Eagle multirotor UAVs at dusk", "zh": "黄昏列阵的飞鹰队多旋翼集群" } }
-      ]
-    },
-    {
-      "id": "indoor-swarm-basics",
-      "dates": { "en": "2020.09 — 2021.11", "zh": "2020.09 — 2021.11" },
-      "title": { "en": "First Scratch Build & Indoor Micro-Swarm", "zh": "首机手搓与室内微集群实验" },
-      "organization": { "en": "Team Fly Eagle, Lab Onboarding", "zh": "飞鹰队实验室基础训练与科创演示" },
-      "description": {
-        "en": "Built and tuned a custom DJI F450 with PX4 from scratch, then ran indoor AprilTag localization and synchronized flight demos with DJI RoboMaster TT micro-drones.",
-        "zh": "从零手工装调第一架 DJI F450 / PX4 四旋翼，并基于大疆 RoboMaster TT 在室内开展视觉标签定位与微集群编队演示。"
-      },
-      "airframes": ["robomaster-tt", "dji-f450"],
-      "photos": [
-        { "src": "assets/exp/mocap-swarm-mat.webp", "caption": { "en": "Indoor AprilTag & mocap swarm mat", "zh": "室内视觉标签微集群场地" }, "alt": { "en": "Micro-UAVs arranged over dark AprilTag motion-capture floor mat", "zh": "微集群无人机布设于黑色视觉定位地垫" } },
-        { "src": "assets/exp/robomaster-tt-lab.webp", "caption": { "en": "RoboMaster TT takeoff pad demo", "zh": "RoboMaster TT 室内起飞演示" }, "alt": { "en": "RoboMaster TT drone taking off from colorful mission pad indoors", "zh": "RoboMaster TT 从彩色识别垫室内起飞" } }
-      ]
+        "en": "Led 10-UAV formation flight and sequential docking ROS software, winning Top Scorer with the highest historical event score.",
+        "zh": "主导 10 机编队飞行与顺序对接 ROS 软件研发，创造赛事历史最高分并获“得分王”。"
+      }
     }
   ],
   "honors": [
@@ -1199,6 +1141,7 @@ window.renderSiteSections = function (data, language, options) {
         <div class="field-fleet-top"><span class="field-fleet-num">${escape(f.index)}</span><span class="field-fleet-fc">${escape(f.controller)}</span></div>
         <h4 class="field-fleet-name">${text(f.name)}</h4>
         <p class="field-fleet-role">${text(f.role)}</p>
+        <span class="field-fleet-proj">${text(f.project)}</span>
       </div>
     </button>`;
   }).join('\n');
