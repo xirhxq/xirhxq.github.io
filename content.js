@@ -676,8 +676,8 @@ window.siteContent = {
       "controller": "PX4",
       "category": "real",
       "role": { "en": "Fixed-wing strapdown terminal guidance flight stack", "zh": "固定翼捷联制导与 ROS 2 外场飞行平台" },
-      "model": null,
-      "thumb": null,
+      "model": "assets/models/sky-fury-studio.glb",
+      "thumb": "assets/models/sky-fury-studio.webp",
       "fallbackPhoto": "assets/fixed-wing-flight.webp"
     },
     {
@@ -688,8 +688,8 @@ window.siteContent = {
       "controller": "PX4",
       "category": "real",
       "role": { "en": "Outdoor multi-UAV CBF search and UWB ranging tests", "zh": "室外网笼多机 CBF 搜索与 UWB 测距实验机" },
-      "model": null,
-      "thumb": null,
+      "model": "assets/models/amov-p450-studio.glb",
+      "thumb": "assets/models/amov-p450-studio.webp",
       "fallbackPhoto": "assets/exp/p450-outdoor-court.webp"
     },
     {
@@ -700,8 +700,8 @@ window.siteContent = {
       "controller": "PX4",
       "category": "real",
       "role": { "en": "Compact indoor/outdoor autonomy verification quadrotor", "zh": "小型室内外自主控制与多机联调验证机" },
-      "model": null,
-      "thumb": null,
+      "model": "assets/models/amov-p230-studio.glb",
+      "thumb": "assets/models/amov-p230-studio.webp",
       "fallbackPhoto": "assets/swarm-experiment.webp"
     },
     {
@@ -712,8 +712,8 @@ window.siteContent = {
       "controller": "DJI",
       "category": "real",
       "role": { "en": "MBZIRC semi-final dual-UAV cooperative vessel search", "zh": "MBZIRC 半决赛双机协同搜索与云台定位验证机" },
-      "model": null,
-      "thumb": null,
+      "model": "assets/models/dji-m210-studio.glb",
+      "thumb": "assets/models/dji-m210-studio.webp",
       "fallbackPhoto": "assets/exp/m300-pontoon.webp"
     },
     {
