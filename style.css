@@ -1670,6 +1670,234 @@ h1, h2, h3, p, figure { margin: 0; }
 .offset-copy h3 { font-size: clamp(24px, 2.4vw, 32px); font-weight: 750; letter-spacing: -0.03em; }
 .offset-copy p { margin-top: 12px; font-size: 14px; line-height: 1.7; color: var(--muted); }
 .offset-copy .spread-links { margin-top: 20px; }
+.spread-desc-col { min-width: 0; }
+
+/* Enriched Field Extras: Airframe Chips & Photo Galleries */
+.field-extras {
+  margin-top: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.field-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+
+.field-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 8px 3px 3px;
+  background: var(--white);
+  border: 1px solid var(--line-strong);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--ink);
+  transition: border-color 0.2s var(--ease), color 0.2s var(--ease), background 0.2s var(--ease);
+}
+
+.field-chip:hover {
+  border-color: var(--blue);
+  color: var(--blue-deep);
+}
+
+.field-chip.has-3d {
+  border-color: var(--blue);
+  background: #F4F8FF;
+}
+
+.field-chip img {
+  width: 28px;
+  height: 22px;
+  object-fit: cover;
+  display: block;
+}
+
+.field-chip.has-3d img {
+  object-fit: contain;
+  background: #FFFFFF;
+}
+
+.chip-badge {
+  font-size: 9px;
+  font-weight: 700;
+  padding: 1px 4px;
+  background: var(--blue);
+  color: #FFFFFF;
+}
+
+.field-gallery {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.field-thumb {
+  width: 96px;
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+  border: 1px solid var(--line-strong);
+  background: var(--paper);
+  transition: transform 0.2s var(--ease), border-color 0.2s var(--ease);
+}
+
+.field-thumb:hover {
+  transform: translateY(-2px);
+  border-color: var(--blue);
+}
+
+.field-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+/* 13-Platform Studio 3D Fleet Showcase inside #field */
+.field-fleet {
+  margin-top: clamp(20px, 3vw, 36px);
+  padding: clamp(52px, 6.5vw, 88px) 0 clamp(60px, 7.5vw, 96px);
+  border-top: 1.5px solid var(--ink);
+}
+
+.field-fleet-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px 28px;
+  margin-bottom: clamp(24px, 3vw, 36px);
+}
+
+.field-fleet-head h3 {
+  font-size: clamp(26px, 3.2vw, 42px);
+  font-weight: 850;
+  letter-spacing: -0.04em;
+  line-height: 1.08;
+}
+
+.field-fleet-head p {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.field-fleet-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(195px, 1fr));
+  gap: 16px;
+}
+
+.field-fleet-card {
+  display: flex;
+  flex-direction: column;
+  text-align: left;
+  background: var(--white);
+  border: 1px solid var(--line-strong);
+  transition: border-color 0.22s var(--ease), transform 0.22s var(--ease), box-shadow 0.22s var(--ease);
+  overflow: hidden;
+}
+
+.field-fleet-card:hover {
+  border-color: var(--blue);
+  transform: translateY(-2px);
+  box-shadow: 0 10px 24px rgba(10, 15, 22, 0.08);
+}
+
+.field-fleet-card.has-3d {
+  border-color: var(--blue);
+}
+
+.field-fleet-stage {
+  position: relative;
+  aspect-ratio: 4 / 3;
+  background: #FFFFFF;
+  border-bottom: 1px solid var(--line);
+  overflow: hidden;
+}
+
+.field-fleet-stage img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.field-fleet-card.has-3d .field-fleet-stage img {
+  object-fit: contain;
+  padding: 6px;
+}
+
+.fleet-badge {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  font-weight: 700;
+  line-height: 1;
+  padding: 3px 5px;
+  letter-spacing: 0.05em;
+  color: #FFFFFF;
+  z-index: 2;
+}
+
+.fleet-badge-3d { background: var(--blue); }
+.fleet-badge-sim { background: var(--mint); }
+
+.field-fleet-body {
+  padding: 12px 13px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  flex: 1;
+  min-width: 0;
+}
+
+.field-fleet-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.field-fleet-num {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 700;
+  color: var(--slate);
+}
+
+.field-fleet-fc {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--blue-deep);
+  background: var(--blueprint);
+  padding: 1px 5px;
+  border: 1px solid var(--line);
+}
+
+.field-fleet-name {
+  font-size: 13.5px;
+  font-weight: 750;
+  letter-spacing: -0.02em;
+  line-height: 1.25;
+  color: var(--ink);
+}
+
+.field-fleet-role {
+  font-size: 11.5px;
+  line-height: 1.5;
+  color: var(--muted);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
 
 /* Optical Prism Wave Bridge (Open Sea -> Topological Blueprint) */
 .prism-bridge {
@@ -2251,209 +2479,6 @@ h1, h2, h3, p, figure { margin: 0; }
 .oss-eco-link:hover { color: var(--blue-deep); }
 .oss-eco-link:hover strong { color: var(--blue-deep); }
 
-/* Experience 13-Platform Miniature Fleet Strip & Inline Airframe Chips */
-.fleet-strip-wrap {
-  margin-bottom: 32px;
-  padding: 18px 20px 20px;
-  background: var(--white);
-  border: 1.5px solid var(--ink);
-  box-shadow: 4px 4px 0 rgba(10, 15, 22, 0.06);
-}
-
-.fleet-strip-head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 6px 18px;
-  margin-bottom: 14px;
-}
-
-.fleet-strip-title {
-  font-family: var(--font-mono);
-  font-size: 12px;
-  font-weight: 700;
-  color: var(--ink);
-  letter-spacing: 0.04em;
-}
-
-.fleet-strip-hint {
-  font-size: 11.5px;
-  color: var(--muted);
-}
-
-.fleet-strip {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(104px, 1fr));
-  gap: 10px;
-}
-
-.fleet-card {
-  display: flex;
-  flex-direction: column;
-  text-align: left;
-  background: var(--paper);
-  border: 1px solid var(--line-strong);
-  padding: 5px 5px 7px;
-  transition: border-color 0.2s var(--ease), transform 0.2s var(--ease), box-shadow 0.2s var(--ease);
-}
-
-.fleet-card:hover {
-  border-color: var(--blue);
-  transform: translateY(-2px);
-  box-shadow: 0 6px 14px rgba(10, 15, 22, 0.08);
-}
-
-.fleet-card.has-3d {
-  border-color: var(--blue);
-  background: #F4F8FF;
-}
-
-.fleet-thumb {
-  position: relative;
-  aspect-ratio: 4 / 3;
-  overflow: hidden;
-  background: var(--white);
-  margin-bottom: 6px;
-}
-
-.fleet-thumb img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  display: block;
-}
-
-.fleet-badge {
-  position: absolute;
-  top: 4px;
-  right: 4px;
-  font-family: var(--font-mono);
-  font-size: 9px;
-  font-weight: 700;
-  line-height: 1;
-  padding: 2px 4px;
-  letter-spacing: 0.05em;
-  color: #FFFFFF;
-}
-
-.fleet-badge-3d { background: var(--blue); }
-.fleet-badge-sim { background: var(--mint); }
-
-.fleet-meta {
-  display: flex;
-  align-items: baseline;
-  gap: 4px;
-  min-width: 0;
-}
-
-.fleet-num {
-  font-family: var(--font-mono);
-  font-size: 9.5px;
-  color: var(--slate);
-  flex-shrink: 0;
-}
-
-.fleet-name {
-  font-size: 11px;
-  font-weight: 700;
-  color: var(--ink);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.fleet-fc {
-  font-family: var(--font-mono);
-  font-size: 9.5px;
-  color: var(--muted);
-  margin-top: 2px;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.exp-media-row {
-  margin-top: 12px;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px 18px;
-}
-
-.exp-chips {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-
-.exp-airframe-chip {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  padding: 3px 9px 3px 3px;
-  background: var(--white);
-  border: 1px solid var(--line-strong);
-  font-family: var(--font-mono);
-  font-size: 11px;
-  font-weight: 600;
-  color: var(--ink);
-  transition: border-color 0.2s var(--ease), color 0.2s var(--ease);
-}
-
-.exp-airframe-chip:hover {
-  border-color: var(--blue);
-  color: var(--blue-deep);
-}
-
-.exp-airframe-chip.has-3d {
-  border-color: var(--blue);
-  background: #F4F8FF;
-}
-
-.exp-airframe-chip img {
-  width: 28px;
-  height: 22px;
-  object-fit: cover;
-  display: block;
-}
-
-.chip-badge {
-  font-size: 9px;
-  font-weight: 700;
-  padding: 1px 4px;
-  background: var(--blue);
-  color: #FFFFFF;
-}
-
-.exp-photos {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-
-.exp-photo-thumb {
-  width: 84px;
-  height: 54px;
-  overflow: hidden;
-  border: 1px solid var(--line-strong);
-  background: var(--white);
-  transition: transform 0.2s var(--ease), border-color 0.2s var(--ease);
-}
-
-.exp-photo-thumb:hover {
-  transform: translateY(-2px);
-  border-color: var(--blue);
-}
-
-.exp-photo-thumb img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  display: block;
-}
-
 /* Movement 6A: Swiss Typographic Publications Ledger */
 .papers {
   background: var(--white);
@@ -2926,28 +2951,6 @@ dialog pre {
   gap: 10px;
 }
 
-.model-style-tabs {
-  display: inline-flex;
-  border: 1px solid var(--line-strong);
-  background: var(--paper);
-}
-
-.model-style-tabs[hidden] { display: none; }
-
-.model-style-tab {
-  font-family: var(--font-mono);
-  font-size: 11.5px;
-  font-weight: 600;
-  padding: 6px 12px;
-  color: var(--muted);
-  border-right: 1px solid var(--line-strong);
-  transition: background 0.2s var(--ease), color 0.2s var(--ease);
-}
-
-.model-style-tab:last-child { border-right: 0; }
-.model-style-tab:hover { color: var(--ink); }
-.model-style-tab.is-active { background: var(--ink); color: #FFFFFF; }
-
 .model-stage {
   position: relative;
   margin-top: 14px;
@@ -2965,8 +2968,7 @@ dialog pre {
 }
 
 .model-stage model-viewer[hidden],
-.model-fallback[hidden],
-.model-preview-strip[hidden] { display: none; }
+.model-fallback[hidden] { display: none; }
 
 .model-fallback {
   width: 100%;
@@ -3007,38 +3009,6 @@ dialog pre {
 .model-foot-copy { min-width: 0; flex: 1; }
 .model-role { font-size: 13.5px; font-weight: 600; color: var(--ink); }
 .model-hint { margin-top: 3px; font-family: var(--font-mono); font-size: 11px; color: var(--muted); }
-
-.model-preview-strip {
-  display: flex;
-  gap: 8px;
-  flex-shrink: 0;
-}
-
-.model-preview-card {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 3px;
-  padding: 4px;
-  border: 1px solid var(--line-strong);
-  background: var(--white);
-  font-family: var(--font-mono);
-  font-size: 9.5px;
-  color: var(--muted);
-  transition: border-color 0.2s var(--ease);
-}
-
-.model-preview-card img {
-  width: 72px;
-  height: 45px;
-  object-fit: cover;
-  display: block;
-}
-
-.model-preview-card.is-active {
-  border-color: var(--blue);
-  color: var(--blue-deep);
-}
 
 /* CJK Adjustments */
 html[lang="zh-CN"] .cinema-title { letter-spacing: 0.04em; line-height: 1.08; }
@@ -3260,10 +3230,9 @@ html[lang="zh-CN"] .contact h2 { line-height: 1.08; letter-spacing: -0.025em; }
   .contact { padding-bottom: 88px; }
   .manifesto-tab { display: none; }
   .manifesto-swatch { width: 108px; padding: 6px; opacity: 0.72; }
-  .fleet-strip { grid-template-columns: repeat(auto-fill, minmax(88px, 1fr)); }
-  .exp-media-row { flex-direction: column; align-items: flex-start; }
+  .field-thumb { width: 80px; }
+  .field-fleet-grid { grid-template-columns: repeat(auto-fill, minmax(145px, 1fr)); gap: 12px; }
   .model-stage { height: 280px; }
-  .model-preview-strip { width: 100%; overflow-x: auto; }
   .oss-metrics { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
   .oss-metric-val { font-size: 16px; }
 }
