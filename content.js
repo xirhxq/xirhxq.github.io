@@ -730,8 +730,8 @@ window.siteContent = {
       "category": "real",
       "project": { "en": "MBZIRC Heavy Relay", "zh": "MBZIRC 大载重中继" },
       "role": { "en": "Heavy-lift payload and maritime relay flight testing", "zh": "大载重任务载荷与海上演示飞行平台（翔仪飞控）" },
-      "model": null,
-      "thumb": null,
+      "model": "assets/models/uav-20-studio.glb",
+      "thumb": "assets/models/uav-20-studio.webp",
       "fallbackPhoto": "assets/exp/uav20-flight.webp"
     },
     {
@@ -743,8 +743,8 @@ window.siteContent = {
       "category": "real",
       "project": { "en": "Challenge Cup / Recovery", "zh": "挑战杯 / 车载回收" },
       "role": { "en": "Challenge Cup counter-UAS, vehicle recovery, and autonomy state machine (Xiangyi)", "zh": "挑战杯网捕反制、车载自主起降与任务状态机验证平台（翔仪飞控）" },
-      "model": null,
-      "thumb": null,
+      "model": "assets/models/uav-05-studio.glb",
+      "thumb": "assets/models/uav-05-studio.webp",
       "fallbackPhoto": "assets/exp/vehicle-recovery.webp"
     },
     {
@@ -756,8 +756,8 @@ window.siteContent = {
       "category": "real",
       "project": { "en": "MBZIRC UWB Field", "zh": "MBZIRC UWB 联调" },
       "role": { "en": "Xinhua Zhifei compact quadrotor (Xiangyi) for UWB ranging and outdoor field tests", "zh": "鑫华智飞小四轴（翔仪飞控），用于 UWB 测距与外场联调实飞" },
-      "model": null,
-      "thumb": null,
+      "model": "assets/models/uav-04-studio.glb",
+      "thumb": "assets/models/uav-04-studio.webp",
       "fallbackPhoto": "assets/exp/uav04-flight.webp"
     },
     {
@@ -769,8 +769,8 @@ window.siteContent = {
       "category": "real",
       "project": { "en": "Aerial Handshake / First Build", "zh": "空中握手 / 首机手搓" },
       "role": { "en": "Scratch-built quadrotor for first flight-control and swarm experiments", "zh": "手工组装调试的第一代 PX4 飞控与多机实验机" },
-      "model": null,
-      "thumb": null,
+      "model": "assets/models/dji-f450-studio.glb",
+      "thumb": "assets/models/dji-f450-studio.webp",
       "fallbackPhoto": "assets/exp/f450-indoor-mat.webp"
     },
     {
