@@ -266,12 +266,6 @@ window.siteContent = {
         "zh": "沿岸悬停无人机通过变焦光电吊舱搜索目标船只，并在无卫星导航条件下实时导引无人艇抵近。"
       },
       "airframes": ["dji-m300", "dji-m210", "uav-20", "uav-04"],
-      "gallery": [
-        { "src": "assets/uav-pod-closeup.webp", "caption": { "en": "DJI M300 onboard compute & EO gimbal pod", "zh": "M300 机载计算与光电吊舱特写" }, "alt": { "en": "Close-up of onboard compute and electro-optical gimbal pod on DJI M300", "zh": "大疆 M300 机载计算单元与光电吊舱特写" } },
-        { "src": "assets/exp/m300-pontoon.webp", "caption": { "en": "Three DJI M300s staged on coastal pontoon", "zh": "三架 M300 海上浮台备飞" }, "alt": { "en": "Three DJI M300 aircraft on maritime pontoon beside relay masts", "zh": "三架 M300 在海上浮台与通信桅杆旁备飞" } },
-        { "src": "assets/exp/m300-lake-test.webp", "caption": { "en": "DJI M300 over-water gimbal search test", "zh": "M300 水面吊舱前飞搜索" }, "alt": { "en": "M300 quadrotor flying over a reservoir during gimbal search tests", "zh": "M300 在水库湖面执行吊舱前飞搜索" } },
-        { "src": "assets/exp/m210-semifinal.webp", "caption": { "en": "Dual DJI M210 semi-final flight trial", "zh": "双机 M210 半决赛外场实飞" }, "alt": { "en": "Two DJI Matrice 210 aircraft tested inside outdoor netted arena", "zh": "两架大疆 M210 在室外网笼进行半决赛实飞测试" } }
-      ],
       "links": [
         { "label": { "en": "Preprint", "zh": "论文" }, "url": "https://arxiv.org/abs/2606.29875", "icon": "external-link" },
         { "label": { "en": "Sea Trial Video", "zh": "外场视频" }, "url": "https://youtu.be/S-5RkJs35JI", "icon": "video" }
@@ -291,15 +285,7 @@ window.siteContent = {
           "en": "14-UAV Ignition simulation, AmovLab P450/P230 outdoor CBF ranging trials, 10-UAV sequential docking, and indoor micro-swarm demos.",
           "zh": "覆盖 14 机海上仿真、阿木 P450 / P230 室外测距实飞、10 机“空中握手”编队对接与室内微集群演示。"
         },
-        "airframes": ["dji-m300", "dji-m210", "amov-p450", "amov-p230", "dji-f450", "robomaster-tt", "sim-ignition", "sim-iris"],
-        "gallery": [
-          { "src": "assets/swarm-experiment.webp", "caption": { "en": "3+3 outdoor swarm & UWB anchor trial", "zh": "3+3 室外网笼多机与 UWB 锚点实飞" }, "alt": { "en": "Three multirotor UAVs and tripod anchors in netted arena", "zh": "三架多旋翼无人机与三脚架锚点在室外网笼" } },
-          { "src": "assets/exp/p450-outdoor-court.webp", "caption": { "en": "Dual AmovLab P450 outdoor UWB ranging", "zh": "双机 P450 室外测距联调" }, "alt": { "en": "Two quadrotors hovering between anchor tripods on outdoor court", "zh": "两架四旋翼在室外场地与信标三脚架联调" } },
-          { "src": "assets/exp/f450-indoor-mat.webp", "caption": { "en": "Dual custom DJI F450 indoor flight check", "zh": "双机手搓 F450 室内联调" }, "alt": { "en": "Two PX4 quadrotors on yellow-and-blue indoor flight mat", "zh": "两架 PX4 四旋翼在黄蓝地垫进行室内联调" } },
-          { "src": "assets/exp/robomaster-tt-lab.webp", "caption": { "en": "DJI RoboMaster TT indoor takeoff pad", "zh": "RoboMaster TT 室内视觉起飞" }, "alt": { "en": "RoboMaster TT drone taking off from colorful mission pad indoors", "zh": "RoboMaster TT 从彩色识别垫室内起飞" } },
-          { "src": "assets/exp/mocap-swarm-mat.webp", "caption": { "en": "Indoor AprilTag & mocap micro-swarm mat", "zh": "室内视觉标签微集群场地" }, "alt": { "en": "Micro-UAVs arranged over dark AprilTag motion-capture floor mat", "zh": "微集群无人机布设于黑色视觉定位地垫" } },
-          { "src": "assets/exp/sim-ignition-14uav.webp", "caption": { "en": "Ignition Gazebo 14-UAV maritime simulation", "zh": "Ignition Gazebo 14 机海上仿真" }, "alt": { "en": "Ignition Gazebo maritime multi-UAV simulation viewport", "zh": "Ignition Gazebo 海上多机仿真界面" } }
-        ]
+        "airframes": ["dji-m300", "dji-m210", "amov-p450", "amov-p230", "dji-f450", "robomaster-tt", "sim-ignition", "sim-iris"]
       },
       {
         "image": "assets/exp/uav20-flight.webp",
@@ -314,14 +300,7 @@ window.siteContent = {
           "en": "Three custom Xiangyi-autopilot airframes: heavy-lift coaxial X8 In-House UAV 20, vehicle-recovery and Challenge Cup UAV 5, and compact Xinhua Zhifei UAV 4.",
           "zh": "三型自研翔仪飞控平台：共轴八旋翼大载重自研 20 号机、车载回收与挑战杯反制自研 5 号机，以及鑫华智飞小四轴自研 4 号机。"
         },
-        "airframes": ["uav-20", "uav-05", "uav-04"],
-        "gallery": [
-          { "src": "assets/exp/uav20-closeup.webp", "caption": { "en": "In-House UAV 20 coaxial X8 airframe", "zh": "自研 20 号机共轴八旋翼实机" }, "alt": { "en": "In-House UAV 20 heavy-lift coaxial octocopter in white studio", "zh": "自研 20 号机共轴八旋翼白幕实拍" } },
-          { "src": "assets/exp/uav05-closeup.webp", "caption": { "en": "In-House UAV 5 with MS10-SDI gimbal pod", "zh": "自研 5 号机与 MS10-SDI 光电球" }, "alt": { "en": "In-House UAV 5 slate-grey quadrotor with white spherical gimbal", "zh": "自研 5 号机灰色机身与白色 MS10-SDI 球形吊舱" } },
-          { "src": "assets/exp/vehicle-recovery.webp", "caption": { "en": "In-House UAV 5 moving-vehicle landing test", "zh": "自研 5 号机移动车载自主回收" }, "alt": { "en": "Aerial view of UAV descending onto white vehicle landing pad", "zh": "无人机对准白色测试车辆起降板自主回收航拍" } },
-          { "src": "assets/exp/uav04-flight.webp", "caption": { "en": "In-House UAV 4 (Xinhua Zhifei) outdoor flight", "zh": "自研 4 号机（鑫华智飞小四轴）室外实飞" }, "alt": { "en": "White compact Xinhua Zhifei quadrotor hovering outdoors between buildings", "zh": "白色鑫华智飞小四轴在建筑间室外悬停实飞" } },
-          { "src": "assets/exp/uav04-uwb-field.webp", "caption": { "en": "In-House UAV 4 outdoor UWB anchor setup", "zh": "自研 4 号机外场 UWB 联调" }, "alt": { "en": "White compact Xinhua Zhifei quadrotor staged with tripod UWB beacons outdoors", "zh": "白色鑫华智飞小四轴与三脚架 UWB 信标外场联调" } }
-        ]
+        "airframes": ["uav-20", "uav-05", "uav-04"]
       }
     ],
     "offset": {
@@ -338,10 +317,6 @@ window.siteContent = {
         "zh": "与阿联酋技术创新研究院（TII）联合开展无卫星导航固定翼制导研究，主导 PX4 与 ROS 2 软件交付框架。"
       },
       "airframes": ["sky-fury", "sim-fixedwing"],
-      "gallery": [
-        { "src": "assets/exp/sky-fury-airfield.webp", "caption": { "en": "Airfield deployment with Sky Fury", "zh": "Sky Fury 外场试飞部署" }, "alt": { "en": "Team standing with Sky Fury VTOL at airfield", "zh": "团队与 Sky Fury 复合翼在外场合影" } },
-        { "src": "assets/exp/sky-fury-team.webp", "caption": { "en": "Sky Fury field test team", "zh": "Sky Fury 固定翼外场团队" }, "alt": { "en": "Flight test crew inspecting Sky Fury fixed-wing aircraft", "zh": "外场试飞团队检查 Sky Fury 固定翼无人机" } }
-      ],
       "links": [
         { "label": { "en": "Preprint", "zh": "预印本" }, "url": "https://arxiv.org/abs/2602.23821", "icon": "external-link" }
       ]
@@ -668,7 +643,7 @@ window.siteContent = {
       "role": { "en": "MBZIRC Grand Challenge maritime search and EO gimbal anchor", "zh": "MBZIRC 总决赛空海协同搜索与光电吊舱导引主机" },
       "model": "assets/models/dji-m300-studio.glb",
       "thumb": "assets/models/dji-m300-studio.webp",
-      "fallbackPhoto": "assets/uav-pod-closeup.webp"
+      "fallbackPhoto": "assets/models/dji-m300-studio.webp"
     },
     {
       "id": "sky-fury",
@@ -681,7 +656,7 @@ window.siteContent = {
       "role": { "en": "Fixed-wing strapdown terminal guidance flight stack", "zh": "固定翼捷联制导与 ROS 2 外场飞行平台" },
       "model": "assets/models/sky-fury-studio.glb",
       "thumb": "assets/models/sky-fury-studio.webp",
-      "fallbackPhoto": "assets/fixed-wing-flight.webp"
+      "fallbackPhoto": "assets/models/sky-fury-studio.webp"
     },
     {
       "id": "amov-p450",
@@ -694,7 +669,7 @@ window.siteContent = {
       "role": { "en": "Outdoor multi-UAV CBF search and UWB ranging tests", "zh": "室外网笼多机 CBF 搜索与 UWB 测距实验机" },
       "model": "assets/models/amov-p450-studio.glb",
       "thumb": "assets/models/amov-p450-studio.webp",
-      "fallbackPhoto": "assets/exp/p450-outdoor-court.webp"
+      "fallbackPhoto": "assets/models/amov-p450-studio.webp"
     },
     {
       "id": "amov-p230",
@@ -707,7 +682,7 @@ window.siteContent = {
       "role": { "en": "Compact indoor/outdoor autonomy verification quadrotor", "zh": "小型室内外自主控制与多机联调验证机" },
       "model": "assets/models/amov-p230-studio.glb",
       "thumb": "assets/models/amov-p230-studio.webp",
-      "fallbackPhoto": "assets/exp/p450-outdoor-court.webp"
+      "fallbackPhoto": "assets/models/amov-p230-studio.webp"
     },
     {
       "id": "dji-m210",
@@ -720,7 +695,7 @@ window.siteContent = {
       "role": { "en": "MBZIRC semi-final dual-UAV cooperative vessel search", "zh": "MBZIRC 半决赛双机协同搜索与云台定位验证机" },
       "model": "assets/models/dji-m210-studio.glb",
       "thumb": "assets/models/dji-m210-studio.webp",
-      "fallbackPhoto": "assets/exp/m210-semifinal.webp"
+      "fallbackPhoto": "assets/models/dji-m210-studio.webp"
     },
     {
       "id": "uav-20",
@@ -733,7 +708,7 @@ window.siteContent = {
       "role": { "en": "Heavy-lift payload and maritime relay flight testing", "zh": "大载重任务载荷与海上演示飞行平台（翔仪飞控）" },
       "model": "assets/models/uav-20-studio.glb",
       "thumb": "assets/models/uav-20-studio.webp",
-      "fallbackPhoto": "assets/exp/uav20-flight.webp"
+      "fallbackPhoto": "assets/models/uav-20-studio.webp"
     },
     {
       "id": "uav-05",
@@ -746,7 +721,7 @@ window.siteContent = {
       "role": { "en": "Challenge Cup counter-UAS, vehicle recovery, and autonomy state machine (Xiangyi)", "zh": "挑战杯网捕反制、车载自主起降与任务状态机验证平台（翔仪飞控）" },
       "model": "assets/models/uav-05-studio.glb",
       "thumb": "assets/models/uav-05-studio.webp",
-      "fallbackPhoto": "assets/exp/uav05-closeup.webp"
+      "fallbackPhoto": "assets/models/uav-05-studio.webp"
     },
     {
       "id": "uav-04",
@@ -759,7 +734,7 @@ window.siteContent = {
       "role": { "en": "Xinhua Zhifei compact quadrotor (Xiangyi) for UWB ranging and outdoor field tests", "zh": "鑫华智飞小四轴（翔仪飞控），用于 UWB 测距与外场联调实飞" },
       "model": "assets/models/uav-04-studio.glb",
       "thumb": "assets/models/uav-04-studio.webp",
-      "fallbackPhoto": "assets/exp/uav04-flight.webp"
+      "fallbackPhoto": "assets/models/uav-04-studio.webp"
     },
     {
       "id": "dji-f450",
@@ -772,7 +747,7 @@ window.siteContent = {
       "role": { "en": "Scratch-built quadrotor for first flight-control and swarm experiments", "zh": "手工组装调试的第一代 PX4 飞控与多机实验机" },
       "model": "assets/models/dji-f450-studio.glb",
       "thumb": "assets/models/dji-f450-studio.webp",
-      "fallbackPhoto": "assets/exp/f450-indoor-mat.webp"
+      "fallbackPhoto": "assets/models/dji-f450-studio.webp"
     },
     {
       "id": "robomaster-tt",
@@ -785,7 +760,7 @@ window.siteContent = {
       "role": { "en": "Indoor swarm choreography, AprilTag tracking, and teaching demos", "zh": "室内编队、视觉标签追踪与科创演示微集群" },
       "model": "assets/models/robomaster-tt-studio.glb",
       "thumb": "assets/models/robomaster-tt-studio.webp",
-      "fallbackPhoto": "assets/exp/robomaster-tt-lab.webp"
+      "fallbackPhoto": "assets/models/robomaster-tt-studio.webp"
     },
     {
       "id": "sim-ignition",
@@ -798,7 +773,7 @@ window.siteContent = {
       "role": { "en": "14-UAV maritime search simulation for MBZIRC Phase 1", "zh": "MBZIRC 14 机海上集群搜索仿真平台" },
       "model": "assets/models/sim-ignition-studio.glb",
       "thumb": "assets/models/sim-ignition-studio.webp",
-      "fallbackPhoto": "assets/exp/sim-ignition-14uav.webp"
+      "fallbackPhoto": "assets/models/sim-ignition-studio.webp"
     },
     {
       "id": "sim-iris",
@@ -811,7 +786,7 @@ window.siteContent = {
       "role": { "en": "Multi-UAV CBF, localization, and Project MUSK SITL benchmark", "zh": "多机 CBF、定位与 Project MUSK 软件在环仿真基准" },
       "model": "assets/models/sim-iris-studio.glb",
       "thumb": "assets/models/sim-iris-studio.webp",
-      "fallbackPhoto": "assets/oss/musk.webp"
+      "fallbackPhoto": "assets/models/sim-iris-studio.webp"
     },
     {
       "id": "sim-fixedwing",
@@ -824,7 +799,7 @@ window.siteContent = {
       "role": { "en": "Terminal guidance and attitude/acceleration controller SITL", "zh": "固定翼捷联制导与加速度控制软件在环仿真" },
       "model": "assets/models/sim-fixedwing-studio.glb",
       "thumb": "assets/models/sim-fixedwing-studio.webp",
-      "fallbackPhoto": "assets/fixed-wing-flight.webp"
+      "fallbackPhoto": "assets/models/sim-fixedwing-studio.webp"
     }
   ],
   "education": [
@@ -1115,30 +1090,30 @@ window.renderSiteSections = function (data, language, options) {
   const stagesHtml = `<div class="monograph-grid"><div class="monograph-rail" role="tablist" aria-label="${language === 'zh' ? '四个研究问题' : 'Four research questions'}">${railItems}</div>\n<div class="monograph-stage">${panels}</div></div>`;
 
   const fleetMap = new Map((data.fleet || []).map(f => [f.id, f]));
-  const renderFieldExtras = (airframes, gallery) => {
+  const renderFieldExtras = (airframes) => {
     const chips = (airframes || []).map(fid => {
       const f = fleetMap.get(fid);
       if (!f) return '';
-      const thumb = f.thumb || f.fallbackPhoto;
-      const has3d = Boolean(f.model);
-      return `<button class="field-chip${has3d ? ' has-3d' : ''}" type="button" data-model-id="${escape(f.id)}">
-        <img src="${escape(thumb)}" alt="" loading="lazy">
+      const isSim = f.category === 'sim';
+      const badgeCls = isSim ? 'chip-badge chip-badge-sim' : 'chip-badge';
+      const badgeTxt = isSim ? 'SIM' : '3D';
+      return `<button class="field-chip${isSim ? ' is-sim' : ' has-3d'}" type="button" data-model-id="${escape(f.id)}">
         <span class="chip-name">${escape(f.shortName)}</span>
-        ${has3d ? '<span class="chip-badge">3D</span>' : ''}
+        <span class="${badgeCls}">${badgeTxt}</span>
       </button>`;
     }).join('');
-    const photos = (gallery || []).map(ph => `<button class="field-thumb" type="button" data-lightbox-src="${escape(ph.src)}" data-lightbox-caption="${text(ph.caption)}" aria-label="${text(ph.caption)}"><img src="${escape(ph.src)}" alt="${text(ph.alt)}" loading="lazy"></button>`).join('');
-    if (!chips && !photos) return '';
-    return `<div class="field-extras">${chips ? `<div class="field-chips">${chips}</div>` : ''}${photos ? `<div class="field-gallery">${photos}</div>` : ''}</div>`;
+    if (!chips) return '';
+    return `<div class="field-extras"><div class="field-chips">${chips}</div></div>`;
   };
 
-  const fleetCards = (data.fleet || []).map(f => {
+  const renderFleetCard = (f, extraClass = '') => {
     const thumb = f.thumb || f.fallbackPhoto;
     const has3d = Boolean(f.model);
     const badge = (f.category === 'sim' && has3d)
       ? '<span class="fleet-badge fleet-badge-sim">SIM 3D</span>'
       : (has3d ? '<span class="fleet-badge fleet-badge-3d">3D</span>' : (f.category === 'sim' ? '<span class="fleet-badge fleet-badge-sim">SIM</span>' : ''));
-    return `<button class="field-fleet-card${has3d ? ' has-3d' : ''}" type="button" data-model-id="${escape(f.id)}" aria-label="${text(f.name)}">
+    const cls = ['field-fleet-card', has3d ? 'has-3d' : '', extraClass].filter(Boolean).join(' ');
+    return `<button class="${cls}" type="button" data-model-id="${escape(f.id)}" aria-label="${text(f.name)}">
       <div class="field-fleet-stage">${badge}<img src="${escape(thumb)}" alt="${text(f.name)}" loading="lazy"></div>
       <div class="field-fleet-body">
         <div class="field-fleet-top"><span class="field-fleet-num">${escape(f.index)}</span><span class="field-fleet-fc">${escape(f.controller)}</span></div>
@@ -1147,14 +1122,23 @@ window.renderSiteSections = function (data, language, options) {
         <span class="field-fleet-proj">${text(f.project)}</span>
       </div>
     </button>`;
-  }).join('\n');
+  };
+
+  const realFleet = (data.fleet || []).filter(f => f.category !== 'sim');
+  const simFleet = (data.fleet || []).filter(f => f.category === 'sim');
+  const flagshipsHtml = realFleet.slice(0, 2).map(f => renderFleetCard(f, 'is-flagship')).join('\n');
+  const realRestHtml = realFleet.slice(2).map(f => renderFleetCard(f)).join('\n');
+  const simHtml = simFleet.map(f => renderFleetCard(f, 'is-sim')).join('\n');
 
   const fieldFleetHtml = `<div class="field-fleet">
     <div class="field-fleet-head">
       <h3>${language === 'zh' ? data.zh.fleetStripTitle : '13 Platforms Flown with Code'}</h3>
       <p>${language === 'zh' ? data.zh.fleetStripHint : 'All 13 interactive Studio 3D models ready — click any platform to orbit'}</p>
     </div>
-    <div class="field-fleet-grid">${fleetCards}</div>
+    <div class="field-fleet-flagships">${flagshipsHtml}</div>
+    <div class="field-fleet-real">${realRestHtml}</div>
+    <div class="field-fleet-subhead"><span>${language === 'zh' ? '仿真数字孪生平台（3）' : 'Simulation Digital Twins (3)'}</span></div>
+    <div class="field-fleet-sim">${simHtml}</div>
   </div>`;
 
   const w = data.field.wide;
@@ -1166,25 +1150,25 @@ window.renderSiteSections = function (data, language, options) {
       <div class="spread-frame-wide"><img src="${escape(w.image)}" width="${w.imageWidth}" height="${w.imageHeight}" alt="${text(w.imageAlt)}" loading="lazy"></div>
       <div class="spread-caption-row">
         <div><h3>${text(w.title)}</h3><p class="spread-meta">${text(w.meta)}</p></div>
-        <div class="spread-desc-col"><p class="spread-desc">${text(w.summary)}</p>${renderFieldExtras(w.airframes, w.gallery)}</div>
+        <div class="spread-desc-col"><p class="spread-desc">${text(w.summary)}</p>${renderFieldExtras(w.airframes)}</div>
         <div class="spread-links">${w.links.map(l => `<a class="editorial-link-dark" href="${escape(l.url)}" ${external}><span>${text(l.label)}</span>${icon(l.icon)}</a>`).join('')}</div>
       </div>
     </article>
     <article class="spread-diptych">
       <figure class="diptych-left">
         <div class="spread-frame"><img src="${escape(d0.image)}" width="${d0.imageWidth}" height="${d0.imageHeight}" alt="${text(d0.imageAlt)}" loading="lazy"></div>
-        <figcaption><h3>${text(d0.title)}</h3><p>${text(d0.summary)}</p>${renderFieldExtras(d0.airframes, d0.gallery)}</figcaption>
+        <figcaption><h3>${text(d0.title)}</h3><p>${text(d0.summary)}</p>${renderFieldExtras(d0.airframes)}</figcaption>
       </figure>
       <figure class="diptych-right">
-        <div class="spread-frame spread-frame-tall"><img src="${escape(d1.image)}" width="${d1.imageWidth}" height="${d1.imageHeight}" alt="${text(d1.imageAlt)}" loading="lazy"></div>
-        <figcaption><h3>${text(d1.title)}</h3><p>${text(d1.summary)}</p>${renderFieldExtras(d1.airframes, d1.gallery)}</figcaption>
+        <div class="spread-frame"><img src="${escape(d1.image)}" width="${d1.imageWidth}" height="${d1.imageHeight}" alt="${text(d1.imageAlt)}" loading="lazy"></div>
+        <figcaption><h3>${text(d1.title)}</h3><p>${text(d1.summary)}</p>${renderFieldExtras(d1.airframes)}</figcaption>
       </figure>
     </article>
     <article class="spread-offset">
       <div class="offset-copy">
         <h3>${text(o.title)}</h3>
         <p>${text(o.summary)}</p>
-        ${renderFieldExtras(o.airframes, o.gallery)}
+        ${renderFieldExtras(o.airframes)}
         <div class="spread-links">${o.links.map(l => `<a class="editorial-link-dark" href="${escape(l.url)}" ${external}><span>${text(l.label)}</span>${icon(l.icon)}</a>`).join('')}</div>
       </div>
       <div class="spread-frame"><img src="${escape(o.image)}" width="${o.imageWidth}" height="${o.imageHeight}" alt="${text(o.imageAlt)}" loading="lazy"></div>

@@ -1632,10 +1632,11 @@ h1, h2, h3, p, figure { margin: 0; }
 
 .spread-diptych {
   display: grid;
-  grid-template-columns: 1.45fr 1fr;
-  gap: clamp(24px, 3.5vw, 48px);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(24px, 3.2vw, 44px);
   padding: clamp(48px, 6vw, 80px) 0;
   border-top: 1px solid var(--line);
+  align-items: start;
 }
 
 .spread-frame {
@@ -1644,8 +1645,6 @@ h1, h2, h3, p, figure { margin: 0; }
   overflow: hidden;
   background: #EEF2F7;
 }
-
-.spread-frame-tall { aspect-ratio: 4 / 3; }
 
 .spread-frame img {
   width: 100%;
@@ -1672,25 +1671,22 @@ h1, h2, h3, p, figure { margin: 0; }
 .offset-copy .spread-links { margin-top: 20px; }
 .spread-desc-col { min-width: 0; }
 
-/* Enriched Field Extras: Airframe Chips & Photo Galleries */
+/* Enriched Field Extras: Typographic 3D Airframe Pills */
 .field-extras {
-  margin-top: 16px;
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
+  margin-top: 14px;
 }
 
 .field-chips {
   display: flex;
   flex-wrap: wrap;
-  gap: 7px;
+  gap: 8px;
 }
 
 .field-chip {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  padding: 3px 8px 3px 3px;
+  gap: 7px;
+  padding: 5px 10px;
   background: var(--white);
   border: 1px solid var(--line-strong);
   font-family: var(--font-mono);
@@ -1703,23 +1699,13 @@ h1, h2, h3, p, figure { margin: 0; }
 .field-chip:hover {
   border-color: var(--blue);
   color: var(--blue-deep);
-}
-
-.field-chip.has-3d {
-  border-color: var(--blue);
   background: #F4F8FF;
 }
 
-.field-chip img {
-  width: 28px;
-  height: 22px;
-  object-fit: cover;
-  display: block;
-}
-
-.field-chip.has-3d img {
-  object-fit: contain;
-  background: #FFFFFF;
+.field-chip.is-sim:hover {
+  border-color: var(--mint);
+  color: #13725E;
+  background: #F1FAF8;
 }
 
 .chip-badge {
@@ -1730,37 +1716,14 @@ h1, h2, h3, p, figure { margin: 0; }
   color: #FFFFFF;
 }
 
-.field-gallery {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
+.chip-badge-sim {
+  background: var(--mint);
 }
 
-.field-thumb {
-  width: 96px;
-  aspect-ratio: 16 / 10;
-  overflow: hidden;
-  border: 1px solid var(--line-strong);
-  background: var(--paper);
-  transition: transform 0.2s var(--ease), border-color 0.2s var(--ease);
-}
-
-.field-thumb:hover {
-  transform: translateY(-2px);
-  border-color: var(--blue);
-}
-
-.field-thumb img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  display: block;
-}
-
-/* 13-Platform Studio 3D Fleet Showcase inside #field */
+/* 13-Platform Studio 3D Museum Hangar (2 + 4 + 4 + 3) */
 .field-fleet {
   margin-top: clamp(20px, 3vw, 36px);
-  padding: clamp(52px, 6.5vw, 88px) 0 clamp(60px, 7.5vw, 96px);
+  padding: clamp(56px, 7vw, 96px) 0 clamp(64px, 8vw, 108px);
   border-top: 1.5px solid var(--ink);
 }
 
@@ -1770,14 +1733,14 @@ h1, h2, h3, p, figure { margin: 0; }
   align-items: baseline;
   justify-content: space-between;
   gap: 10px 28px;
-  margin-bottom: clamp(24px, 3vw, 36px);
+  margin-bottom: clamp(28px, 3.4vw, 42px);
 }
 
 .field-fleet-head h3 {
-  font-size: clamp(26px, 3.2vw, 42px);
+  font-size: clamp(28px, 3.4vw, 46px);
   font-weight: 850;
   letter-spacing: -0.04em;
-  line-height: 1.08;
+  line-height: 1.06;
 }
 
 .field-fleet-head p {
@@ -1786,10 +1749,35 @@ h1, h2, h3, p, figure { margin: 0; }
   color: var(--muted);
 }
 
-.field-fleet-grid {
+.field-fleet-flagships {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(195px, 1fr));
-  gap: 16px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 22px;
+  margin-bottom: 22px;
+}
+
+.field-fleet-real {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.field-fleet-subhead {
+  margin: 34px 0 16px;
+  padding-top: 22px;
+  border-top: 1px solid var(--line);
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--slate);
+}
+
+.field-fleet-sim {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px;
 }
 
 .field-fleet-card {
@@ -1800,16 +1788,22 @@ h1, h2, h3, p, figure { margin: 0; }
   border: 1px solid var(--line-strong);
   transition: border-color 0.22s var(--ease), transform 0.22s var(--ease), box-shadow 0.22s var(--ease);
   overflow: hidden;
+  min-width: 0;
 }
 
 .field-fleet-card:hover {
   border-color: var(--blue);
   transform: translateY(-2px);
-  box-shadow: 0 10px 24px rgba(10, 15, 22, 0.08);
+  box-shadow: 0 12px 28px rgba(10, 15, 22, 0.09);
 }
 
-.field-fleet-card.has-3d {
-  border-color: var(--blue);
+.field-fleet-card.is-sim:hover {
+  border-color: var(--mint);
+}
+
+.field-fleet-card.is-flagship {
+  border: 1.5px solid var(--ink);
+  box-shadow: 5px 5px 0 rgba(10, 15, 22, 0.06);
 }
 
 .field-fleet-stage {
@@ -1820,27 +1814,37 @@ h1, h2, h3, p, figure { margin: 0; }
   overflow: hidden;
 }
 
+.field-fleet-card.is-flagship .field-fleet-stage,
+.field-fleet-card.is-sim .field-fleet-stage {
+  aspect-ratio: 16 / 10;
+}
+
 .field-fleet-stage img {
   width: 100%;
   height: 100%;
   object-fit: cover;
   display: block;
+  transition: transform 0.45s var(--ease);
 }
 
 .field-fleet-card.has-3d .field-fleet-stage img {
   object-fit: contain;
-  padding: 6px;
+  padding: 10px;
+}
+
+.field-fleet-card:hover .field-fleet-stage img {
+  transform: scale(1.03);
 }
 
 .fleet-badge {
   position: absolute;
-  top: 8px;
-  right: 8px;
+  top: 10px;
+  right: 10px;
   font-family: var(--font-mono);
   font-size: 9.5px;
   font-weight: 700;
   line-height: 1;
-  padding: 3px 5px;
+  padding: 3px 6px;
   letter-spacing: 0.05em;
   color: #FFFFFF;
   z-index: 2;
@@ -1850,12 +1854,16 @@ h1, h2, h3, p, figure { margin: 0; }
 .fleet-badge-sim { background: var(--mint); }
 
 .field-fleet-body {
-  padding: 12px 13px 14px;
+  padding: 14px 16px 16px;
   display: flex;
   flex-direction: column;
-  gap: 5px;
+  gap: 6px;
   flex: 1;
   min-width: 0;
+}
+
+.field-fleet-card.is-flagship .field-fleet-body {
+  padding: 18px 20px 20px;
 }
 
 .field-fleet-top {
@@ -1867,7 +1875,7 @@ h1, h2, h3, p, figure { margin: 0; }
 
 .field-fleet-num {
   font-family: var(--font-mono);
-  font-size: 10.5px;
+  font-size: 11px;
   font-weight: 700;
   color: var(--slate);
 }
@@ -1877,20 +1885,34 @@ h1, h2, h3, p, figure { margin: 0; }
   font-size: 10px;
   color: var(--blue-deep);
   background: var(--blueprint);
-  padding: 1px 5px;
+  padding: 2px 6px;
   border: 1px solid var(--line);
 }
 
+.field-fleet-card.is-sim .field-fleet-fc {
+  color: #13725E;
+  background: #EDF8F5;
+  border-color: #C7E8DF;
+}
+
 .field-fleet-name {
-  font-size: 13.5px;
+  font-size: 14.5px;
   font-weight: 750;
   letter-spacing: -0.02em;
   line-height: 1.25;
   color: var(--ink);
 }
 
+.field-fleet-card.is-flagship .field-fleet-name {
+  font-size: 18px;
+}
+
+.field-fleet-card.is-sim .field-fleet-name {
+  font-size: 15.5px;
+}
+
 .field-fleet-role {
-  font-size: 11.5px;
+  font-size: 12px;
   line-height: 1.5;
   color: var(--muted);
   display: -webkit-box;
@@ -1901,13 +1923,17 @@ h1, h2, h3, p, figure { margin: 0; }
 
 .field-fleet-proj {
   margin-top: auto;
-  padding-top: 7px;
+  padding-top: 8px;
   border-top: 1px solid var(--line);
   font-family: var(--font-mono);
   font-size: 10px;
   font-weight: 600;
   color: var(--blue-deep);
   letter-spacing: 0.02em;
+}
+
+.field-fleet-card.is-sim .field-fleet-proj {
+  color: #13725E;
 }
 
 /* Optical Prism Wave Bridge (Open Sea -> Topological Blueprint) */
@@ -3137,6 +3163,7 @@ html[lang="zh-CN"] .contact h2 { line-height: 1.08; letter-spacing: -0.025em; }
 
   .oss-flagship-media { border-right: 0; border-bottom: 1.5px solid var(--ink); }
   .oss-card { grid-column: 1 / -1; }
+  .field-fleet-real { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 
   .monograph-rail { position: static; }
 
@@ -3241,8 +3268,9 @@ html[lang="zh-CN"] .contact h2 { line-height: 1.08; letter-spacing: -0.025em; }
   .contact { padding-bottom: 88px; }
   .manifesto-tab { display: none; }
   .manifesto-swatch { width: 108px; padding: 6px; opacity: 0.72; }
-  .field-thumb { width: 80px; }
-  .field-fleet-grid { grid-template-columns: repeat(auto-fill, minmax(145px, 1fr)); gap: 12px; }
+  .field-fleet-flagships,
+  .field-fleet-sim { grid-template-columns: 1fr; }
+  .field-fleet-real { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
   .model-stage { height: 280px; }
   .oss-metrics { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
   .oss-metric-val { font-size: 16px; }
