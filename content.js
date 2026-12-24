@@ -60,8 +60,8 @@ window.siteContent = {
     "craftIntro": "从科研原理图、全英文学术报告到可复现飞行软件框架。",
     "ossTitle": "开源工具与算法。",
     "ossIntro": "从统一集群控制内核、仿真交付框架到科研出图工具，全部开源维护。",
-    "fleetStripTitle": "真实透视机库货架",
-    "fleetStripHint": "按真实物理尺寸与 Z 轴透视排布（13 款全量 Studio 3D 模型），悬浮高亮、点击虚化放大 360° 检视",
+    "fleetStripTitle": "机库",
+    "fleetStripHint": "13 款实飞与仿真机型按真实比例陈列，悬浮查看、点击 360° 检视",
     "modelHint": "拖拽旋转，滚轮缩放。",
     "modelPendingNote": "该机型 3D 模型正在批量生成中，当前展示实拍或仿真参考图。",
     "modelClose": "关闭",
@@ -1173,7 +1173,7 @@ window.renderSiteSections = function (data, language, options) {
     return `<button class="${cls}" type="button" data-model-id="${escape(f.id)}" data-zone="${escape(rack.zone)}" data-hud-align="${escape(rack.hudAlign || 'center')}" style="${posStyle}" aria-label="${text(f.name)} — ${sizeText}">
       <span class="hangar-pad" aria-hidden="true"></span>
       <img class="hangar-sprite" src="${escape(sprite)}" alt="${text(f.name)}" loading="lazy" draggable="false">
-      <span class="hangar-tag" aria-hidden="true"><b>${escape(f.index)}</b> ${escape(f.shortName)}</span>
+      <span class="hangar-tag" aria-hidden="true">${escape(f.shortName)}</span>
       <span class="hangar-hud" aria-hidden="true">
         <span class="hangar-hud-top"><span class="hangar-hud-idx">${escape(f.index)}</span><span class="hangar-hud-fc">${escape(f.controller)}</span></span>
         <strong class="hangar-hud-name">${text(f.name)}</strong>
@@ -1230,46 +1230,34 @@ window.renderSiteSections = function (data, language, options) {
     <rect x="64" y="428" width="1072" height="15" fill="#D4DCE7" stroke="#9EABBD" stroke-width="1"/>
     <polygon points="56,558 1144,558 1196,690 4,690" fill="url(#hb-bench)" stroke="#AEBACB" stroke-width="1.4"/>
     <rect x="4" y="690" width="1192" height="24" fill="#E3E8F0" stroke="#96A4B8" stroke-width="1"/>
-    <g stroke="#7C8BA1" stroke-width="1">
+    <g stroke="#7C8BA1" stroke-width="1" opacity="0.65">
       <line x1="60" y1="690" x2="60" y2="696"/><line x1="168" y1="690" x2="168" y2="694"/><line x1="276" y1="690" x2="276" y2="696"/>
       <line x1="384" y1="690" x2="384" y2="694"/><line x1="492" y1="690" x2="492" y2="696"/><line x1="600" y1="690" x2="600" y2="698"/>
       <line x1="708" y1="690" x2="708" y2="694"/><line x1="816" y1="690" x2="816" y2="696"/><line x1="924" y1="690" x2="924" y2="694"/>
       <line x1="1032" y1="690" x2="1032" y2="696"/><line x1="1140" y1="690" x2="1140" y2="694"/>
     </g>
-    <g font-family="JetBrains Mono, monospace" font-size="9.5" font-weight="700" fill="#52627A" letter-spacing="1.0">
-      <text x="190" y="42" fill="#7D8CA3">BAY 01 / HEAVY RACK (3.2m DEPTH)</text>
-      <text x="140" y="252" fill="#7D8CA3">BAY 02 / MID-CLASS RACK (2.3m DEPTH)</text>
-      <text x="20" y="706" dominant-baseline="central">BENCH / FOREGROUND (1.4m TO 0.85m)</text>
-      <text x="1180" y="706" dominant-baseline="central" text-anchor="end">SCALE: TRUE PERSPECTIVE</text>
-    </g>
   </svg>`;
 
-  const bayLabels = language === 'zh'
-    ? { rear: 'BAY 01 / 重型高层 (3.2m)', mid: 'BAY 02 / 中大型主力 (2.3m)', bench: 'BENCH / 桌面近景 (1.4m 至 0.85m)', sim: 'BAY 04 / 数字孪生玻璃架 (SIM)' }
-    : { rear: 'BAY 01 / Heavy Rack (3.2m)', mid: 'BAY 02 / Mid-Class Rack (2.3m)', bench: 'BENCH / Foreground Bench (1.4m to 0.85m)', sim: 'BAY 04 / Digital Twin Glass Bay (SIM)' };
+  const simBayLabel = language === 'zh' ? '仿真平台' : 'Simulation';
 
   const fieldFleetHtml = `<div class="field-fleet">
     <div class="field-fleet-head">
-      <h3>${language === 'zh' ? data.zh.fleetStripTitle : 'Perspective Studio Hangar'}</h3>
-      <p>${language === 'zh' ? data.zh.fleetStripHint : 'True physical proportions in Z-depth perspective across 13 Studio 3D airframes — hover to highlight, click to zoom 360°'}</p>
+      <h3>${language === 'zh' ? data.zh.fleetStripTitle : 'The Hangar'}</h3>
+      <p>${language === 'zh' ? data.zh.fleetStripHint : '13 airframes to scale — hover to identify, click to inspect in 3D'}</p>
     </div>
-    <div class="hangar-bay" role="region" aria-label="${language === 'zh' ? '真实透视无人机货架' : 'Perspective UAV Factory Rack'}">
+    <div class="hangar-bay" role="region" aria-label="${language === 'zh' ? '机库' : 'The Hangar'}">
       <div class="hangar-stage" data-hangar-stage>
         ${rackSvg}
         <div class="hangar-items">
-          <span class="hangar-mobile-lbl lbl-rear">${bayLabels.rear}</span>
           ${rearIds.map(id => fleetMap.get(id)).filter(Boolean).map(f => renderHangarItem(f)).join('\n')}
-          <span class="hangar-mobile-lbl lbl-mid">${bayLabels.mid}</span>
           ${midIds.map(id => fleetMap.get(id)).filter(Boolean).map(f => renderHangarItem(f)).join('\n')}
-          <span class="hangar-mobile-lbl lbl-bench">${bayLabels.bench}</span>
           ${benchIds.map(id => fleetMap.get(id)).filter(Boolean).map(f => renderHangarItem(f)).join('\n')}
         </div>
       </div>
     </div>
-    <div class="hangar-sim-bay" role="region" aria-label="${language === 'zh' ? '仿真数字孪生玻璃层架' : 'Simulation Digital Twin Glass Bay'}">
+    <div class="hangar-sim-bay" role="region" aria-label="${simBayLabel}">
       <div class="hangar-sim-head">
-        <span class="hangar-sim-badge">SIM 3D</span>
-        <span class="hangar-sim-title">${bayLabels.sim}</span>
+        <span class="hangar-sim-title">${simBayLabel}</span>
       </div>
       <div class="hangar-sim-stage" data-hangar-stage>
         ${orderedSim.map(f => renderHangarItem(f)).join('\n')}

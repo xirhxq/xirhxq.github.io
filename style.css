@@ -1852,30 +1852,22 @@ body.is-model-open .hangar-sim-bay {
 }
 
 .hangar-tag {
+  display: none;
   position: absolute;
   left: 50%;
-  bottom: -14px;
+  bottom: 4px;
   transform: translateX(-50%);
   white-space: nowrap;
   font-family: var(--font-mono);
   font-size: 9.5px;
-  font-weight: 600;
-  letter-spacing: 0.03em;
-  color: #475569;
-  background: rgba(255, 255, 255, 0.88);
-  border: 1px solid rgba(148, 163, 184, 0.5);
-  padding: 1px 5px;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  color: #52627A;
   pointer-events: none;
-  transition: color 200ms var(--ease), border-color 200ms var(--ease), background 200ms var(--ease);
 }
 
-.hangar-tag b {
-  color: var(--blue-deep);
-  margin-right: 2px;
-}
-
-.hangar-item.is-sim .hangar-tag b {
-  color: #13725E;
+@media (hover: none) {
+  .hangar-tag { display: block; }
 }
 
 .hangar-hud {
@@ -1883,9 +1875,9 @@ body.is-model-open .hangar-sim-bay {
   bottom: calc(100% + 10px);
   left: 50%;
   transform: translate(-50%, 6px);
-  min-width: 196px;
-  max-width: 248px;
-  padding: 10px 12px;
+  min-width: 184px;
+  max-width: 236px;
+  padding: 9px 12px;
   text-align: left;
   background: rgba(255, 255, 255, 0.96);
   border: 1.5px solid var(--ink);
@@ -2068,29 +2060,15 @@ body.is-model-open .hangar-sim-bay {
 }
 
 .hangar-sim-head {
-  display: flex;
-  align-items: center;
-  gap: 10px;
   padding: 12px 18px 0;
-}
-
-.hangar-sim-badge {
-  font-family: var(--font-mono);
-  font-size: 9.5px;
-  font-weight: 700;
-  padding: 2px 6px;
-  color: #FFFFFF;
-  background: var(--mint);
-  letter-spacing: 0.06em;
 }
 
 .hangar-sim-title {
   font-family: var(--font-mono);
   font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: #13725E;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  color: #3B7C70;
 }
 
 .hangar-sim-stage {
@@ -3511,7 +3489,7 @@ html[lang="zh-CN"] .contact h2 { line-height: 1.08; letter-spacing: -0.025em; }
   .hangar-item.zone-mid .hangar-sprite { max-height: 104px; width: auto; max-width: 100%; }
   .hangar-item.zone-bench .hangar-sprite { max-height: 88px; width: auto; max-width: 100%; }
   .hangar-item[data-model-id="robomaster-tt"] .hangar-sprite { max-height: 62px; }
-  .hangar-item .hangar-tag { bottom: 4px; font-size: 9px; }
+  .hangar-item .hangar-tag { display: block; bottom: 4px; font-size: 9px; }
   .hangar-hud { display: none; }
   .hangar-sim-stage {
     flex-wrap: wrap;
