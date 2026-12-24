@@ -265,12 +265,12 @@ window.siteContent = {
         "en": "A hovering UAV with a zoom gimbal pod acts as a coastal sensing and navigation anchor for an unmanned surface vehicle without GNSS.",
         "zh": "沿岸悬停无人机通过变焦光电吊舱搜索目标船只，并在无卫星导航条件下实时导引无人艇抵近。"
       },
-      "airframes": ["dji-m300", "uav-20", "uav-04", "dji-m210"],
+      "airframes": ["dji-m300", "dji-m210", "uav-20", "uav-04"],
       "gallery": [
-        { "src": "assets/exp/m300-pontoon.webp", "caption": { "en": "M300 fleet staged on coastal pontoon", "zh": "三架 M300 海上浮台备飞" }, "alt": { "en": "Three DJI M300 aircraft on maritime pontoon beside relay masts", "zh": "三架 M300 在海上浮台与通信桅杆旁备飞" } },
-        { "src": "assets/exp/uav20-flight.webp", "caption": { "en": "In-House UAV 20 coastal flight test", "zh": "自研 20 号机海边实飞" }, "alt": { "en": "Heavy-lift coaxial octocopter UAV 20 hovering over coastal test pad", "zh": "自研 20 号机在海边起降场悬停实飞" } },
-        { "src": "assets/exp/uav04-uwb-field.webp", "caption": { "en": "In-House UAV 4 UWB outdoor setup", "zh": "自研 4 号机（小四轴）外场 UWB 联调" }, "alt": { "en": "White compact Xinhua Zhifei quadrotor staged with tripod UWB beacons outdoors", "zh": "白色鑫华智飞小四轴与三脚架 UWB 信标外场联调" } },
-        { "src": "assets/exp/m300-lake-test.webp", "caption": { "en": "Over-water gimbal search test", "zh": "水面吊舱前飞搜索实测" }, "alt": { "en": "M300 quadrotor flying over a reservoir during gimbal search tests", "zh": "M300 在水库湖面执行吊舱前飞搜索" } }
+        { "src": "assets/uav-pod-closeup.webp", "caption": { "en": "DJI M300 onboard compute & EO gimbal pod", "zh": "M300 机载计算与光电吊舱特写" }, "alt": { "en": "Close-up of onboard compute and electro-optical gimbal pod on DJI M300", "zh": "大疆 M300 机载计算单元与光电吊舱特写" } },
+        { "src": "assets/exp/m300-pontoon.webp", "caption": { "en": "Three DJI M300s staged on coastal pontoon", "zh": "三架 M300 海上浮台备飞" }, "alt": { "en": "Three DJI M300 aircraft on maritime pontoon beside relay masts", "zh": "三架 M300 在海上浮台与通信桅杆旁备飞" } },
+        { "src": "assets/exp/m300-lake-test.webp", "caption": { "en": "DJI M300 over-water gimbal search test", "zh": "M300 水面吊舱前飞搜索" }, "alt": { "en": "M300 quadrotor flying over a reservoir during gimbal search tests", "zh": "M300 在水库湖面执行吊舱前飞搜索" } },
+        { "src": "assets/exp/m210-semifinal.webp", "caption": { "en": "Dual DJI M210 semi-final flight trial", "zh": "双机 M210 半决赛外场实飞" }, "alt": { "en": "Two DJI Matrice 210 aircraft tested inside outdoor netted arena", "zh": "两架大疆 M210 在室外网笼进行半决赛实飞测试" } }
       ],
       "links": [
         { "label": { "en": "Preprint", "zh": "论文" }, "url": "https://arxiv.org/abs/2606.29875", "icon": "external-link" },
@@ -291,35 +291,36 @@ window.siteContent = {
           "en": "14-UAV Ignition simulation, AmovLab P450/P230 outdoor CBF ranging trials, 10-UAV sequential docking, and indoor micro-swarm demos.",
           "zh": "覆盖 14 机海上仿真、阿木 P450 / P230 室外测距实飞、10 机“空中握手”编队对接与室内微集群演示。"
         },
-        "airframes": ["amov-p450", "amov-p230", "dji-f450", "robomaster-tt", "sim-ignition", "sim-iris"],
+        "airframes": ["dji-m300", "dji-m210", "amov-p450", "amov-p230", "dji-f450", "robomaster-tt", "sim-ignition", "sim-iris"],
         "gallery": [
-          { "src": "assets/swarm-experiment.webp", "caption": { "en": "3+3 outdoor swarm flight trial", "zh": "3+3 室外网笼集群实飞" }, "alt": { "en": "Three multirotor UAVs and tripod anchors in netted arena", "zh": "三架多旋翼无人机与三脚架锚点在室外网笼" } },
-          { "src": "assets/exp/p450-outdoor-court.webp", "caption": { "en": "Dual P450 ranging calibration outdoors", "zh": "双机 P450 室外测距联调" }, "alt": { "en": "Two quadrotors hovering between anchor tripods on outdoor court", "zh": "两架四旋翼在室外场地与信标三脚架联调" } },
-          { "src": "assets/exp/f450-indoor-mat.webp", "caption": { "en": "Dual F450/PX4 indoor flight check", "zh": "双机 F450 室内联调测试" }, "alt": { "en": "Two PX4 quadrotors on yellow-and-blue indoor flight mat", "zh": "两架 PX4 四旋翼在黄蓝地垫进行室内联调" } },
-          { "src": "assets/exp/mocap-swarm-mat.webp", "caption": { "en": "Indoor AprilTag & mocap swarm mat", "zh": "室内视觉标签微集群场地" }, "alt": { "en": "Micro-UAVs arranged over dark AprilTag motion-capture floor mat", "zh": "微集群无人机布设于黑色视觉定位地垫" } },
-          { "src": "assets/exp/robomaster-tt-lab.webp", "caption": { "en": "RoboMaster TT takeoff pad demo", "zh": "RoboMaster TT 室内起飞演示" }, "alt": { "en": "RoboMaster TT drone taking off from colorful mission pad indoors", "zh": "RoboMaster TT 从彩色识别垫室内起飞" } },
-          { "src": "assets/exp/sim-ignition-14uav.webp", "caption": { "en": "Ignition Gazebo multi-UAV simulation", "zh": "Ignition Gazebo 多机协同仿真" }, "alt": { "en": "Ignition Gazebo maritime multi-UAV simulation viewport", "zh": "Ignition Gazebo 海上多机仿真界面" } }
+          { "src": "assets/swarm-experiment.webp", "caption": { "en": "3+3 outdoor swarm & UWB anchor trial", "zh": "3+3 室外网笼多机与 UWB 锚点实飞" }, "alt": { "en": "Three multirotor UAVs and tripod anchors in netted arena", "zh": "三架多旋翼无人机与三脚架锚点在室外网笼" } },
+          { "src": "assets/exp/p450-outdoor-court.webp", "caption": { "en": "Dual AmovLab P450 outdoor UWB ranging", "zh": "双机 P450 室外测距联调" }, "alt": { "en": "Two quadrotors hovering between anchor tripods on outdoor court", "zh": "两架四旋翼在室外场地与信标三脚架联调" } },
+          { "src": "assets/exp/f450-indoor-mat.webp", "caption": { "en": "Dual custom DJI F450 indoor flight check", "zh": "双机手搓 F450 室内联调" }, "alt": { "en": "Two PX4 quadrotors on yellow-and-blue indoor flight mat", "zh": "两架 PX4 四旋翼在黄蓝地垫进行室内联调" } },
+          { "src": "assets/exp/robomaster-tt-lab.webp", "caption": { "en": "DJI RoboMaster TT indoor takeoff pad", "zh": "RoboMaster TT 室内视觉起飞" }, "alt": { "en": "RoboMaster TT drone taking off from colorful mission pad indoors", "zh": "RoboMaster TT 从彩色识别垫室内起飞" } },
+          { "src": "assets/exp/mocap-swarm-mat.webp", "caption": { "en": "Indoor AprilTag & mocap micro-swarm mat", "zh": "室内视觉标签微集群场地" }, "alt": { "en": "Micro-UAVs arranged over dark AprilTag motion-capture floor mat", "zh": "微集群无人机布设于黑色视觉定位地垫" } },
+          { "src": "assets/exp/sim-ignition-14uav.webp", "caption": { "en": "Ignition Gazebo 14-UAV maritime simulation", "zh": "Ignition Gazebo 14 机海上仿真" }, "alt": { "en": "Ignition Gazebo maritime multi-UAV simulation viewport", "zh": "Ignition Gazebo 海上多机仿真界面" } }
         ]
       },
       {
-        "image": "assets/uav-pod-closeup.webp",
-        "imageWidth": 1049,
-        "imageHeight": 1400,
+        "image": "assets/exp/uav20-flight.webp",
+        "imageWidth": 1200,
+        "imageHeight": 675,
         "imageAlt": {
-          "en": "Close-up of onboard compute and electro-optical gimbal pod on DJI M300",
-          "zh": "无人机机载计算单元与光电吊舱系统集成细节"
+          "en": "In-House UAV 20 heavy-lift coaxial octocopter hovering over the coastal test pad",
+          "zh": "自研 20 号机共轴八旋翼在海边起降场悬停实飞"
         },
-        "title": { "en": "Custom Airframes & Payloads", "zh": "自研平台与载荷集成" },
+        "title": { "en": "Custom Airframes", "zh": "自研无人机平台" },
         "summary": {
-          "en": "In-House UAV 5 for vehicle recovery and Challenge Cup counter-UAS, heavy-lift UAV 20 relays, compact UAV 4 UWB testing, plus Orin NX and EO pods.",
-          "zh": "自研 5 号机（车载起降与挑战杯反制）、自研 20 号机大载重中继、自研 4 号机（小四轴）UWB 测距，以及 Orin NX 与光电吊舱集成。"
+          "en": "Three custom Xiangyi-autopilot airframes: heavy-lift coaxial X8 In-House UAV 20, vehicle-recovery and Challenge Cup UAV 5, and compact Xinhua Zhifei UAV 4.",
+          "zh": "三型自研翔仪飞控平台：共轴八旋翼大载重自研 20 号机、车载回收与挑战杯反制自研 5 号机，以及鑫华智飞小四轴自研 4 号机。"
         },
-        "airframes": ["uav-05", "uav-20", "uav-04"],
+        "airframes": ["uav-20", "uav-05", "uav-04"],
         "gallery": [
-          { "src": "assets/exp/vehicle-recovery.webp", "caption": { "en": "Top-down moving-vehicle landing test", "zh": "移动车载自主降落航拍" }, "alt": { "en": "Aerial view of UAV descending onto white vehicle landing pad", "zh": "无人机对准白色测试车辆起降板自主回收航拍" } },
-          { "src": "assets/exp/uav-indoor-flight.webp", "caption": { "en": "Indoor flight test of custom airframe", "zh": "自研机型室内悬停联调" }, "alt": { "en": "In-house UAV hovering inside high-bay lab", "zh": "自研无人机在挑高实验室悬停测试" } },
-          { "src": "assets/exp/uav-grab-campus.webp", "caption": { "en": "Heavy-lift payload capture trial", "zh": "重型自研平台抓取飞行测试" }, "alt": { "en": "Multi-rotor in-house UAV hovering outdoors with suspended gripper payload", "zh": "自研多旋翼挂载抓取机构在室外悬停测试" } },
-          { "src": "assets/exp/uav04-flight.webp", "caption": { "en": "In-House UAV 4 outdoor hover test", "zh": "自研 4 号机（小四轴）室外实飞" }, "alt": { "en": "White compact Xinhua Zhifei quadrotor hovering outdoors between buildings", "zh": "白色鑫华智飞小四轴在建筑间室外悬停实飞" } }
+          { "src": "assets/exp/uav20-closeup.webp", "caption": { "en": "In-House UAV 20 coaxial X8 airframe", "zh": "自研 20 号机共轴八旋翼实机" }, "alt": { "en": "In-House UAV 20 heavy-lift coaxial octocopter in white studio", "zh": "自研 20 号机共轴八旋翼白幕实拍" } },
+          { "src": "assets/exp/uav05-closeup.webp", "caption": { "en": "In-House UAV 5 with MS10-SDI gimbal pod", "zh": "自研 5 号机与 MS10-SDI 光电球" }, "alt": { "en": "In-House UAV 5 slate-grey quadrotor with white spherical gimbal", "zh": "自研 5 号机灰色机身与白色 MS10-SDI 球形吊舱" } },
+          { "src": "assets/exp/vehicle-recovery.webp", "caption": { "en": "In-House UAV 5 moving-vehicle landing test", "zh": "自研 5 号机移动车载自主回收" }, "alt": { "en": "Aerial view of UAV descending onto white vehicle landing pad", "zh": "无人机对准白色测试车辆起降板自主回收航拍" } },
+          { "src": "assets/exp/uav04-flight.webp", "caption": { "en": "In-House UAV 4 (Xinhua Zhifei) outdoor flight", "zh": "自研 4 号机（鑫华智飞小四轴）室外实飞" }, "alt": { "en": "White compact Xinhua Zhifei quadrotor hovering outdoors between buildings", "zh": "白色鑫华智飞小四轴在建筑间室外悬停实飞" } },
+          { "src": "assets/exp/uav04-uwb-field.webp", "caption": { "en": "In-House UAV 4 outdoor UWB anchor setup", "zh": "自研 4 号机外场 UWB 联调" }, "alt": { "en": "White compact Xinhua Zhifei quadrotor staged with tripod UWB beacons outdoors", "zh": "白色鑫华智飞小四轴与三脚架 UWB 信标外场联调" } }
         ]
       }
     ],
@@ -706,7 +707,7 @@ window.siteContent = {
       "role": { "en": "Compact indoor/outdoor autonomy verification quadrotor", "zh": "小型室内外自主控制与多机联调验证机" },
       "model": "assets/models/amov-p230-studio.glb",
       "thumb": "assets/models/amov-p230-studio.webp",
-      "fallbackPhoto": "assets/swarm-experiment.webp"
+      "fallbackPhoto": "assets/exp/p450-outdoor-court.webp"
     },
     {
       "id": "dji-m210",
@@ -719,7 +720,7 @@ window.siteContent = {
       "role": { "en": "MBZIRC semi-final dual-UAV cooperative vessel search", "zh": "MBZIRC 半决赛双机协同搜索与云台定位验证机" },
       "model": "assets/models/dji-m210-studio.glb",
       "thumb": "assets/models/dji-m210-studio.webp",
-      "fallbackPhoto": "assets/exp/m300-pontoon.webp"
+      "fallbackPhoto": "assets/exp/m210-semifinal.webp"
     },
     {
       "id": "uav-20",
@@ -745,7 +746,7 @@ window.siteContent = {
       "role": { "en": "Challenge Cup counter-UAS, vehicle recovery, and autonomy state machine (Xiangyi)", "zh": "挑战杯网捕反制、车载自主起降与任务状态机验证平台（翔仪飞控）" },
       "model": "assets/models/uav-05-studio.glb",
       "thumb": "assets/models/uav-05-studio.webp",
-      "fallbackPhoto": "assets/exp/vehicle-recovery.webp"
+      "fallbackPhoto": "assets/exp/uav05-closeup.webp"
     },
     {
       "id": "uav-04",
