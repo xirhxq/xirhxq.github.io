@@ -68,7 +68,7 @@ for (const paper of data.publications) {
 for (const key of [...html.matchAll(/data-i18n="([^"]+)"/g), ...sandboxHtml.matchAll(/data-i18n="([^"]+)"/g)].map(m => m[1])) {
   if (!data.zh[key]) errors.push(`Missing Chinese text: ${key}`);
 }
-for (const section of ['stages', 'field', 'craft', 'publications', 'education', 'experience', 'honors', 'practice']) {
+for (const section of ['stages', 'field', 'craft', 'opensource', 'publications', 'education', 'experience', 'honors', 'practice']) {
   const start = `<!-- content:${section}:start -->`;
   const end = `<!-- content:${section}:end -->`;
   const a = html.indexOf(start), b = html.indexOf(end);

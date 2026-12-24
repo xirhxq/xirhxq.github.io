@@ -38,6 +38,7 @@
       stages: 'stages-list',
       field: 'field-list',
       craft: 'craft-list',
+      opensource: 'opensource-list',
       publications: 'publication-list',
       education: 'education-list',
       experience: 'experience-list',
@@ -248,6 +249,128 @@
     else if (e.key === 'ArrowLeft') showLightboxAt(lightboxIndex - 1);
   });
 
+  // 3D Model Lightbox
+  const modelLightbox = $('#model-lightbox');
+  const modelViewerEl = $('#model-viewer-el');
+  const modelFallback = $('#model-fallback');
+  const modelFallbackImg = $('#model-fallback-img');
+  const modelStyleTabs = $('#model-style-tabs');
+  const modelPreviewStrip = $('#model-preview-strip');
+  let activeModelId = null;
+  let activeModelStyle = 'studio';
+  const fleetById = new Map((data.fleet || []).map((item) => [item.id, item]));
+
+  function getModelStyleLabel(style) {
+    if (style === 'ada') return t('modelStyleAda');
+    if (style === 'blueprint') return t('modelStyleBlueprint');
+    return t('modelStyleStudio');
+  }
+
+  function syncModelViewerMotion() {
+    if (!modelViewerEl) return;
+    if (paused || reducedMotion.matches) modelViewerEl.removeAttribute('auto-rotate');
+    else modelViewerEl.setAttribute('auto-rotate', '');
+  }
+
+  function renderModelLightbox() {
+    if (!modelLightbox || !activeModelId) return;
+    const item = fleetById.get(activeModelId);
+    if (!item) return;
+    const name = item.name[language] || item.name.en;
+    const role = item.role[language] || item.role.en;
+    const idxEl = $('#model-index');
+    const titleEl = $('#model-title');
+    const ctrlEl = $('#model-controller');
+    const roleEl = $('#model-role');
+    const hintEl = $('#model-hint');
+    if (idxEl) idxEl.textContent = item.index;
+    if (titleEl) titleEl.textContent = name;
+    if (ctrlEl) ctrlEl.textContent = item.controller;
+    if (roleEl) roleEl.textContent = role;
+
+    const has3d = Boolean(item.models && item.models.studio);
+    if (modelStyleTabs) modelStyleTabs.hidden = !has3d;
+    if (hintEl) hintEl.hidden = !has3d;
+
+    if (has3d) {
+      if (!item.models[activeModelStyle]) activeModelStyle = 'studio';
+      $$('.model-style-tab').forEach((tab) => {
+        const selected = tab.dataset.modelStyle === activeModelStyle;
+        tab.classList.toggle('is-active', selected);
+        tab.setAttribute('aria-selected', String(selected));
+      });
+      if (modelFallback) modelFallback.hidden = true;
+      if (modelViewerEl) {
+        modelViewerEl.hidden = false;
+        const nextSrc = item.models[activeModelStyle];
+        if (modelViewerEl.getAttribute('src') !== nextSrc) {
+          modelViewerEl.setAttribute('src', nextSrc);
+        }
+        if (item.thumbs && item.thumbs[activeModelStyle]) {
+          modelViewerEl.setAttribute('poster', item.thumbs[activeModelStyle]);
+        }
+        modelViewerEl.setAttribute('alt', `${name} — ${getModelStyleLabel(activeModelStyle)}`);
+        syncModelViewerMotion();
+      }
+      if (modelPreviewStrip) {
+        const styles = ['studio', 'ada', 'blueprint'].filter((s) => item.thumbs && item.thumbs[s]);
+        modelPreviewStrip.hidden = styles.length === 0;
+        modelPreviewStrip.innerHTML = styles.map((s) => {
+          const active = s === activeModelStyle ? ' is-active' : '';
+          return `<button class="model-preview-card${active}" type="button" data-model-style="${s}"><img src="${item.thumbs[s]}" alt="${name} ${s}"><span>${getModelStyleLabel(s)}</span></button>`;
+        }).join('');
+      }
+    } else {
+      if (modelViewerEl) {
+        modelViewerEl.hidden = true;
+        modelViewerEl.removeAttribute('src');
+      }
+      if (modelPreviewStrip) {
+        modelPreviewStrip.hidden = true;
+        modelPreviewStrip.innerHTML = '';
+      }
+      if (modelFallback) modelFallback.hidden = false;
+      if (modelFallbackImg) {
+        modelFallbackImg.src = item.fallbackPhoto;
+        modelFallbackImg.alt = name;
+      }
+    }
+  }
+
+  document.addEventListener('click', (event) => {
+    const trigger = event.target.closest('[data-model-id]');
+    if (!trigger || !modelLightbox) return;
+    activeModelId = trigger.dataset.modelId;
+    activeModelStyle = 'studio';
+    renderModelLightbox();
+    modelLightbox.showModal();
+  });
+
+  modelLightbox?.addEventListener('click', (event) => {
+    const styleBtn = event.target.closest('[data-model-style]');
+    if (styleBtn) {
+      activeModelStyle = styleBtn.dataset.modelStyle;
+      renderModelLightbox();
+      return;
+    }
+    if (event.target === modelLightbox) modelLightbox.close();
+  });
+
+  modelLightbox?.addEventListener('keydown', (event) => {
+    const item = activeModelId ? fleetById.get(activeModelId) : null;
+    if (!item || !item.models) return;
+    const styles = ['studio', 'ada', 'blueprint'].filter((s) => item.models[s]);
+    if (event.key === 'ArrowRight' || event.key === 'ArrowLeft') {
+      event.preventDefault();
+      const idx = styles.indexOf(activeModelStyle);
+      const step = event.key === 'ArrowRight' ? 1 : -1;
+      activeModelStyle = styles[(idx + step + styles.length) % styles.length];
+      renderModelLightbox();
+    }
+  });
+
+  $('#model-close')?.addEventListener('click', () => modelLightbox?.close());
+
   // Language switcher
   function setLanguage(next) {
     language = next;
@@ -260,7 +383,9 @@
     }
     document.title = next === 'zh' ? '杨思远 — 安全无人集群自主控制' : 'Siyuan Yang — Safe Swarm Autonomy';
     $('.close-dialog')?.setAttribute('aria-label', next === 'zh' ? '关闭' : 'Close');
+    $('#model-close')?.setAttribute('aria-label', next === 'zh' ? '关闭' : 'Close');
     renderContent();
+    if (modelLightbox?.open) renderModelLightbox();
     setPlateMode(plateMode);
     updateSimCaption();
     updateMotionLabel();
@@ -382,7 +507,7 @@
   function observeReveals() {
     $$('.poster-chapter').forEach((el, i) => el.style.setProperty('--rb-delay', `${i * 75}ms`));
     $$('.craft-col').forEach((el, i) => el.style.setProperty('--rb-delay', `${i * 75}ms`));
-    $$('.spread-wide, .diptych-left, .diptych-right, .spread-offset, .film-inner, .craft-col, .cv-block, .poster-chapter').forEach((el) => {
+    $$('.spread-wide, .diptych-left, .diptych-right, .spread-offset, .film-inner, .craft-col, .oss-flagship, .oss-card, .cv-block, .poster-chapter').forEach((el) => {
       el.classList.add('rb-reveal');
       if (paused || reducedMotion.matches || !revealObs || el.getBoundingClientRect().top < window.innerHeight * 0.95) {
         el.classList.add('is-inview');
@@ -617,6 +742,7 @@
       const iconWrap = toggle.querySelector('.motion-icon');
       if (iconWrap) iconWrap.innerHTML = icon(paused ? 'play' : 'pause');
     }
+    syncModelViewerMotion();
   }
 
   $('.motion-toggle')?.addEventListener('click', () => {
@@ -677,7 +803,7 @@
       },
       { rootMargin: '-20% 0px -55% 0px' }
     );
-    $$('#research, #field, #papers, #cv').forEach((el) => navObs.observe(el));
+    $$('#research, #field, #opensource, #papers, #cv').forEach((el) => navObs.observe(el));
   }
 
   // Interactive Live Sim Canvas (#swarm-canvas)

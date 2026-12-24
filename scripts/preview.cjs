@@ -12,6 +12,7 @@ const types = {
   '.jpg': 'image/jpeg',
   '.jpeg': 'image/jpeg',
   '.webp': 'image/webp',
+  '.glb': 'model/gltf-binary',
   '.mp4': 'video/mp4',
   '.ttf': 'font/ttf',
   '.woff': 'font/woff',
