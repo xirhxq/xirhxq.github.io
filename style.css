@@ -1762,37 +1762,36 @@ body.is-model-open .hangar-sim-bay {
 
 .hangar-bay {
   border: 1.5px solid var(--ink);
-  background: #F4F7FB;
-  box-shadow: 0 18px 46px rgba(10, 15, 22, 0.06);
+  background: #DCE2EA;
+  box-shadow: 0 20px 52px rgba(10, 15, 22, 0.09);
   overflow: visible;
 }
 
 .hangar-stage {
   position: relative;
   width: 100%;
-  aspect-ratio: 1200 / 720;
+  aspect-ratio: 1920 / 1152;
   --px: 0;
   --py: 0;
   overflow: visible;
 }
 
-.hangar-rack-svg {
+.hangar-bg-img,
+.hangar-sim-bg-img {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
+  object-fit: cover;
   display: block;
   pointer-events: none;
+  user-select: none;
+  transition: filter 260ms var(--ease);
 }
 
-.hangar-mobile-lbl {
-  display: none;
-  font-family: var(--font-mono);
-  font-size: 10px;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--slate);
+.hangar-stage.has-hover .hangar-bg-img,
+.hangar-sim-stage.has-hover .hangar-sim-bg-img {
+  filter: brightness(0.9) saturate(0.9);
 }
 
 .hangar-items {
@@ -1804,32 +1803,31 @@ body.is-model-open .hangar-sim-bay {
 .hangar-item {
   position: absolute;
   left: var(--rx, 50%);
-  top: var(--ry, 60%);
+  top: var(--ry, 50%);
   width: var(--rw, 18%);
+  height: var(--rh, 16%);
   transform: translate(
-    calc(-50% + var(--px, 0) * var(--depth-shift, 4px)),
-    calc(-100% + var(--py, 0) * var(--depth-shift, 4px) * 0.4)
+    calc(var(--px, 0) * var(--depth-shift, 2px)),
+    calc(var(--py, 0) * var(--depth-shift, 2px) * 0.35)
   );
   z-index: var(--rz, 10);
-  padding: 6px;
+  padding: 0;
   background: transparent;
   border: 0;
   cursor: pointer;
   pointer-events: auto;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
   transition: opacity 240ms var(--ease), filter 240ms var(--ease), transform 220ms ease-out;
   -webkit-tap-highlight-color: transparent;
 }
 
 .hangar-sprite {
   width: 100%;
-  height: auto;
+  height: 100%;
+  object-fit: fill;
   display: block;
   user-select: none;
   transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1), filter 260ms var(--ease);
-  transform-origin: 50% 88%;
+  transform-origin: 50% 80%;
 }
 
 .hangar-pad {
@@ -1889,6 +1887,17 @@ body.is-model-open .hangar-sim-bay {
   pointer-events: none;
   transition: opacity 200ms var(--ease), transform 220ms cubic-bezier(0.22, 1, 0.36, 1), visibility 200ms;
   z-index: 60;
+}
+
+.hangar-item[data-hud-pos="below"] .hangar-hud {
+  bottom: auto;
+  top: calc(100% + 10px);
+  transform: translate(-50%, -6px);
+}
+
+.hangar-item[data-hud-pos="below"][data-hud-align="left"] .hangar-hud,
+.hangar-item[data-hud-pos="below"][data-hud-align="right"] .hangar-hud {
+  transform: translate(0, -6px);
 }
 
 .hangar-item[data-hud-align="left"] .hangar-hud {
@@ -1993,14 +2002,14 @@ body.is-model-open .hangar-sim-bay {
 .hangar-item:hover .hangar-sprite,
 .hangar-item:focus-visible .hangar-sprite,
 .hangar-item.is-hovered .hangar-sprite {
-  transform: translateY(-9px) scale(1.07);
-  filter: drop-shadow(0 16px 20px rgba(10, 15, 22, 0.16)) drop-shadow(0 0 12px rgba(29, 78, 216, 0.34));
+  transform: translateY(-6px) scale(1.045);
+  filter: drop-shadow(0 16px 22px rgba(10, 15, 22, 0.24)) drop-shadow(0 0 12px rgba(59, 130, 246, 0.46));
 }
 
 .hangar-item.is-sim:hover .hangar-sprite,
 .hangar-item.is-sim:focus-visible .hangar-sprite,
 .hangar-item.is-sim.is-hovered .hangar-sprite {
-  filter: drop-shadow(0 14px 18px rgba(10, 15, 22, 0.14)) drop-shadow(0 0 12px rgba(19, 114, 94, 0.36));
+  filter: drop-shadow(0 14px 18px rgba(10, 15, 22, 0.18)) drop-shadow(0 0 12px rgba(19, 114, 94, 0.42));
 }
 
 .hangar-item:hover .hangar-pad,
@@ -2042,60 +2051,39 @@ body.is-model-open .hangar-sim-bay {
   transform: translate(0, 0);
 }
 
-/* Digital Twin Frosted-Glass Shelf */
+/* Realistic Simulation Frosted-Glass Shelf */
 .hangar-sim-bay {
   margin-top: 22px;
-  border: 1px solid #B7D5DF;
-  background:
-    linear-gradient(180deg, rgba(235, 245, 250, 0.72) 0%, rgba(255, 255, 255, 0.88) 100%);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  background-image:
-    linear-gradient(to right, rgba(19, 114, 94, 0.06) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(19, 114, 94, 0.06) 1px, transparent 1px),
-    linear-gradient(180deg, rgba(235, 245, 250, 0.74) 0%, rgba(255, 255, 255, 0.92) 100%);
-  background-size: 36px 36px, 36px 36px, 100% 100%;
-  box-shadow: inset 0 -10px 0 rgba(206, 226, 234, 0.55);
+  border: 1.5px solid var(--ink);
+  background: #DFEAEF;
+  box-shadow: 0 16px 40px rgba(10, 15, 22, 0.06);
   overflow: visible;
-}
-
-.hangar-sim-head {
-  padding: 12px 18px 0;
-}
-
-.hangar-sim-title {
-  font-family: var(--font-mono);
-  font-size: 11px;
-  font-weight: 500;
-  letter-spacing: 0.04em;
-  color: #3B7C70;
 }
 
 .hangar-sim-stage {
   position: relative;
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-around;
-  gap: 20px;
-  padding: 36px 40px 30px;
-  min-height: 220px;
+  width: 100%;
+  aspect-ratio: 1920 / 440;
   --px: 0;
   --py: 0;
+  overflow: visible;
 }
 
-.hangar-sim-stage .hangar-item {
-  position: relative;
-  left: auto;
-  top: auto;
-  transform: translate(
-    calc(var(--px, 0) * var(--depth-shift, 4px)),
-    calc(var(--py, 0) * var(--depth-shift, 4px) * 0.35)
-  );
-  flex: 0 0 auto;
-}
-
-.hangar-sim-stage .hangar-tag {
-  bottom: -18px;
+.hangar-sim-label {
+  position: absolute;
+  left: 16px;
+  top: 12px;
+  z-index: 4;
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: #2B5E55;
+  background: rgba(255, 255, 255, 0.72);
+  padding: 2px 8px;
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  pointer-events: none;
 }
 
 /* Optical Prism Wave Bridge (Open Sea -> Topological Blueprint) */
@@ -2518,8 +2506,8 @@ body.is-model-open .hangar-sim-bay {
 
 .oss-card {
   grid-column: span 6;
-  display: flex;
-  flex-direction: column;
+  display: grid;
+  grid-template-columns: minmax(0, 0.96fr) minmax(0, 1fr);
   background: var(--white);
   border: 1.5px solid var(--ink);
   box-shadow: 6px 6px 0 rgba(10, 15, 22, 0.08);
@@ -2528,9 +2516,10 @@ body.is-model-open .hangar-sim-bay {
 
 .oss-card-media {
   background: var(--paper);
-  border-bottom: 1.5px solid var(--ink);
+  border-right: 1.5px solid var(--ink);
+  border-bottom: 0;
   overflow: hidden;
-  aspect-ratio: 16 / 10;
+  aspect-ratio: 3 / 4;
 }
 
 .oss-card-media img {
@@ -2544,11 +2533,10 @@ body.is-model-open .hangar-sim-bay {
 .oss-card:hover .oss-card-media img { transform: scale(1.02); }
 
 .oss-card-body {
-  padding: clamp(22px, 2.5vw, 30px);
+  padding: clamp(18px, 2vw, 26px);
   display: flex;
   flex-direction: column;
   gap: 10px;
-  flex: 1;
   min-width: 0;
 }
 
@@ -3349,7 +3337,10 @@ html[lang="zh-CN"] .contact h2 { line-height: 1.08; letter-spacing: -0.025em; }
   }
 
   .oss-flagship-media { border-right: 0; border-bottom: 1.5px solid var(--ink); }
-  .oss-card { grid-column: 1 / -1; }
+  .oss-card {
+    grid-column: 1 / -1;
+    grid-template-columns: minmax(200px, 255px) minmax(0, 1fr);
+  }
 
   .monograph-rail { position: static; }
 
@@ -3457,17 +3448,10 @@ html[lang="zh-CN"] .contact h2 { line-height: 1.08; letter-spacing: -0.025em; }
   .hangar-stage {
     aspect-ratio: auto;
     padding: 18px 14px 24px;
-    background: linear-gradient(180deg, #FAFBFD 0%, #EEF2F7 100%);
+    background: linear-gradient(180deg, #EEF2F6 0%, #E3E8F0 100%);
   }
-  .hangar-rack-svg { display: none; }
-  .hangar-mobile-lbl {
-    display: block;
-    grid-column: 1 / -1;
-    margin: 14px 0 4px;
-    padding-bottom: 4px;
-    border-bottom: 1.5px solid #B5C0D0;
-  }
-  .hangar-mobile-lbl.lbl-rear { margin-top: 0; }
+  .hangar-bg-img,
+  .hangar-sim-bg-img { display: none; }
   .hangar-items {
     position: static;
     display: grid;
@@ -3481,27 +3465,42 @@ html[lang="zh-CN"] .contact h2 { line-height: 1.08; letter-spacing: -0.025em; }
     left: auto;
     top: auto;
     width: 100%;
+    height: auto;
     transform: none;
     padding: 8px 6px 24px;
-    border-bottom: 2px solid #CFD7E3;
+    border-bottom: 2px solid #C8D1DF;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
   }
-  .hangar-item.zone-rear .hangar-sprite { max-height: 118px; width: auto; max-width: 100%; }
-  .hangar-item.zone-mid .hangar-sprite { max-height: 104px; width: auto; max-width: 100%; }
-  .hangar-item.zone-bench .hangar-sprite { max-height: 88px; width: auto; max-width: 100%; }
-  .hangar-item[data-model-id="robomaster-tt"] .hangar-sprite { max-height: 62px; }
+  .hangar-item .hangar-sprite {
+    width: auto;
+    height: auto;
+    max-width: 100%;
+    object-fit: contain;
+  }
+  .hangar-item.zone-rear .hangar-sprite { max-height: 112px; }
+  .hangar-item.zone-mid .hangar-sprite { max-height: 98px; }
+  .hangar-item.zone-bench .hangar-sprite { max-height: 84px; }
+  .hangar-item[data-model-id="robomaster-tt"] .hangar-sprite { max-height: 60px; }
   .hangar-item .hangar-tag { display: block; bottom: 4px; font-size: 9px; }
   .hangar-hud { display: none; }
   .hangar-sim-stage {
-    flex-wrap: wrap;
-    padding: 20px 14px 26px;
-    min-height: 0;
+    aspect-ratio: auto;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+    padding: 36px 14px 20px;
+    background: linear-gradient(180deg, #E8F2F6 0%, #FFFFFF 100%);
   }
   .hangar-sim-stage .hangar-item {
-    width: calc(33.3% - 10px);
-    min-width: 96px;
+    width: 100%;
+    height: auto;
     padding-bottom: 24px;
   }
   .model-stage { height: 280px; }
+  .oss-card { grid-template-columns: 1fr; }
+  .oss-card-media { border-right: 0; border-bottom: 1.5px solid var(--ink); }
   .oss-metrics { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
   .oss-metric-val { font-size: 16px; }
 }

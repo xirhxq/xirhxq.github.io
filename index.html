@@ -419,56 +419,9 @@
     </div>
     <div class="hangar-bay" role="region" aria-label="The Hangar">
       <div class="hangar-stage" data-hangar-stage>
-        <svg class="hangar-rack-svg" viewBox="0 0 1200 720" preserveAspectRatio="none" aria-hidden="true">
-    <defs>
-      <linearGradient id="hb-wall" x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0%" stop-color="#FAFBFD"/>
-        <stop offset="56%" stop-color="#EFF2F7"/>
-        <stop offset="100%" stop-color="#E4E9F1"/>
-      </linearGradient>
-      <linearGradient id="hb-deck" x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0%" stop-color="#E2E7F0"/>
-        <stop offset="100%" stop-color="#FFFFFF"/>
-      </linearGradient>
-      <linearGradient id="hb-bench" x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0%" stop-color="#E7ECF4"/>
-        <stop offset="45%" stop-color="#F6F8FC"/>
-        <stop offset="100%" stop-color="#FFFFFF"/>
-      </linearGradient>
-    </defs>
-    <rect x="0" y="0" width="1200" height="720" fill="url(#hb-wall)"/>
-    <g stroke="#CBD4E1" stroke-width="1" opacity="0.55">
-      <line x1="600" y1="120" x2="175" y2="168"/>
-      <line x1="600" y1="120" x2="1025" y2="168"/>
-      <line x1="175" y1="168" x2="175" y2="560"/>
-      <line x1="1025" y1="168" x2="1025" y2="560"/>
-      <line x1="390" y1="168" x2="390" y2="560" stroke-dasharray="4 6"/>
-      <line x1="810" y1="168" x2="810" y2="560" stroke-dasharray="4 6"/>
-    </g>
-    <g stroke="#AEB9C9" stroke-width="2">
-      <line x1="125" y1="26" x2="125" y2="434"/>
-      <line x1="1075" y1="26" x2="1075" y2="434"/>
-      <line x1="64" y1="36" x2="64" y2="560"/>
-      <line x1="1136" y1="36" x2="1136" y2="560"/>
-      <line x1="125" y1="26" x2="175" y2="66" stroke-width="1.2" opacity="0.65"/>
-      <line x1="1075" y1="26" x2="1025" y2="66" stroke-width="1.2" opacity="0.65"/>
-    </g>
-    <polygon points="175,168 1025,168 1075,216 125,216" fill="url(#hb-deck)" stroke="#BCC6D4" stroke-width="1.2"/>
-    <rect x="125" y="216" width="950" height="14" fill="#D9E0EA" stroke="#A6B2C3" stroke-width="1"/>
-    <polygon points="125,368 1075,368 1136,428 64,428" fill="url(#hb-deck)" stroke="#B8C2D1" stroke-width="1.2"/>
-    <rect x="64" y="428" width="1072" height="15" fill="#D4DCE7" stroke="#9EABBD" stroke-width="1"/>
-    <polygon points="56,558 1144,558 1196,690 4,690" fill="url(#hb-bench)" stroke="#AEBACB" stroke-width="1.4"/>
-    <rect x="4" y="690" width="1192" height="24" fill="#E3E8F0" stroke="#96A4B8" stroke-width="1"/>
-    <g stroke="#7C8BA1" stroke-width="1" opacity="0.65">
-      <line x1="60" y1="690" x2="60" y2="696"/><line x1="168" y1="690" x2="168" y2="694"/><line x1="276" y1="690" x2="276" y2="696"/>
-      <line x1="384" y1="690" x2="384" y2="694"/><line x1="492" y1="690" x2="492" y2="696"/><line x1="600" y1="690" x2="600" y2="698"/>
-      <line x1="708" y1="690" x2="708" y2="694"/><line x1="816" y1="690" x2="816" y2="696"/><line x1="924" y1="690" x2="924" y2="694"/>
-      <line x1="1032" y1="690" x2="1032" y2="696"/><line x1="1140" y1="690" x2="1140" y2="694"/>
-    </g>
-  </svg>
+        <img class="hangar-bg-img" src="assets/hangar-rack-bg.webp" width="1920" height="1152" alt="" aria-hidden="true" loading="lazy" draggable="false">
         <div class="hangar-items">
-          <button class="hangar-item zone-rear" type="button" data-model-id="sky-fury" data-zone="rear" data-hud-align="left" style="--rx:35.5%; --ry:28.4%; --rw:36%; --depth-shift:2.5px; --rz:6;" aria-label="Yangda Sky Fury — 2,500 mm wingspan">
-      <span class="hangar-pad" aria-hidden="true"></span>
+          <button class="hangar-item zone-rear" type="button" data-model-id="sky-fury" data-zone="rear" data-hud-align="left" data-hud-pos="below" style="--rx:8.125%; --ry:13.455%; --rw:46.406%; --rh:16.059%; --depth-shift:1.2px; --rz:1;" aria-label="Yangda Sky Fury — 2,500 mm wingspan">
       <img class="hangar-sprite" src="assets/models/shelf/sky-fury-shelf.webp" alt="Yangda Sky Fury" loading="lazy" draggable="false">
       <span class="hangar-tag" aria-hidden="true">Sky Fury</span>
       <span class="hangar-hud" aria-hidden="true">
@@ -479,8 +432,7 @@
         <span class="hangar-hud-cta">Click to inspect 360° ↗</span>
       </span>
     </button>
-<button class="hangar-item zone-rear" type="button" data-model-id="uav-20" data-zone="rear" data-hud-align="right" style="--rx:73%; --ry:28.8%; --rw:26%; --depth-shift:3px; --rz:7;" aria-label="In-House UAV 20 — ~1,300 mm wheelbase">
-      <span class="hangar-pad" aria-hidden="true"></span>
+<button class="hangar-item zone-rear" type="button" data-model-id="uav-20" data-zone="rear" data-hud-align="right" data-hud-pos="below" style="--rx:51.042%; --ry:7.726%; --rw:43.333%; --rh:21.701%; --depth-shift:1.2px; --rz:2;" aria-label="In-House UAV 20 — ~1,300 mm wheelbase">
       <img class="hangar-sprite" src="assets/models/shelf/uav-20-shelf.webp" alt="In-House UAV 20" loading="lazy" draggable="false">
       <span class="hangar-tag" aria-hidden="true">UAV 20</span>
       <span class="hangar-hud" aria-hidden="true">
@@ -491,8 +443,7 @@
         <span class="hangar-hud-cta">Click to inspect 360° ↗</span>
       </span>
     </button>
-          <button class="hangar-item zone-mid" type="button" data-model-id="uav-04" data-zone="mid" data-hud-align="left" style="--rx:20.5%; --ry:57.4%; --rw:20.5%; --depth-shift:5.5px; --rz:12;" aria-label="In-House UAV 4 (Xinhua Zhifei) — ~1,050 mm wheelbase">
-      <span class="hangar-pad" aria-hidden="true"></span>
+          <button class="hangar-item zone-mid" type="button" data-model-id="uav-04" data-zone="mid" data-hud-align="left" data-hud-pos="above" style="--rx:6.927%; --ry:36.111%; --rw:29.219%; --rh:17.448%; --depth-shift:2.2px; --rz:3;" aria-label="In-House UAV 4 (Xinhua Zhifei) — ~1,050 mm wheelbase">
       <img class="hangar-sprite" src="assets/models/shelf/uav-04-shelf.webp" alt="In-House UAV 4 (Xinhua Zhifei)" loading="lazy" draggable="false">
       <span class="hangar-tag" aria-hidden="true">UAV 4</span>
       <span class="hangar-hud" aria-hidden="true">
@@ -503,8 +454,7 @@
         <span class="hangar-hud-cta">Click to inspect 360° ↗</span>
       </span>
     </button>
-<button class="hangar-item zone-mid" type="button" data-model-id="dji-m300" data-zone="mid" data-hud-align="center" style="--rx:42%; --ry:57.6%; --rw:20%; --depth-shift:6px; --rz:14;" aria-label="DJI Matrice 300 RTK — 895 mm wheelbase">
-      <span class="hangar-pad" aria-hidden="true"></span>
+<button class="hangar-item zone-mid" type="button" data-model-id="dji-m300" data-zone="mid" data-hud-align="center" data-hud-pos="above" style="--rx:30.052%; --ry:35.069%; --rw:29.063%; --rh:19.271%; --depth-shift:2.2px; --rz:4;" aria-label="DJI Matrice 300 RTK — 895 mm wheelbase">
       <img class="hangar-sprite" src="assets/models/shelf/dji-m300-shelf.webp" alt="DJI Matrice 300 RTK" loading="lazy" draggable="false">
       <span class="hangar-tag" aria-hidden="true">DJI M300</span>
       <span class="hangar-hud" aria-hidden="true">
@@ -515,8 +465,7 @@
         <span class="hangar-hud-cta">Click to inspect 360° ↗</span>
       </span>
     </button>
-<button class="hangar-item zone-mid" type="button" data-model-id="uav-05" data-zone="mid" data-hud-align="center" style="--rx:63%; --ry:57%; --rw:18%; --depth-shift:5.5px; --rz:12;" aria-label="In-House UAV 5 — ~850 mm wheelbase">
-      <span class="hangar-pad" aria-hidden="true"></span>
+<button class="hangar-item zone-mid" type="button" data-model-id="uav-05" data-zone="mid" data-hud-align="center" data-hud-pos="above" style="--rx:51.146%; --ry:41.753%; --rw:26.146%; --rh:12.066%; --depth-shift:2.2px; --rz:5;" aria-label="In-House UAV 5 — ~850 mm wheelbase">
       <img class="hangar-sprite" src="assets/models/shelf/uav-05-shelf.webp" alt="In-House UAV 5" loading="lazy" draggable="false">
       <span class="hangar-tag" aria-hidden="true">UAV 5</span>
       <span class="hangar-hud" aria-hidden="true">
@@ -527,8 +476,7 @@
         <span class="hangar-hud-cta">Click to inspect 360° ↗</span>
       </span>
     </button>
-<button class="hangar-item zone-mid" type="button" data-model-id="dji-m210" data-zone="mid" data-hud-align="right" style="--rx:82.5%; --ry:57.8%; --rw:17%; --depth-shift:6.5px; --rz:13;" aria-label="DJI Matrice 210 — 643 mm wheelbase">
-      <span class="hangar-pad" aria-hidden="true"></span>
+<button class="hangar-item zone-mid" type="button" data-model-id="dji-m210" data-zone="mid" data-hud-align="right" data-hud-pos="above" style="--rx:70.885%; --ry:39.757%; --rw:24.271%; --rh:14.41%; --depth-shift:2.2px; --rz:6;" aria-label="DJI Matrice 210 — 643 mm wheelbase">
       <img class="hangar-sprite" src="assets/models/shelf/dji-m210-shelf.webp" alt="DJI Matrice 210" loading="lazy" draggable="false">
       <span class="hangar-tag" aria-hidden="true">DJI M210</span>
       <span class="hangar-hud" aria-hidden="true">
@@ -539,8 +487,7 @@
         <span class="hangar-hud-cta">Click to inspect 360° ↗</span>
       </span>
     </button>
-          <button class="hangar-item zone-bench" type="button" data-model-id="amov-p450" data-zone="bench" data-hud-align="left" style="--rx:20%; --ry:85.2%; --rw:17.5%; --depth-shift:10px; --rz:22;" aria-label="AmovLab P450 — 450 mm wheelbase">
-      <span class="hangar-pad" aria-hidden="true"></span>
+          <button class="hangar-item zone-bench" type="button" data-model-id="amov-p450" data-zone="bench" data-hud-align="left" data-hud-pos="above" style="--rx:9.844%; --ry:63.889%; --rw:29.323%; --rh:27.778%; --depth-shift:3.2px; --rz:7;" aria-label="AmovLab P450 — 450 mm wheelbase">
       <img class="hangar-sprite" src="assets/models/shelf/amov-p450-shelf.webp" alt="AmovLab P450" loading="lazy" draggable="false">
       <span class="hangar-tag" aria-hidden="true">P450</span>
       <span class="hangar-hud" aria-hidden="true">
@@ -551,8 +498,7 @@
         <span class="hangar-hud-cta">Click to inspect 360° ↗</span>
       </span>
     </button>
-<button class="hangar-item zone-bench" type="button" data-model-id="dji-f450" data-zone="bench" data-hud-align="center" style="--rx:44%; --ry:84.4%; --rw:17%; --depth-shift:9.5px; --rz:21;" aria-label="Custom DJI F450 — 450 mm wheelbase">
-      <span class="hangar-pad" aria-hidden="true"></span>
+<button class="hangar-item zone-bench" type="button" data-model-id="dji-f450" data-zone="bench" data-hud-align="center" data-hud-pos="above" style="--rx:36.198%; --ry:65.538%; --rw:25.417%; --rh:28.038%; --depth-shift:3.2px; --rz:8;" aria-label="Custom DJI F450 — 450 mm wheelbase">
       <img class="hangar-sprite" src="assets/models/shelf/dji-f450-shelf.webp" alt="Custom DJI F450" loading="lazy" draggable="false">
       <span class="hangar-tag" aria-hidden="true">F450</span>
       <span class="hangar-hud" aria-hidden="true">
@@ -563,8 +509,7 @@
         <span class="hangar-hud-cta">Click to inspect 360° ↗</span>
       </span>
     </button>
-<button class="hangar-item zone-bench" type="button" data-model-id="amov-p230" data-zone="bench" data-hud-align="center" style="--rx:67%; --ry:91.6%; --rw:15%; --depth-shift:15px; --rz:30;" aria-label="AmovLab P230 — 230 mm wheelbase">
-      <span class="hangar-pad" aria-hidden="true"></span>
+<button class="hangar-item zone-bench" type="button" data-model-id="amov-p230" data-zone="bench" data-hud-align="center" data-hud-pos="above" style="--rx:59.948%; --ry:77.865%; --rw:18.229%; --rh:17.188%; --depth-shift:4.2px; --rz:9;" aria-label="AmovLab P230 — 230 mm wheelbase">
       <img class="hangar-sprite" src="assets/models/shelf/amov-p230-shelf.webp" alt="AmovLab P230" loading="lazy" draggable="false">
       <span class="hangar-tag" aria-hidden="true">P230</span>
       <span class="hangar-hud" aria-hidden="true">
@@ -575,8 +520,7 @@
         <span class="hangar-hud-cta">Click to inspect 360° ↗</span>
       </span>
     </button>
-<button class="hangar-item zone-bench" type="button" data-model-id="robomaster-tt" data-zone="bench" data-hud-align="right" style="--rx:85.5%; --ry:92.2%; --rw:9.8%; --depth-shift:16px; --rz:32;" aria-label="DJI RoboMaster TT — 120 mm micro">
-      <span class="hangar-pad" aria-hidden="true"></span>
+<button class="hangar-item zone-bench" type="button" data-model-id="robomaster-tt" data-zone="bench" data-hud-align="right" data-hud-pos="above" style="--rx:81.927%; --ry:85.938%; --rw:9.375%; --rh:9.115%; --depth-shift:4.5px; --rz:10;" aria-label="DJI RoboMaster TT — 120 mm micro">
       <img class="hangar-sprite" src="assets/models/shelf/robomaster-tt-shelf.webp" alt="DJI RoboMaster TT" loading="lazy" draggable="false">
       <span class="hangar-tag" aria-hidden="true">RM TT</span>
       <span class="hangar-hud" aria-hidden="true">
@@ -591,12 +535,10 @@
       </div>
     </div>
     <div class="hangar-sim-bay" role="region" aria-label="Simulation">
-      <div class="hangar-sim-head">
-        <span class="hangar-sim-title">Simulation</span>
-      </div>
       <div class="hangar-sim-stage" data-hangar-stage>
-        <button class="hangar-item zone-sim is-sim" type="button" data-model-id="sim-fixedwing" data-zone="sim" data-hud-align="left" style="--rx:26%; --rw:34%; --depth-shift:4px; --rz:9;" aria-label="Gazebo Classic Fixed-Wing — ~1,400 mm sim span">
-      <span class="hangar-pad" aria-hidden="true"></span>
+        <img class="hangar-sim-bg-img" src="assets/hangar-sim-bg.webp" width="1920" height="440" alt="" aria-hidden="true" loading="lazy" draggable="false">
+        <span class="hangar-sim-label" aria-hidden="true">Simulation</span>
+        <button class="hangar-item zone-sim is-sim" type="button" data-model-id="sim-fixedwing" data-zone="sim" data-hud-align="left" data-hud-pos="above" style="--rx:6.667%; --ry:11.591%; --rw:43.333%; --rh:71.818%; --depth-shift:2px; --rz:1;" aria-label="Gazebo Classic Fixed-Wing — ~1,400 mm sim span">
       <img class="hangar-sprite" src="assets/models/shelf/sim-fixedwing-shelf.webp" alt="Gazebo Classic Fixed-Wing" loading="lazy" draggable="false">
       <span class="hangar-tag" aria-hidden="true">FW Sim</span>
       <span class="hangar-hud" aria-hidden="true">
@@ -607,8 +549,7 @@
         <span class="hangar-hud-cta">Click to inspect 360° ↗</span>
       </span>
     </button>
-<button class="hangar-item zone-sim is-sim" type="button" data-model-id="sim-ignition" data-zone="sim" data-hud-align="center" style="--rx:58%; --rw:22%; --depth-shift:5px; --rz:10;" aria-label="Ignition Gazebo Quad — ~600 mm sim wheelbase">
-      <span class="hangar-pad" aria-hidden="true"></span>
+<button class="hangar-item zone-sim is-sim" type="button" data-model-id="sim-ignition" data-zone="sim" data-hud-align="center" data-hud-pos="above" style="--rx:45.208%; --ry:24.773%; --rw:26.042%; --rh:51.364%; --depth-shift:2px; --rz:2;" aria-label="Ignition Gazebo Quad — ~600 mm sim wheelbase">
       <img class="hangar-sprite" src="assets/models/shelf/sim-ignition-shelf.webp" alt="Ignition Gazebo Quad" loading="lazy" draggable="false">
       <span class="hangar-tag" aria-hidden="true">Ignition</span>
       <span class="hangar-hud" aria-hidden="true">
@@ -619,8 +560,7 @@
         <span class="hangar-hud-cta">Click to inspect 360° ↗</span>
       </span>
     </button>
-<button class="hangar-item zone-sim is-sim" type="button" data-model-id="sim-iris" data-zone="sim" data-hud-align="right" style="--rx:82%; --rw:20%; --depth-shift:5px; --rz:10;" aria-label="Gazebo Classic Iris — 550 mm sim wheelbase">
-      <span class="hangar-pad" aria-hidden="true"></span>
+<button class="hangar-item zone-sim is-sim" type="button" data-model-id="sim-iris" data-zone="sim" data-hud-align="right" data-hud-pos="above" style="--rx:69.688%; --ry:37.727%; --rw:24.323%; --rh:38.864%; --depth-shift:2px; --rz:3;" aria-label="Gazebo Classic Iris — 550 mm sim wheelbase">
       <img class="hangar-sprite" src="assets/models/shelf/sim-iris-shelf.webp" alt="Gazebo Classic Iris" loading="lazy" draggable="false">
       <span class="hangar-tag" aria-hidden="true">Iris Sim</span>
       <span class="hangar-hud" aria-hidden="true">
@@ -769,7 +709,7 @@ auto u_cmd = solver.filter(u_nom, sci_r);</code></pre></div>
       </div>
     </article>
     <article class="oss-card">
-      <div class="oss-card-media"><img src="assets/oss/mr-dapa.webp" width="1200" height="900" alt="Publication-style multi-robot trajectory and position curves generated by mr-dapa" loading="lazy"></div>
+      <div class="oss-card-media"><img src="assets/oss/mr-dapa.webp" width="1200" height="1600" alt="Mr. Dapa visual banner with mint, cyan, and lavender glass ribbons framing a floating trajectory and waveform panel" loading="lazy"></div>
       <div class="oss-card-body">
         <div class="oss-card-top"><span class="oss-index">02</span><div class="oss-tags"><span class="oss-tag">Python</span><span class="oss-tag">PyPI</span><span class="oss-tag">Vector &amp; MP4</span></div></div>
         <h3>mr-dapa</h3>
@@ -779,7 +719,7 @@ auto u_cmd = solver.filter(u_nom, sci_r);</code></pre></div>
       </div>
     </article>
 <article class="oss-card">
-      <div class="oss-card-media"><img src="assets/oss/musk.webp" width="1200" height="675" alt="Multi-quadrotor PX4 and Gazebo simulation inside Project MUSK" loading="lazy"></div>
+      <div class="oss-card-media"><img src="assets/oss/musk.webp" width="1200" height="1600" alt="MUSK visual banner with warm gold, coral, and rose glass ribbons framing three crystal quadrotors flying around a frosted cylinder toward a triangular prism target" loading="lazy"></div>
       <div class="oss-card-body">
         <div class="oss-card-top"><span class="oss-index">03</span><div class="oss-tags"><span class="oss-tag">PX4 1.13</span><span class="oss-tag">Gazebo</span><span class="oss-tag">Docker</span></div></div>
         <h3>Project MUSK</h3>
