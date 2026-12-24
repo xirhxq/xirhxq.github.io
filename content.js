@@ -683,7 +683,7 @@ window.siteContent = {
       "thumb": "assets/models/amov-p450-studio.webp",
       "shelfThumb": "assets/models/shelf/amov-p450-shelf.webp",
       "fallbackPhoto": "assets/models/amov-p450-studio.webp",
-      "rack": { "zone": "bench", "x": 9.844, "y": 63.889, "w": 29.323, "h": 27.778, "shift": 3.2, "zIndex": 7, "hudAlign": "left", "hudPos": "above" }
+      "rack": { "zone": "bench", "x": 10.625, "y": 62.413, "w": 31.198, "h": 29.601, "shift": 3.2, "zIndex": 7, "hudAlign": "left", "hudPos": "above" }
     },
     {
       "id": "amov-p230",
@@ -700,7 +700,7 @@ window.siteContent = {
       "thumb": "assets/models/amov-p230-studio.webp",
       "shelfThumb": "assets/models/shelf/amov-p230-shelf.webp",
       "fallbackPhoto": "assets/models/amov-p230-studio.webp",
-      "rack": { "zone": "bench", "x": 59.948, "y": 77.865, "w": 18.229, "h": 17.188, "shift": 4.2, "zIndex": 9, "hudAlign": "center", "hudPos": "above" }
+      "rack": { "zone": "bench", "x": 59.375, "y": 74.653, "w": 20.260, "h": 20.399, "shift": 4.2, "zIndex": 9, "hudAlign": "center", "hudPos": "above" }
     },
     {
       "id": "dji-m210",
