@@ -61,7 +61,7 @@ window.siteContent = {
     "ossTitle": "开源工具与算法。",
     "ossIntro": "从统一集群控制内核、仿真交付框架到科研出图工具，全部开源维护。",
     "fleetStripTitle": "亲自写代码飞过的 13 个平台",
-    "fleetStripHint": "点击任意机型查看 360° 交互模型或实拍参考",
+    "fleetStripHint": "全部 13 款 Studio 3D 模型已上线，点击任意机型可 360° 交互查看",
     "modelHint": "拖拽旋转，滚轮缩放。",
     "modelPendingNote": "该机型 3D 模型正在批量生成中，当前展示实拍或仿真参考图。",
     "modelClose": "关闭",
@@ -782,8 +782,8 @@ window.siteContent = {
       "category": "real",
       "project": { "en": "Indoor Micro-Swarm", "zh": "室内微集群演示" },
       "role": { "en": "Indoor swarm choreography, AprilTag tracking, and teaching demos", "zh": "室内编队、视觉标签追踪与科创演示微集群" },
-      "model": null,
-      "thumb": null,
+      "model": "assets/models/robomaster-tt-studio.glb",
+      "thumb": "assets/models/robomaster-tt-studio.webp",
       "fallbackPhoto": "assets/exp/robomaster-tt-lab.webp"
     },
     {
@@ -795,8 +795,8 @@ window.siteContent = {
       "category": "sim",
       "project": { "en": "MBZIRC 14-UAV Sim", "zh": "MBZIRC 14 机仿真" },
       "role": { "en": "14-UAV maritime search simulation for MBZIRC Phase 1", "zh": "MBZIRC 14 机海上集群搜索仿真平台" },
-      "model": null,
-      "thumb": null,
+      "model": "assets/models/sim-ignition-studio.glb",
+      "thumb": "assets/models/sim-ignition-studio.webp",
       "fallbackPhoto": "assets/exp/sim-ignition-14uav.webp"
     },
     {
@@ -808,8 +808,8 @@ window.siteContent = {
       "category": "sim",
       "project": { "en": "Project MUSK / CBF SITL", "zh": "MUSK 与 CBF 仿真" },
       "role": { "en": "Multi-UAV CBF, localization, and Project MUSK SITL benchmark", "zh": "多机 CBF、定位与 Project MUSK 软件在环仿真基准" },
-      "model": null,
-      "thumb": null,
+      "model": "assets/models/sim-iris-studio.glb",
+      "thumb": "assets/models/sim-iris-studio.webp",
       "fallbackPhoto": "assets/oss/musk.webp"
     },
     {
@@ -821,8 +821,8 @@ window.siteContent = {
       "category": "sim",
       "project": { "en": "TII Guidance SITL", "zh": "TII 制导软件在环" },
       "role": { "en": "Terminal guidance and attitude/acceleration controller SITL", "zh": "固定翼捷联制导与加速度控制软件在环仿真" },
-      "model": null,
-      "thumb": null,
+      "model": "assets/models/sim-fixedwing-studio.glb",
+      "thumb": "assets/models/sim-fixedwing-studio.webp",
       "fallbackPhoto": "assets/fixed-wing-flight.webp"
     }
   ],
@@ -1134,7 +1134,9 @@ window.renderSiteSections = function (data, language, options) {
   const fleetCards = (data.fleet || []).map(f => {
     const thumb = f.thumb || f.fallbackPhoto;
     const has3d = Boolean(f.model);
-    const badge = has3d ? '<span class="fleet-badge fleet-badge-3d">3D</span>' : (f.category === 'sim' ? '<span class="fleet-badge fleet-badge-sim">SIM</span>' : '');
+    const badge = (f.category === 'sim' && has3d)
+      ? '<span class="fleet-badge fleet-badge-sim">SIM 3D</span>'
+      : (has3d ? '<span class="fleet-badge fleet-badge-3d">3D</span>' : (f.category === 'sim' ? '<span class="fleet-badge fleet-badge-sim">SIM</span>' : ''));
     return `<button class="field-fleet-card${has3d ? ' has-3d' : ''}" type="button" data-model-id="${escape(f.id)}" aria-label="${text(f.name)}">
       <div class="field-fleet-stage">${badge}<img src="${escape(thumb)}" alt="${text(f.name)}" loading="lazy"></div>
       <div class="field-fleet-body">
@@ -1149,7 +1151,7 @@ window.renderSiteSections = function (data, language, options) {
   const fieldFleetHtml = `<div class="field-fleet">
     <div class="field-fleet-head">
       <h3>${language === 'zh' ? data.zh.fleetStripTitle : '13 Platforms Flown with Code'}</h3>
-      <p>${language === 'zh' ? data.zh.fleetStripHint : 'Click any platform for 360° Studio 3D viewer or reference photo'}</p>
+      <p>${language === 'zh' ? data.zh.fleetStripHint : 'All 13 interactive Studio 3D models ready — click any platform to orbit'}</p>
     </div>
     <div class="field-fleet-grid">${fleetCards}</div>
   </div>`;
